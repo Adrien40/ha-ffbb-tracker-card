@@ -92,7 +92,7 @@
     "logo_size_medium": "Moyenne (par défaut)",
     "logo_size_large": "Grande",
     "logo_size_extra_large": "Très grande",
-    "logo_click_action": "Action au clic sur les logos",
+    "logo_click_action": "Action au clic sur les logos du match",
     "logo_action_none": "Aucune action",
     "logo_action_team_url": "Page officielle FFBB de l'équipe",
     "logo_action_more_info": "Fiche détaillée (plus d'infos)",
@@ -106,7 +106,7 @@
     "accent_color_custom": "Couleur personnalisée",
     "custom_accent_color": "Code couleur personnalisé (HEX)",
     "custom_accent_color_helper": "Exemple : #1e88e5 ou #ff6b00",
-    "custom_accent_color_invalid": "Couleur non valide (les noms de couleurs sont en anglais : blue, red…) : l'orange par défaut est utilisé.",
+    "custom_accent_color_invalid": "Couleur non valide (les noms de couleurs sont en Anglais : blue, red…) : l'orange par défaut est utilisé.",
     "show_title": "Afficher le titre",
     "title": "Titre",
     "title_helper": "Laissez vide pour un titre dynamique par défaut (« Prochain match » / « Match en direct » / « Dernier match »). Si renseigné, il s'affiche en préfixe devant ce titre dynamique.",
@@ -132,6 +132,8 @@
     "show_venue": "Afficher la salle",
     "show_watermark": "Logos en transparence en arrière-plan",
     "show_calendar_logos": "Logos d'équipe dans les lignes du calendrier",
-    "show_standings_logos": "Logos d'équipe dans les lignes de classement (popup et carte classement)"
+    "show_standings_logos": "Logos d'équipe dans les lignes de classement (popup et carte classement)",
+    "disable_external_links": "Désactiver les liens externes",
+    "disable_external_links_helper": "Empêche l'ouverture d'onglets externes (Google Maps, Google Agenda, Pages FFBB). Les fenêtres internes restent actives."
   }
 }

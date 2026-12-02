@@ -80,6 +80,7 @@ describe("card-editor.js schema -- base fields", () => {
       "show_form",
       "show_venue",
       "standings_card",
+      "disable_external_links",
     ]);
   });
 
@@ -262,10 +263,11 @@ describe("card-editor.js schema -- \"standings_card\" expandable section", () =>
     expect(group.name).not.toBe("ranking");
   });
 
-  it("sits last in the top-level schema, after show_form and show_venue", async () => {
+  it("sits after show_form and show_venue (and before disable_external_links) in the top-level schema", async () => {
     const el = await mountEditor();
     const names = fieldNames(el);
-    expect(names[names.length - 1]).toBe("standings_card");
+    expect(names.indexOf("standings_card")).toBeGreaterThan(names.indexOf("show_venue"));
+    expect(names.slice(-2)).toEqual(["standings_card", "disable_external_links"]);
   });
 
   it("never contains show_rank or rank_badge_style -- those live in \"ranking\"", async () => {
@@ -301,6 +303,52 @@ describe("card-editor.js schema -- \"standings_card\" expandable section", () =>
       const iconField = groupSchema(el, "standings_card").find((f) => f.name === "standings_icon");
       expect(iconField.selector).toEqual({ icon: {} });
     }
+  });
+});
+
+describe("card-editor.js schema -- disable_external_links field", () => {
+  it("sits last in the top-level schema with boolean selector defaulting to false and translated helper", async () => {
+    const el = await mountEditor();
+    const schema = schemaOf(el);
+    const last = schema[schema.length - 1];
+    expect(last.name).toBe("disable_external_links");
+    expect(last.default).toBe(false);
+    expect(last.selector).toEqual({ boolean: {} });
+    expect(last.label).toBe("Désactiver les liens externes");
+    expect(last.helper).toContain("Google Maps");
+  });
+
+  it("forces logo_click_action to 'none' when disable_external_links is turned on, regardless of previous action", async () => {
+    for (const prevAction of ["team_url", "more-info"]) {
+      const el = await mountEditor({ logo_click_action: prevAction, disable_external_links: false });
+      const listener = vi.fn();
+      el.addEventListener("config-changed", listener);
+
+      el._valueChanged({ detail: { value: { ...el._config, disable_external_links: true } } });
+
+      expect(listener, prevAction).toHaveBeenCalledTimes(1);
+      expect(listener.mock.calls[0][0].detail.config.logo_click_action).toBe("none");
+      expect(listener.mock.calls[0][0].detail.config.disable_external_links).toBe(true);
+    }
+  });
+
+  it("keeps 'team_url' available in the dropdown and turns disable_external_links off if the user re-selects 'team_url'", async () => {
+    const el = await mountEditor({ disable_external_links: true });
+    const form = el.shadowRoot.querySelector("ha-form");
+    expect(form.data.logo_click_action).toBe("none");
+
+    const logoActionField = groupSchema(el, "logo").find((f) => f.name === "logo_click_action");
+    expect(logoActionField.selector.select.options.map((o) => o.value)).toEqual(["none", "team_url", "more-info"]);
+
+    const listener = vi.fn();
+    el.addEventListener("config-changed", listener);
+    el._valueChanged({ detail: { value: { ...el._config, logo_click_action: "more-info" } } });
+    expect(listener.mock.calls[0][0].detail.config.logo_click_action).toBe("more-info");
+    expect(listener.mock.calls[0][0].detail.config.disable_external_links).toBe(true);
+
+    el._valueChanged({ detail: { value: { ...el._config, logo_click_action: "team_url" } } });
+    expect(listener.mock.calls[1][0].detail.config.logo_click_action).toBe("team_url");
+    expect(listener.mock.calls[1][0].detail.config.disable_external_links).toBe(false);
   });
 });
 

@@ -138,6 +138,15 @@ class FFBBCardEditor extends LitElement {
     }
 
     const newConfig = { ...this._config, ...updatedValue };
+    if (!this._config.disable_external_links && newConfig.disable_external_links) {
+      newConfig.logo_click_action = "none";
+    } else if (
+      this._config.disable_external_links &&
+      newConfig.disable_external_links &&
+      updatedValue.logo_click_action === "team_url"
+    ) {
+      newConfig.disable_external_links = false;
+    }
 
     const event = new CustomEvent("config-changed", {
       detail: { config: newConfig },
@@ -217,7 +226,7 @@ class FFBBCardEditor extends LitElement {
           },
           {
             name: "logo_click_action",
-            label: this._t("editor.logo_click_action", "Action on logo click"),
+            label: this._t("editor.logo_click_action", "Action on match logos click"),
             default: "team_url",
             selector: {
               select: {
@@ -397,12 +406,27 @@ class FFBBCardEditor extends LitElement {
             : []),
         ],
       },
+      {
+        name: "disable_external_links",
+        label: this._t("editor.disable_external_links", "Disable external links"),
+        helper: this._t(
+          "editor.disable_external_links_helper",
+          "Prevents opening external tabs (Google Maps, Google Calendar, FFBB pages). Internal popups stay active."
+        ),
+        default: false,
+        selector: { boolean: {} },
+      },
     ];
+
+    const formData =
+      this._config.disable_external_links && this._config.logo_click_action === "team_url"
+        ? { ...this._config, logo_click_action: "none" }
+        : this._config;
 
     return html`
       <ha-form
         .hass=${this.hass}
-        .data=${this._config}
+        .data=${formData}
         .schema=${schema}
         .computeLabel=${(s) => s.label || s.title}
         .computeHelper=${(s) => s.helper}

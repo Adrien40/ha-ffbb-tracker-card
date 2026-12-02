@@ -1720,8 +1720,14 @@ export function computeViewModel({
     !isExempt &&
     isPendingResult(pendingCandidate, now, graceHours);
 
-  const isCalendarClickable = !isLive && !isPostMatch && !isResultPending && !isStale && !isExempt && Boolean(targetDateStr);
-  const isLogoClickable = config.logo_click_action && config.logo_click_action !== "none";
+  const disableExternalLinks = Boolean(config.disable_external_links);
+  const isCalendarClickable = !disableExternalLinks && !isLive && !isPostMatch && !isResultPending && !isStale && !isExempt && Boolean(targetDateStr);
+  const isLogoClickable = Boolean(
+    config.logo_click_action &&
+    config.logo_click_action !== "none" &&
+    !(disableExternalLinks && config.logo_click_action === "team_url")
+  );
+  const isVenueClickable = !disableExternalLinks;
   const hasStandingsData = Array.isArray(entities.rank?.attributes?.standings) && entities.rank.attributes.standings.length > 0;
   const accentColor = resolveAccentColor(config);
 
@@ -1817,6 +1823,7 @@ export function computeViewModel({
     rightRank,
     isCalendarClickable,
     isLogoClickable,
+    isVenueClickable,
     hasStandingsData,
     accentColor,
     isStale,

@@ -185,6 +185,9 @@ class FFBBCard extends LitElement {
   // is far more reliable than a bare gym name. Without it (older integration,
   // or a gym the FFBB left incomplete) it falls back to "name city".
   _openMaps(gymName, gymCity, gymAddress = "") {
+    if (this._config?.disable_external_links) {
+      return;
+    }
     const query = encodeURIComponent(gymAddress?.trim() || `${gymName} ${gymCity}`.trim());
     window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, "_blank", "noreferrer");
   }
@@ -192,6 +195,9 @@ class FFBBCard extends LitElement {
   // Same rule as _openMaps: the full address when the integration provides it
   // (a bare gym name like "Salle des sports" is ambiguous), else "name city".
   _openCalendar(matchDateStr, homeTeam, awayTeam, gymName, gymCity, gymAddress = "") {
+    if (this._config?.disable_external_links) {
+      return;
+    }
     if (!matchDateStr || matchDateStr === "unknown" || matchDateStr === "unavailable") {
       return;
     }
@@ -217,6 +223,9 @@ class FFBBCard extends LitElement {
     }
     const action = this._config.logo_click_action || "team_url";
     if (action === "team_url") {
+      if (this._config?.disable_external_links) {
+        return;
+      }
       if (teamUrl) {
         window.open(teamUrl, "_blank", "noreferrer");
       } else {
@@ -1203,6 +1212,7 @@ class FFBBCard extends LitElement {
       displayFormStreak,
       showFormBlock,
       reserveVenueRow,
+      isVenueClickable,
     } = vm;
 
     return html`
@@ -1229,13 +1239,17 @@ class FFBBCard extends LitElement {
       ${this._config.show_venue && (gymName || gymCity)
         ? html`
             <div
-              class="footer-venue clickable"
-              @click=${() => this._openMaps(gymName, gymCity, gymAddress)}
-              @keydown=${this._onKeyActivate(() => this._openMaps(gymName, gymCity, gymAddress))}
-              role="button"
-              tabindex="0"
-              aria-label=${this._t("card.open_maps", "Open in Google Maps")}
-              title=${this._t("card.open_maps", "Open in Google Maps")}
+              class="footer-venue ${isVenueClickable ? "clickable" : ""}"
+              @click=${() => {
+                if (isVenueClickable) {
+                  this._openMaps(gymName, gymCity, gymAddress);
+                }
+              }}
+              @keydown=${isVenueClickable ? this._onKeyActivate(() => this._openMaps(gymName, gymCity, gymAddress)) : nothing}
+              role=${isVenueClickable ? "button" : nothing}
+              tabindex=${isVenueClickable ? "0" : nothing}
+              aria-label=${isVenueClickable ? this._t("card.open_maps", "Open in Google Maps") : nothing}
+              title=${isVenueClickable ? this._t("card.open_maps", "Open in Google Maps") : ""}
             >
               <div class="venue-info">
                 <ha-icon icon="mdi:map-marker-radius"></ha-icon>

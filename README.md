@@ -139,6 +139,7 @@ standings_icon: mdi:format-list-numbered
 show_form: true
 show_venue: true
 show_watermark: true
+disable_external_links: false
 ```
 
 ---
@@ -150,7 +151,7 @@ show_watermark: true
 | `entity` | `string` | **Required** | Any sensor entity created by the FFBB Tracker integration for the team. |
 | `custom_team_name` | `string` | `""` | Custom team label overriding official FFBB name (e.g., `Buglose Pontonx`). |
 | `logo_size` | `string` | `medium` | Team logo size: `small`, `medium`, `large`, or `extra_large`. |
-| `logo_click_action` | `string` | `team_url` | Action on logo click: `team_url` (official FFBB page), `more-info` (HA dialog), or `none`. |
+| `logo_click_action` | `string` | `team_url` | Action on match logos click: `team_url` (official FFBB page), `more-info` (HA dialog), or `none`. |
 | `default_match_view` | `string` | `auto` | Initial match view: `auto` (last match until D+1), `next` (always upcoming), or `last` (last match). |
 | `accent_color` | `string` | `default` | Accent color source: `default` (basketball orange), `theme` (HA primary color), or `custom`. |
 | `custom_accent_color` | `string` | `""` | Custom HEX color code when `accent_color: custom` (e.g., `#1e88e5`). |
@@ -169,6 +170,7 @@ show_watermark: true
 | `show_watermark` | `boolean` | `true` | Shows faded team logo watermarks in background. |
 | `show_calendar_logos` | `boolean` | `true` | Shows a small team logo per row in the season calendar modal. |
 | `show_standings_logos` | `boolean` | `true` | Shows a small team logo per row in standings tables (popup and standings card). |
+| `disable_external_links` | `boolean` | `false` | Prevents opening external tabs (Google Maps, Google Calendar, official FFBB team pages) when clicking the venue, kickoff time, or match logos. Turning it on automatically switches `logo_click_action` to `none` in the visual editor, and re-selecting `team_url` turns `disable_external_links` back off. Internal popups and `more-info` dialogs stay active. |
 
 ---
 

@@ -92,7 +92,7 @@
     "logo_size_medium": "Medium (default)",
     "logo_size_large": "Large",
     "logo_size_extra_large": "Extra Large",
-    "logo_click_action": "Action on logo click",
+    "logo_click_action": "Action on match logos click",
     "logo_action_none": "No action",
     "logo_action_team_url": "Official FFBB team page",
     "logo_action_more_info": "Detailed view (more-info)",
@@ -132,6 +132,8 @@
     "show_venue": "Show venue",
     "show_watermark": "Transparent background logos",
     "show_calendar_logos": "Team logos in the calendar rows",
-    "show_standings_logos": "Team logos in standings rows (popup and standings card)"
+    "show_standings_logos": "Team logos in standings rows (popup and standings card)",
+    "disable_external_links": "Disable external links",
+    "disable_external_links_helper": "Prevents opening external tabs (Google Maps, Google Calendar, FFBB pages). Internal popups stay active."
   }
 }

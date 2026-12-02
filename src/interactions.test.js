@@ -3293,4 +3293,111 @@ describe("targeted coverage: rare branches", () => {
       expect(pendingCell.textContent.trim()).toBe("Reporté");
     });
   });
+
+  describe("disable_external_links (kiosk mode)", () => {
+    const KIOSK_STATES = {
+      "sensor.t_poule": {
+        state: "Poule A",
+        attributes: {
+          team: "ANGERS",
+          engagement_id: "ang",
+          competition: "NM1",
+          calendar: [
+            {
+              round: 1,
+              date: "2099-01-10T20:00:00Z",
+              home_team: "ANGERS",
+              away_team: "CHOLET",
+              home_engagement_id: "ang",
+              away_engagement_id: "cho",
+              is_home: true,
+              is_played: false,
+            },
+          ],
+        },
+      },
+      "sensor.t_prochain_match_date": { state: "2099-01-10T20:00:00Z", attributes: { round: 1 } },
+      "sensor.t_prochain_match_adversaire": { state: "CHOLET", attributes: { is_home: true, opponent_engagement_id: "cho" } },
+      "sensor.t_prochain_match_lieu": {
+        state: "Salle Jean Bouin (Angers)",
+        attributes: { gym_name: "Salle Jean Bouin", gym_city: "Angers", gym_address: "Rue Jean Bouin, Angers" },
+      },
+      "sensor.t_classement": {
+        state: "1",
+        attributes: {
+          standings: [
+            { team_name: "ANGERS", engagement_id: "ang", position: 1, points: 20, team_url: "https://competitions.ffbb.com/equipes/ang" },
+            { team_name: "CHOLET", engagement_id: "cho", position: 2, points: 18, team_url: "https://competitions.ffbb.com/equipes/cho" },
+          ],
+        },
+      },
+      "sensor.t_forme_recente": { state: "V-V", attributes: { current_streak: "2V" } },
+    };
+
+    async function mountKiosk(configOverrides = {}) {
+      const Card = customElements.get("ffbb-tracker-card");
+      const el = new Card();
+      el.setConfig({ entity: "sensor.t_poule", ...configOverrides });
+      el.hass = { states: KIOSK_STATES, locale: { language: "fr-FR" } };
+      document.body.appendChild(el);
+      await el.updateComplete;
+      return el;
+    }
+
+    it("removes clickable styling/roles and never calls window.open on logos, kickoff time, or venue", async () => {
+      const openSpy = vi.spyOn(window, "open").mockImplementation(() => {});
+      const el = await mountKiosk({ disable_external_links: true, logo_click_action: "team_url" });
+
+      const logos = [...el.shadowRoot.querySelectorAll(".logo-box")];
+      const centerMeta = el.shadowRoot.querySelector(".center-meta");
+      const venue = el.shadowRoot.querySelector(".footer-venue");
+
+      for (const node of [...logos, centerMeta, venue]) {
+        expect(node.classList.contains("clickable")).toBe(false);
+        expect(node.getAttribute("role")).toBeNull();
+        expect(node.getAttribute("tabindex")).toBeNull();
+        node.click();
+      }
+
+      // Direct handler calls are also guarded.
+      el._openMaps("Salle Jean Bouin", "Angers", "Rue Jean Bouin, Angers");
+      el._openCalendar("2099-01-10T20:00:00Z", "ANGERS", "CHOLET", "Salle Jean Bouin", "Angers");
+      el._handleLogoClick("sensor.t_poule", "https://competitions.ffbb.com/equipes/ang", "ANGERS");
+
+      expect(openSpy).not.toHaveBeenCalled();
+    });
+
+    it("keeps internal popups and logo_click_action 'more-info' active in kiosk mode", async () => {
+      const openSpy = vi.spyOn(window, "open").mockImplementation(() => {});
+      const el = await mountKiosk({ disable_external_links: true, logo_click_action: "more-info" });
+
+      const moreInfo = vi.fn();
+      el.addEventListener("hass-more-info", moreInfo);
+      const leftLogo = el.shadowRoot.querySelector(".logo-box");
+      expect(leftLogo.classList.contains("clickable")).toBe(true);
+      leftLogo.click();
+      expect(moreInfo).toHaveBeenCalledTimes(1);
+
+      // Rank badge still opens standings modal.
+      el.shadowRoot.querySelector(".rank-badge.clickable-badge").click();
+      await el.updateComplete;
+      expect(el.shadowRoot.querySelector(".modal-card")).not.toBeNull();
+      el._closeModal();
+      await el.updateComplete;
+
+      // Footer form still opens form modal.
+      el.shadowRoot.querySelector(".footer-form.clickable").click();
+      await el.updateComplete;
+      expect(el.shadowRoot.querySelector(".form-modal-content")).not.toBeNull();
+      el._closeModal();
+      await el.updateComplete;
+
+      // Round header still opens calendar modal.
+      el.shadowRoot.querySelector(".header-round.clickable-round").click();
+      await el.updateComplete;
+      expect(el.shadowRoot.querySelector(".calendar-list")).not.toBeNull();
+
+      expect(openSpy).not.toHaveBeenCalled();
+    });
+  });
 });

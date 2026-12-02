@@ -139,6 +139,7 @@ standings_icon: mdi:format-list-numbered
 show_form: true
 show_venue: true
 show_watermark: true
+disable_external_links: false
 ```
 
 ---
@@ -150,7 +151,7 @@ show_watermark: true
 | `entity` | `string` | **Requis** | N'importe quelle entité capteur créée par l'intégration FFBB Tracker pour l'équipe. |
 | `custom_team_name` | `string` | `""` | Nom personnalisé affiché à la place du nom officiel FFBB (ex. : `Buglose Pontonx`). |
 | `logo_size` | `string` | `medium` | Taille des logos d'équipes : `small`, `medium`, `large` ou `extra_large`. |
-| `logo_click_action` | `string` | `team_url` | Action au clic sur un logo : `team_url` (page officielle FFBB), `more-info` (fiche détaillée HA) ou `none`. |
+| `logo_click_action` | `string` | `team_url` | Action au clic sur les logos du match : `team_url` (page officielle FFBB), `more-info` (fiche détaillée HA) ou `none`. |
 | `default_match_view` | `string` | `auto` | Vue affichée initialement : `auto` (dernier match jusqu'à J+1), `next` (toujours le prochain) ou `last` (dernier match). |
 | `accent_color` | `string` | `default` | Style de la couleur d'accentuation : `default` (orange basket), `theme` (couleur primaire HA) ou `custom`. |
 | `custom_accent_color` | `string` | `""` | Code couleur HEX si `accent_color: custom` (ex. : `#1e88e5`). |
@@ -169,6 +170,7 @@ show_watermark: true
 | `show_watermark` | `boolean` | `true` | Affiche les logos des clubs en filigrane en arrière-plan. |
 | `show_calendar_logos` | `boolean` | `true` | Affiche un petit logo par ligne dans la modale du calendrier de la saison. |
 | `show_standings_logos` | `boolean` | `true` | Affiche un petit logo par ligne dans les tableaux de classement (popup et carte classement autonome). |
+| `disable_external_links` | `boolean` | `false` | Empêche l'ouverture d'onglets externes (Google Maps, Google Agenda, pages officielles FFBB) au clic sur la salle, la date/heure ou les logos du match. Son activation bascule automatiquement `logo_click_action` sur `none` dans l'éditeur visuel, et re-sélectionner `team_url` désactive `disable_external_links`. Les modales internes et `more-info` restent actifs. |
 
 ---
 

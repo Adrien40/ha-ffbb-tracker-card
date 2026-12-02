@@ -34,4 +34,5 @@ export const DEFAULT_CONFIG = {
   show_watermark: true,
   show_calendar_logos: true,
   show_standings_logos: true,
+  disable_external_links: false,
 };

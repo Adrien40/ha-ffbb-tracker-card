@@ -2213,3 +2213,48 @@ describe("v0.8.0 -- sensors only (no calendar): the opponent is identified by it
     expect(vm.rightUrl).toBeNull();
   });
 });
+
+describe("disable_external_links (kiosk mode) in buildCardViewModel", () => {
+  const baseEntities = {
+    poule: { state: "Poule A", attributes: { team: "ANGERS", engagement_id: "ang" } },
+    nextDate: { state: "2099-01-10T20:00:00Z", attributes: { round: 1 } },
+    nextOpponent: { state: "CHOLET", attributes: { is_home: true } },
+    nextVenue: { state: "Salle Jean Bouin", attributes: { gym_name: "Salle Jean Bouin", gym_city: "Angers" } },
+  };
+
+  it("keeps calendar, venue, and team_url logos clickable by default", () => {
+    const vm = computeViewModel({
+      entities: baseEntities,
+      config: { entity: "sensor.x", logo_click_action: "team_url" },
+      lang: "fr",
+      now: new Date("2026-11-01T12:00:00Z"),
+    });
+    expect(vm.isCalendarClickable).toBe(true);
+    expect(vm.isVenueClickable).toBe(true);
+    expect(vm.isLogoClickable).toBe(true);
+  });
+
+  it("disables calendar, venue, and team_url logo clickability when disable_external_links is true", () => {
+    const vm = computeViewModel({
+      entities: baseEntities,
+      config: { entity: "sensor.x", logo_click_action: "team_url", disable_external_links: true },
+      lang: "fr",
+      now: new Date("2026-11-01T12:00:00Z"),
+    });
+    expect(vm.isCalendarClickable).toBe(false);
+    expect(vm.isVenueClickable).toBe(false);
+    expect(vm.isLogoClickable).toBe(false);
+  });
+
+  it("keeps logo clickability when logo_click_action is 'more-info' even with disable_external_links", () => {
+    const vm = computeViewModel({
+      entities: baseEntities,
+      config: { entity: "sensor.x", logo_click_action: "more-info", disable_external_links: true },
+      lang: "fr",
+      now: new Date("2026-11-01T12:00:00Z"),
+    });
+    expect(vm.isCalendarClickable).toBe(false);
+    expect(vm.isVenueClickable).toBe(false);
+    expect(vm.isLogoClickable).toBe(true);
+  });
+});
