@@ -93,6 +93,7 @@
     "logo_size_large": "Large",
     "logo_size_extra_large": "Extra Large",
     "logo_click_action": "Action on match logos click",
+    "logo_click_action_helper": "Choose what opens when clicking a team logo on the match card.",
     "logo_action_none": "No action",
     "logo_action_team_url": "Official FFBB team page",
     "logo_action_more_info": "Detailed view (more-info)",
@@ -134,6 +135,17 @@
     "show_calendar_logos": "Team logos in the calendar rows",
     "show_standings_logos": "Team logos in standings rows (popup and standings card)",
     "disable_external_links": "Disable external links",
-    "disable_external_links_helper": "Prevents opening external tabs (Google Maps, Google Calendar, FFBB pages). Internal popups stay active."
+    "disable_external_links_helper": "Prevents opening external tabs (Google Maps, Google Calendar, FFBB pages). Internal popups stay active.",
+    "tab_general": "General",
+    "tab_appearance": "Appearance & Logos",
+    "tab_ranking_links": "Ranking & Links",
+    "banner_empty": "Select an FFBB team sensor below to get started.",
+    "banner_use_suggestion": "Use {entity}",
+    "banner_custom_name_badge": "Custom name",
+    "color_section": "Identity & Colors",
+    "color_picker_label": "Pick a color",
+    "color_presets_label": "Quick colors",
+    "interactions_section": "Interactions & Links",
+    "standings_only_hint": "\"Standings card only\" mode active: match-card-only options are hidden."
   }
 }

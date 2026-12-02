@@ -41,7 +41,7 @@ If you find this project useful, you can support its development 🙏
   * **Season Schedule:** Tap the "Round" header to browse the ordered schedule of all pool matches with past scores and upcoming fixtures.
   * **Form Details:** Tap the recent form sequence (e.g. `W-W-L-W-D`) for match details and active streak counts.
 * 🖼️ **Watermark Logos:** Background club logos rendered with a smooth elliptical radial mask to eliminate visible straight edges.
-* ⚙️ **Complete Visual Editor (`ha-form`):** Fully manageable through the Home Assistant UI, no mandatory YAML editing.
+* ⚙️ **Complete 3-Tab Visual Editor (`ha-form`):** Organized into 3 compact tabs (*General*, *Appearance & Logos*, *Ranking & Links*) with a live team preview banner, one-click renamed-entity repair, and a visual color picker — no mandatory YAML editing.
 * 🔒 **100% Local & Secure:** Zero external CDN calls - Lit is a tracked npm dependency, bundled in at build time.
 
 > [!NOTE]

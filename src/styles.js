@@ -748,12 +748,14 @@ export const cardStyles = css`
   .modal-body {
     padding: 4px 16px 12px;
     padding: 4px clamp(10px, 3.8cqw, 16px) 12px;
-    overflow-y: auto;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
   }
   .modal-body::-webkit-scrollbar {
-    width: 5px;
+    width: 6px;
+    height: 6px;
   }
   .modal-body::-webkit-scrollbar-track {
     background: transparent;

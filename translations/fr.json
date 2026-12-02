@@ -93,6 +93,7 @@
     "logo_size_large": "Grande",
     "logo_size_extra_large": "Très grande",
     "logo_click_action": "Action au clic sur les logos du match",
+    "logo_click_action_helper": "Choisit ce qui s'ouvre lorsqu'on clique sur un logo d'équipe de la carte match.",
     "logo_action_none": "Aucune action",
     "logo_action_team_url": "Page officielle FFBB de l'équipe",
     "logo_action_more_info": "Fiche détaillée (plus d'infos)",
@@ -134,6 +135,17 @@
     "show_calendar_logos": "Logos d'équipe dans les lignes du calendrier",
     "show_standings_logos": "Logos d'équipe dans les lignes de classement (popup et carte classement)",
     "disable_external_links": "Désactiver les liens externes",
-    "disable_external_links_helper": "Empêche l'ouverture d'onglets externes (Google Maps, Google Agenda, Pages FFBB). Les fenêtres internes restent actives."
+    "disable_external_links_helper": "Empêche l'ouverture d'onglets externes (Google Maps, Google Agenda, Pages FFBB). Les fenêtres internes restent actives.",
+    "tab_general": "Général",
+    "tab_appearance": "Apparence & Logos",
+    "tab_ranking_links": "Classement & Liens",
+    "banner_empty": "Sélectionnez un capteur d'équipe FFBB ci-dessous pour commencer.",
+    "banner_use_suggestion": "Utiliser {entity}",
+    "banner_custom_name_badge": "Nom personnalisé",
+    "color_section": "Identité & Couleurs",
+    "color_picker_label": "Choisir une couleur",
+    "color_presets_label": "Couleurs rapides",
+    "interactions_section": "Interactions & Liens",
+    "standings_only_hint": "Mode « Carte classement uniquement » actif : les options propres à la carte de match sont masquées."
   }
 }

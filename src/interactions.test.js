@@ -445,10 +445,11 @@ describe("card-editor.js render() schema", () => {
 
   it("mounts a real <ha-form> bound to the current config, without the custom-color field by default", async () => {
     const el = makeEditor({ entity: "sensor.x" });
+    el._activeTab = "appearance";
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const form = el.shadowRoot.querySelector("ha-form");
+    const form = el.shadowRoot.querySelector('ha-form[data-form="color"]');
     expect(form, "expected setConfig() + a real render to produce a mounted <ha-form>").not.toBeNull();
     expect(form.data).toBe(el._config);
     expect(form.schema.some((f) => f.name === "custom_accent_color")).toBe(false);
@@ -456,10 +457,11 @@ describe("card-editor.js render() schema", () => {
 
   it("adds the custom-color field to the mounted schema when accent_color is \"custom\"", async () => {
     const el = makeEditor({ entity: "sensor.x", accent_color: "custom" });
+    el._activeTab = "appearance";
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const form = el.shadowRoot.querySelector("ha-form");
+    const form = el.shadowRoot.querySelector('ha-form[data-form="color"]');
     expect(form.schema.some((f) => f.name === "custom_accent_color")).toBe(true);
   });
 });
@@ -1910,28 +1912,38 @@ describe("card-editor.js section titles come from the translation files", () => 
     document.body.innerHTML = "";
   });
 
-  async function schemaFor(language) {
+  async function sectionTitlesFor(language) {
     const Editor = customElements.get("ffbb-tracker-card-editor");
     const el = new Editor();
     el.hass = { language, locale: { language } };
-    el.setConfig({ entity: "sensor.x" });
+    el.setConfig({ entity: "sensor.x", display_mode: "both" });
     document.body.appendChild(el);
     await el.updateComplete;
-    return el.shadowRoot.querySelector("ha-form").schema;
+
+    el._activeTab = "appearance";
+    await el.updateComplete;
+    const logoTitle = el.shadowRoot.querySelector('[data-section="logo"] .editor-section-header span').textContent.trim();
+
+    el._activeTab = "ranking_links";
+    await el.updateComplete;
+    const rankingTitle = el.shadowRoot.querySelector('[data-section="ranking"] .editor-section-header span').textContent.trim();
+    const standingsCardTitle = el.shadowRoot.querySelector('[data-section="standings_card"] .editor-section-header span').textContent.trim();
+
+    return { logoTitle, rankingTitle, standingsCardTitle };
   }
 
   it("English UI shows 'Logos', 'Ranking' and 'Standings card' (not the hard-coded French fallback)", async () => {
-    const schema = await schemaFor("en");
-    expect(schema.find((f) => f.name === "logo").title).toBe("Logos");
-    expect(schema.find((f) => f.name === "ranking").title).toBe("Ranking");
-    expect(schema.find((f) => f.name === "standings_card").title).toBe("Standings card");
+    const titles = await sectionTitlesFor("en");
+    expect(titles.logoTitle).toBe("Logos");
+    expect(titles.rankingTitle).toBe("Ranking");
+    expect(titles.standingsCardTitle).toBe("Standings card");
   });
 
   it("French UI shows 'Logos', 'Classement' and 'Carte classement'", async () => {
-    const schema = await schemaFor("fr");
-    expect(schema.find((f) => f.name === "logo").title).toBe("Logos");
-    expect(schema.find((f) => f.name === "ranking").title).toBe("Classement");
-    expect(schema.find((f) => f.name === "standings_card").title).toBe("Carte classement");
+    const titles = await sectionTitlesFor("fr");
+    expect(titles.logoTitle).toBe("Logos");
+    expect(titles.rankingTitle).toBe("Classement");
+    expect(titles.standingsCardTitle).toBe("Carte classement");
   });
 });
 
@@ -2683,9 +2695,10 @@ describe("feedback when the custom accent color is not a valid color", () => {
     const el = new Editor();
     el.hass = { language, locale: { language } };
     el.setConfig({ entity: "sensor.x", ...config });
+    el._activeTab = "appearance";
     document.body.appendChild(el);
     await el.updateComplete;
-    const field = el.shadowRoot.querySelector("ha-form").schema.find((f) => f.name === "custom_accent_color");
+    const field = el.shadowRoot.querySelector('ha-form[data-form="color"]').schema.find((f) => f.name === "custom_accent_color");
     return field?.helper;
   }
 

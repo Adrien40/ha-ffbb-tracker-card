@@ -41,7 +41,7 @@ Si ce projet vous est utile, vous pouvez soutenir son développement 🙏
   * **Calendrier de la saison :** un clic sur l'en-tête « Journée » ouvre la liste ordonnée de tous les matchs de la poule avec les scores passés et les matchs à venir.
   * **Détail de la forme :** un clic sur la série (ex. `V-V-D-V-N`) affiche le récapitulatif détaillé et la série active.
 * 🖼️ **Logos en filigrane :** logos des clubs affichés en arrière-plan avec masque radial elliptique adouci pour donner du relief sans arête brute.
-* ⚙️ **Éditeur visuel complet (`ha-form`) :** personnalisable intégralement via l'interface graphique de Home Assistant, sans YAML obligatoire.
+* ⚙️ **Éditeur visuel complet en 3 onglets (`ha-form`) :** organisé en 3 onglets compacts (*Général*, *Apparence & Logos*, *Classement & Liens*) avec bandeau d'aperçu d'équipe en direct, réparation d'entité renommée en 1 clic et sélecteur de couleur visuel — sans YAML obligatoire.
 * 🔒 **100 % local & sécurisé :** aucune dépendance CDN distante - Lit est une dépendance npm suivie, intégrée au build.
 
 > [!NOTE]

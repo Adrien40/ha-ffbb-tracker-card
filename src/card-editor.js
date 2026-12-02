@@ -1,8 +1,35 @@
-import { LitElement, html, css } from "lit";
+import { LitElement, html, css, nothing } from "lit";
 import { CARD_VERSION } from "./version.js";
 import { DEFAULT_CONFIG } from "./config-defaults.js";
 import { resolveLang, getTranslations, translate } from "./translations.js";
-import { isValidCssColor, resolveEntities } from "./pure.js";
+import {
+  DEFAULT_FALLBACK_LOGO,
+  engagementId,
+  findStandingById,
+  isValidCssColor,
+  resolveAccentColor,
+  resolveDisplayMode,
+  resolveEntities,
+  sanitizeUrl,
+  validStateOrEmpty,
+} from "./pure.js";
+
+const EDITOR_TABS = [
+  { id: "general", icon: "mdi:tune-variant", key: "editor.tab_general", fallback: "General" },
+  { id: "appearance", icon: "mdi:palette-outline", key: "editor.tab_appearance", fallback: "Appearance & Logos" },
+  { id: "ranking_links", icon: "mdi:trophy-outline", key: "editor.tab_ranking_links", fallback: "Ranking & Links" },
+];
+
+const COLOR_PRESETS = [
+  "#ff6b00",
+  "#1e88e5",
+  "#1a237e",
+  "#e53935",
+  "#2e7d32",
+  "#7b1fa2",
+  "#ffb300",
+  "#37474f",
+];
 
 class FFBBCardEditor extends LitElement {
   static get properties() {
@@ -10,18 +37,317 @@ class FFBBCardEditor extends LitElement {
       hass: { attribute: false },
       _config: { state: true },
       _translations: { state: true },
+      _activeTab: { state: true },
     };
   }
 
   static get styles() {
     return css`
+      :host {
+        display: block;
+      }
+      .editor-root {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .editor-banner {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: var(--secondary-background-color, rgba(127, 127, 127, 0.08));
+        border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.2));
+        border-left: 4px solid var(--editor-accent, #ff6b00);
+      }
+      .editor-banner-empty {
+        color: var(--secondary-text-color);
+        font-size: 0.9em;
+      }
+      .editor-banner-empty ha-icon {
+        color: var(--editor-accent, #ff6b00);
+        --mdc-icon-size: 22px;
+        flex-shrink: 0;
+      }
+      .editor-banner-warning {
+        border-left-color: var(--warning-color, #ffa600);
+        background: rgba(255, 166, 0, 0.08);
+        flex-wrap: wrap;
+      }
+      .editor-banner-warning ha-icon.banner-warn-icon {
+        color: var(--warning-color, #ffa600);
+        --mdc-icon-size: 22px;
+        flex-shrink: 0;
+      }
+      .banner-warn-body {
+        flex: 1 1 200px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .banner-warn-text {
+        font-size: 0.86em;
+        line-height: 1.35;
+        color: var(--primary-text-color);
+        word-break: break-word;
+      }
+      .banner-fix-btn {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--warning-color, #ffa600);
+        background: var(--card-background-color, #fff);
+        color: var(--primary-text-color);
+        font-size: 0.82em;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        transition: background 0.15s ease, transform 0.1s ease;
+      }
+      .banner-fix-btn:hover {
+        background: rgba(255, 166, 0, 0.16);
+      }
+      .banner-fix-btn ha-icon {
+        --mdc-icon-size: 16px;
+        color: var(--warning-color, #ffa600);
+      }
+      .banner-logo {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: contain;
+        background: #ffffff;
+        padding: 3px;
+        box-sizing: border-box;
+        flex-shrink: 0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+      }
+      .banner-info {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .banner-title-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .banner-team-name {
+        font-weight: 700;
+        font-size: 0.96em;
+        color: var(--primary-text-color);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 100%;
+      }
+      .banner-pill {
+        font-size: 0.7em;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(127, 127, 127, 0.16);
+        color: var(--secondary-text-color);
+        white-space: nowrap;
+      }
+      .banner-subtitle {
+        font-size: 0.8em;
+        color: var(--secondary-text-color);
+        margin-top: 2px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .banner-rank {
+        flex-shrink: 0;
+        font-weight: 800;
+        font-size: 0.86em;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1.5px solid var(--editor-accent, #ff6b00);
+        color: var(--editor-accent, #ff6b00);
+      }
+      .editor-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        padding: 4px;
+        border-radius: 12px;
+        background: var(--secondary-background-color, rgba(127, 127, 127, 0.1));
+        border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.16));
+      }
+      .editor-tab {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 6px;
+        border: none;
+        border-radius: 9px;
+        background: transparent;
+        color: var(--secondary-text-color);
+        font-family: inherit;
+        font-size: 0.84em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        min-width: 0;
+      }
+      .editor-tab:hover {
+        color: var(--primary-text-color);
+      }
+      .editor-tab[aria-selected="true"] {
+        background: var(--card-background-color, #ffffff);
+        color: var(--primary-text-color);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+      }
+      .editor-tab ha-icon {
+        --mdc-icon-size: 18px;
+        flex-shrink: 0;
+      }
+      .editor-tab[aria-selected="true"] ha-icon {
+        color: var(--editor-accent, #ff6b00);
+      }
+      .editor-tab-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .editor-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .editor-section {
+        border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.2));
+        border-radius: 12px;
+        padding: 14px;
+        background: var(--card-background-color, transparent);
+      }
+      .editor-section-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+        font-weight: 700;
+        font-size: 0.92em;
+        color: var(--primary-text-color);
+      }
+      .editor-section-header ha-icon {
+        --mdc-icon-size: 19px;
+        color: var(--editor-accent, #ff6b00);
+      }
+      .editor-mode-hint {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        background: var(--secondary-background-color, rgba(127, 127, 127, 0.08));
+        color: var(--secondary-text-color);
+        font-size: 0.82em;
+        line-height: 1.35;
+      }
+      .editor-mode-hint ha-icon {
+        --mdc-icon-size: 18px;
+        color: var(--editor-accent, #ff6b00);
+        flex-shrink: 0;
+      }
+      .color-picker-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px dashed var(--divider-color, rgba(127, 127, 127, 0.25));
+      }
+      .color-picker-control {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.84em;
+        font-weight: 600;
+        color: var(--primary-text-color);
+        cursor: pointer;
+      }
+      .color-native-input {
+        width: 34px;
+        height: 34px;
+        padding: 2px;
+        border-radius: 8px;
+        border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.35));
+        background: var(--card-background-color, #ffffff);
+        cursor: pointer;
+      }
+      .color-presets-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .color-presets-label {
+        font-size: 0.78em;
+        color: var(--secondary-text-color);
+      }
+      .color-swatches {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .color-swatch {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.75);
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+        padding: 0;
+        cursor: pointer;
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+      }
+      .color-swatch:hover {
+        transform: scale(1.12);
+      }
+      .color-swatch.active {
+        box-shadow: 0 0 0 2px var(--primary-text-color);
+        transform: scale(1.12);
+      }
+      .editor-tab:focus-visible,
+      .banner-fix-btn:focus-visible,
+      .color-swatch:focus-visible,
+      .color-native-input:focus-visible {
+        outline: 2px solid var(--editor-accent, #ff6b00);
+        outline-offset: 2px;
+      }
       .card-version {
         text-align: right;
         font-size: 0.75em;
         font-weight: 500;
         color: var(--secondary-text-color);
-        margin-top: 16px;
+        margin-top: 4px;
         opacity: 0.6;
+      }
+      @media (max-width: 440px) {
+        .editor-tab {
+          flex-direction: column;
+          gap: 3px;
+          padding: 7px 4px;
+          font-size: 0.76em;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .banner-fix-btn,
+        .editor-tab,
+        .color-swatch {
+          transition: none;
+        }
       }
     `;
   }
@@ -30,6 +356,7 @@ class FFBBCardEditor extends LitElement {
     super();
     this._translationsLang = "fr";
     this._translations = getTranslations("fr");
+    this._activeTab = "general";
   }
 
   setConfig(config) {
@@ -53,6 +380,18 @@ class FFBBCardEditor extends LitElement {
 
   _t(key, fallback = "") {
     return translate(this._translations, key, fallback);
+  }
+
+  _normalizeHex(raw) {
+    const trimmed = String(raw ?? "").trim().toLowerCase();
+    if (/^#[0-9a-f]{6}$/.test(trimmed)) {
+      return trimmed;
+    }
+    const short = trimmed.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/);
+    if (short) {
+      return `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`;
+    }
+    return "";
   }
 
   // Helper text under the custom color field. When the typed value is not a
@@ -89,12 +428,12 @@ class FFBBCardEditor extends LitElement {
     const missing = this._t(
       "editor.entity_missing",
       '"{entity}" no longer exists (probably renamed): select it again.',
-    ).replace("{entity}", entity);
+    ).replace("{entity}", () => entity);
     const suggestion = this._suggestEntity(entity, states);
     if (!suggestion) {
       return `⚠ ${missing}`;
     }
-    const hint = this._t("editor.entity_suggestion", "Suggestion: {entity}").replace("{entity}", suggestion);
+    const hint = this._t("editor.entity_suggestion", "Suggestion: {entity}").replace("{entity}", () => suggestion);
     return `⚠ ${missing} ${hint}`;
   }
 
@@ -113,7 +452,48 @@ class FFBBCardEditor extends LitElement {
     );
   }
 
-  _valueChanged(ev) {
+  _emitConfig(newConfig) {
+    const event = new CustomEvent("config-changed", {
+      detail: { config: newConfig },
+      bubbles: true,
+      composed: true,
+    });
+    this.dispatchEvent(event);
+  }
+
+  _applySuggestedEntity(suggestion) {
+    if (!this._config || !suggestion) {
+      return;
+    }
+    this._emitConfig({ ...this._config, entity: suggestion });
+  }
+
+  _setCustomColor(hex) {
+    if (!this._config) {
+      return;
+    }
+    this._emitConfig({
+      ...this._config,
+      accent_color: "custom",
+      custom_accent_color: hex,
+    });
+  }
+
+  _schemaFieldNames(schema) {
+    const names = new Set();
+    for (const item of schema || []) {
+      if (Array.isArray(item.schema)) {
+        for (const sub of this._schemaFieldNames(item.schema)) {
+          names.add(sub);
+        }
+      } else if (item.name) {
+        names.add(item.name);
+      }
+    }
+    return names;
+  }
+
+  _valueChanged(ev, activeSchema = null) {
     if (!this._config || !this.hass) {
       return;
     }
@@ -121,7 +501,7 @@ class FFBBCardEditor extends LitElement {
       return;
     }
 
-    const updatedValue = { ...ev.detail.value };
+    const rawValue = ev.detail.value;
     const textFields = [
       "entity",
       "custom_team_name",
@@ -131,37 +511,223 @@ class FFBBCardEditor extends LitElement {
       "standings_title",
       "standings_icon",
     ];
-    for (const field of textFields) {
-      if (!(field in updatedValue) || updatedValue[field] === undefined || updatedValue[field] === null) {
-        updatedValue[field] = "";
+
+    let newConfig;
+    const activeNames = activeSchema ? this._schemaFieldNames(activeSchema) : null;
+
+    if (activeNames) {
+      newConfig = { ...this._config };
+      for (const name of activeNames) {
+        if (name in rawValue) {
+          newConfig[name] = rawValue[name];
+        }
       }
+      for (const field of textFields) {
+        if (activeNames.has(field) && (!(field in rawValue) || rawValue[field] === undefined || rawValue[field] === null)) {
+          newConfig[field] = "";
+        }
+      }
+    } else {
+      const updatedValue = { ...rawValue };
+      for (const field of textFields) {
+        if (!(field in updatedValue) || updatedValue[field] === undefined || updatedValue[field] === null) {
+          updatedValue[field] = "";
+        }
+      }
+      newConfig = { ...this._config, ...updatedValue };
     }
 
-    const newConfig = { ...this._config, ...updatedValue };
+    const editedLogoAction = !activeNames || activeNames.has("logo_click_action");
     if (!this._config.disable_external_links && newConfig.disable_external_links) {
       newConfig.logo_click_action = "none";
     } else if (
+      editedLogoAction &&
       this._config.disable_external_links &&
       newConfig.disable_external_links &&
-      updatedValue.logo_click_action === "team_url"
+      rawValue.logo_click_action === "team_url"
     ) {
       newConfig.disable_external_links = false;
     }
 
-    const event = new CustomEvent("config-changed", {
-      detail: { config: newConfig },
-      bubbles: true,
-      composed: true,
-    });
-    this.dispatchEvent(event);
+    this._emitConfig(newConfig);
   }
 
-  render() {
-    if (!this.hass || !this._config) {
-      return html``;
+  _onTabKeydown(ev, index) {
+    let nextIndex = -1;
+    if (ev.key === "ArrowRight") {
+      nextIndex = (index + 1) % EDITOR_TABS.length;
+    } else if (ev.key === "ArrowLeft") {
+      nextIndex = (index - 1 + EDITOR_TABS.length) % EDITOR_TABS.length;
+    } else if (ev.key === "Home") {
+      nextIndex = 0;
+    } else if (ev.key === "End") {
+      nextIndex = EDITOR_TABS.length - 1;
+    }
+    if (nextIndex === -1) {
+      return;
+    }
+    ev.preventDefault();
+    const nextTab = EDITOR_TABS[nextIndex];
+    this._activeTab = nextTab.id;
+    this.updateComplete.then(() => {
+      this.shadowRoot?.querySelector(`[data-tab="${nextTab.id}"]`)?.focus();
+    });
+  }
+
+  _renderBanner() {
+    const entity = String(this._config?.entity ?? "").trim();
+    if (!entity) {
+      return html`
+        <div class="editor-banner editor-banner-empty">
+          <ha-icon icon="mdi:basketball"></ha-icon>
+          <span>${this._t("editor.banner_empty", "Select an FFBB team sensor below to get started.")}</span>
+        </div>
+      `;
     }
 
-    const schema = [
+    const states = this.hass?.states;
+    const hasLoadedStates = Boolean(states && Object.keys(states).length > 0);
+
+    if (hasLoadedStates && !Object.prototype.hasOwnProperty.call(states, entity)) {
+      const missingText = this._t(
+        "editor.entity_missing",
+        '"{entity}" no longer exists (probably renamed): select it again.',
+      ).replace("{entity}", () => entity);
+      const suggestion = this._suggestEntity(entity, states);
+
+      return html`
+        <div class="editor-banner editor-banner-warning">
+          <ha-icon class="banner-warn-icon" icon="mdi:alert-circle-outline"></ha-icon>
+          <div class="banner-warn-body">
+            <div class="banner-warn-text">${missingText}</div>
+            ${suggestion
+              ? html`
+                  <button
+                    type="button"
+                    class="banner-fix-btn"
+                    @click=${() => this._applySuggestedEntity(suggestion)}
+                  >
+                    <ha-icon icon="mdi:auto-fix"></ha-icon>
+                    <span>${this._t("editor.banner_use_suggestion", "Use {entity}").replace("{entity}", () => suggestion)}</span>
+                  </button>
+                `
+              : nothing}
+          </div>
+        </div>
+      `;
+    }
+
+    const resolved = hasLoadedStates ? resolveEntities(entity, states, this.hass?.entities) : null;
+    const officialName =
+      validStateOrEmpty(resolved?.poule?.attributes?.team) ||
+      (hasLoadedStates ? states[entity]?.attributes?.friendly_name : "") ||
+      entity;
+    const customName = String(this._config?.custom_team_name ?? "").trim();
+    const displayName = customName || officialName;
+
+    const competition = validStateOrEmpty(resolved?.poule?.attributes?.competition);
+    const poule = validStateOrEmpty(resolved?.poule?.state);
+    const subtitle = [competition, poule].filter(Boolean).join(" • ") || entity;
+
+    const rawSensorLogo =
+      resolved?.nextOpponent?.attributes?.team_logo_url ||
+      resolved?.lastOpponent?.attributes?.team_logo_url ||
+      resolved?.nextDate?.attributes?.team_logo_url ||
+      resolved?.lastDate?.attributes?.team_logo_url ||
+      findStandingById(
+        resolved?.rank?.attributes?.standings,
+        engagementId(resolved?.poule?.attributes?.engagement_id),
+      )?.logo_url ||
+      null;
+    const logoUrl = sanitizeUrl(rawSensorLogo) || DEFAULT_FALLBACK_LOGO;
+
+    const rankNum = Number(resolved?.rank?.state);
+    const hasRank = Number.isFinite(rankNum) && rankNum > 0;
+
+    return html`
+      <div class="editor-banner editor-banner-team">
+        <img
+          class="banner-logo"
+          src=${logoUrl}
+          alt=""
+          @error=${(e) => {
+            if (!e.target.src.endsWith(DEFAULT_FALLBACK_LOGO)) {
+              e.target.src = DEFAULT_FALLBACK_LOGO;
+            }
+          }}
+        />
+        <div class="banner-info">
+          <div class="banner-title-row">
+            <span class="banner-team-name">${displayName}</span>
+            ${customName
+              ? html`<span class="banner-pill">${this._t("editor.banner_custom_name_badge", "Custom name")}</span>`
+              : nothing}
+          </div>
+          <div class="banner-subtitle">${subtitle}</div>
+        </div>
+        ${hasRank ? html`<span class="banner-rank">#${rankNum}</span>` : nothing}
+      </div>
+    `;
+  }
+
+  _renderTabs() {
+    return html`
+      <div class="editor-tabs" role="tablist">
+        ${EDITOR_TABS.map((tab, index) => {
+          const isSelected = this._activeTab === tab.id;
+          return html`
+            <button
+              type="button"
+              class="editor-tab"
+              role="tab"
+              data-tab=${tab.id}
+              aria-selected=${isSelected ? "true" : "false"}
+              tabindex=${isSelected ? "0" : "-1"}
+              @click=${() => {
+                this._activeTab = tab.id;
+              }}
+              @keydown=${(ev) => this._onTabKeydown(ev, index)}
+            >
+              <ha-icon icon=${tab.icon}></ha-icon>
+              <span class="editor-tab-label">${this._t(tab.key, tab.fallback)}</span>
+            </button>
+          `;
+        })}
+      </div>
+    `;
+  }
+
+  _renderForm(schema, formKey) {
+    const formData =
+      this._config.disable_external_links && this._config.logo_click_action === "team_url"
+        ? { ...this._config, logo_click_action: "none" }
+        : this._config;
+
+    return html`
+      <ha-form
+        class="editor-form"
+        data-form=${formKey}
+        .hass=${this.hass}
+        .data=${formData}
+        .schema=${schema}
+        .computeLabel=${(s) => s.label || s.title}
+        .computeHelper=${(s) => s.helper}
+        @value-changed=${(ev) => this._valueChanged(ev, schema)}
+      ></ha-form>
+    `;
+  }
+
+  _renderModeHint() {
+    return html`
+      <div class="editor-mode-hint">
+        <ha-icon icon="mdi:information-outline"></ha-icon>
+        <span>${this._t("editor.standings_only_hint", '"Standings card only" mode active: match-card-only options are hidden.')}</span>
+      </div>
+    `;
+  }
+
+  _buildGeneralSchema(isStandingsOnly) {
+    return [
       {
         name: "entity",
         label: this._t("editor.entity", "FFBB team (sensor)"),
@@ -176,104 +742,86 @@ class FFBBCardEditor extends LitElement {
         },
       },
       {
-        name: "show_title",
-        label: this._t("editor.show_title", "Show title"),
-        default: true,
-        selector: { boolean: {} },
-      },
-      {
-        name: "title",
-        label: this._t("editor.title", "Title"),
-        helper: this._t(
-          "editor.title_helper",
-          'Leave blank for a dynamic default title ("Next match" / "Live match" / "Last match"). If filled in, it is shown as a prefix before that dynamic title.'
-        ),
-        selector: { text: {} },
-      },
-      {
-        name: "icon",
-        label: this._t("editor.icon", "Icon"),
-        selector: { icon: {} },
-      },
-      {
-        name: "show_header",
-        label: this._t("editor.show_header", "Show header / Round"),
-        default: true,
-        selector: { boolean: {} },
-      },
-      {
-        name: "logo",
-        type: "expandable",
-        title: this._t("editor.logo_section", "Logo"),
-        icon: "mdi:shield-account",
-        flatten: true,
-        schema: [
-          {
-            name: "logo_size",
-            label: this._t("editor.logo_size", "Team logo size"),
-            default: "medium",
-            selector: {
-              select: {
-                mode: "dropdown",
-                options: [
-                  { value: "small", label: this._t("editor.logo_size_small", "Small") },
-                  { value: "medium", label: this._t("editor.logo_size_medium", "Medium (default)") },
-                  { value: "large", label: this._t("editor.logo_size_large", "Large") },
-                  { value: "extra_large", label: this._t("editor.logo_size_extra_large", "Extra Large") },
-                ],
-              },
-            },
-          },
-          {
-            name: "logo_click_action",
-            label: this._t("editor.logo_click_action", "Action on match logos click"),
-            default: "team_url",
-            selector: {
-              select: {
-                mode: "dropdown",
-                options: [
-                  { value: "none", label: this._t("editor.logo_action_none", "No action") },
-                  { value: "team_url", label: this._t("editor.logo_action_team_url", "Official FFBB team page") },
-                  { value: "more-info", label: this._t("editor.logo_action_more_info", "Detailed view (more-info)") },
-                ],
-              },
-            },
-          },
-          {
-            name: "show_watermark",
-            label: this._t("editor.show_watermark", "Transparent background logos"),
-            default: true,
-            selector: { boolean: {} },
-          },
-          {
-            name: "show_calendar_logos",
-            label: this._t("editor.show_calendar_logos", "Team logos in the calendar rows"),
-            default: true,
-            selector: { boolean: {} },
-          },
-          {
-            name: "show_standings_logos",
-            label: this._t("editor.show_standings_logos", "Team logos in standings rows (popup and standings card)"),
-            default: true,
-            selector: { boolean: {} },
-          },
-        ],
-      },
-      {
-        name: "default_match_view",
-        label: this._t("editor.default_match_view", "Initial view"),
-        default: "auto",
+        name: "display_mode",
+        label: this._t("editor.display_mode", "Cards to display"),
+        default: "match",
         selector: {
           select: {
             mode: "dropdown",
             options: [
-              { value: "auto", label: this._t("editor.view_auto", "Last match played until D+1") },
-              { value: "next", label: this._t("editor.view_next", "Always upcoming match") },
-              { value: "last", label: this._t("editor.view_last", "Last match (upcoming match at D-1)") },
+              { value: "match", label: this._t("editor.display_mode_match", "Match card only (default)") },
+              { value: "standings", label: this._t("editor.display_mode_standings", "Standings card only") },
+              { value: "both", label: this._t("editor.display_mode_both", "Match card + standings card") },
             ],
           },
         },
       },
+      ...(!isStandingsOnly
+        ? [
+            {
+              name: "default_match_view",
+              label: this._t("editor.default_match_view", "Initial view"),
+              default: "auto",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "auto", label: this._t("editor.view_auto", "Last match played until D+1") },
+                    { value: "next", label: this._t("editor.view_next", "Always upcoming match") },
+                    { value: "last", label: this._t("editor.view_last", "Last match (upcoming match at D-1)") },
+                  ],
+                },
+              },
+            },
+            {
+              name: "show_title",
+              label: this._t("editor.show_title", "Show title"),
+              default: true,
+              selector: { boolean: {} },
+            },
+            ...(this._config.show_title !== false
+              ? [
+                  {
+                    name: "title",
+                    label: this._t("editor.title", "Title"),
+                    helper: this._t(
+                      "editor.title_helper",
+                      'Leave blank for a dynamic default title ("Next match" / "Live match" / "Last match"). If filled in, it is shown as a prefix in front of that dynamic title.',
+                    ),
+                    selector: { text: {} },
+                  },
+                  {
+                    name: "icon",
+                    label: this._t("editor.icon", "Icon"),
+                    selector: { icon: {} },
+                  },
+                ]
+              : []),
+            {
+              name: "show_header",
+              label: this._t("editor.show_header", "Show header / Round"),
+              default: true,
+              selector: { boolean: {} },
+            },
+            {
+              name: "show_form",
+              label: this._t("editor.show_form", "Show recent form"),
+              default: true,
+              selector: { boolean: {} },
+            },
+            {
+              name: "show_venue",
+              label: this._t("editor.show_venue", "Show venue"),
+              default: true,
+              selector: { boolean: {} },
+            },
+          ]
+        : []),
+    ];
+  }
+
+  _buildColorSchema() {
+    return [
       {
         name: "custom_team_name",
         label: this._t("editor.custom_team_name", "Custom name for my team"),
@@ -305,134 +853,283 @@ class FFBBCardEditor extends LitElement {
             },
           ]
         : []),
-      {
-        name: "ranking",
-        type: "expandable",
-        title: this._t("editor.ranking_section", "Ranking"),
-        icon: "mdi:format-list-numbered",
-        flatten: true,
-        schema: [
-          {
-            name: "show_rank",
-            label: this._t("editor.show_rank", "Show team ranking"),
-            default: true,
-            selector: { boolean: {} },
-          },
-          ...(this._config.show_rank !== false
-            ? [
-                {
-                  name: "rank_badge_style",
-                  label: this._t("editor.rank_badge_style", "Rank badge style"),
-                  default: "outline",
-                  selector: {
-                    select: {
-                      mode: "dropdown",
-                      options: [
-                        { value: "none", label: this._t("editor.rank_badge_none", "None") },
-                        { value: "outline", label: this._t("editor.rank_badge_outline", "Outline (podium colors)") },
-                        { value: "solid", label: this._t("editor.rank_badge_solid", "Solid") },
-                      ],
-                    },
-                  },
+    ];
+  }
+
+  _buildLogoSchema(isStandingsOnly) {
+    return [
+      ...(!isStandingsOnly
+        ? [
+            {
+              name: "logo_size",
+              label: this._t("editor.logo_size", "Team logo size"),
+              default: "medium",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "small", label: this._t("editor.logo_size_small", "Small") },
+                    { value: "medium", label: this._t("editor.logo_size_medium", "Medium (default)") },
+                    { value: "large", label: this._t("editor.logo_size_large", "Large") },
+                    { value: "extra_large", label: this._t("editor.logo_size_extra_large", "Extra Large") },
+                  ],
                 },
-                {
-                  name: "standings_popup_detailed",
-                  label: this._t("editor.standings_popup_detailed", "Detailed standings in popup"),
-                  helper: this._t(
-                    "editor.standings_popup_detailed_helper",
-                    "Show the full table (same columns as the secondary standings card) instead of the simple one."
-                  ),
-                  default: false,
-                  selector: { boolean: {} },
-                },
-              ]
-            : []),
-        ],
-      },
-      {
-        name: "show_form",
-        label: this._t("editor.show_form", "Show recent form"),
-        default: true,
-        selector: { boolean: {} },
-      },
-      {
-        name: "show_venue",
-        label: this._t("editor.show_venue", "Show venue"),
-        default: true,
-        selector: { boolean: {} },
-      },
-      {
-        name: "standings_card",
-        type: "expandable",
-        title: this._t("editor.standings_card_section", "Standings card"),
-        icon: "mdi:card-multiple-outline",
-        flatten: true,
-        schema: [
-          {
-            name: "display_mode",
-            label: this._t("editor.display_mode", "Cards to display"),
-            default: "match",
-            selector: {
-              select: {
-                mode: "dropdown",
-                options: [
-                  { value: "match", label: this._t("editor.display_mode_match", "Match card only (default)") },
-                  { value: "standings", label: this._t("editor.display_mode_standings", "Standings card only") },
-                  { value: "both", label: this._t("editor.display_mode_both", "Match card + standings card") },
-                ],
               },
             },
+            {
+              name: "show_watermark",
+              label: this._t("editor.show_watermark", "Transparent background logos"),
+              default: true,
+              selector: { boolean: {} },
+            },
+            {
+              name: "show_calendar_logos",
+              label: this._t("editor.show_calendar_logos", "Team logos in the calendar rows"),
+              default: true,
+              selector: { boolean: {} },
+            },
+          ]
+        : []),
+      {
+        name: "show_standings_logos",
+        label: this._t("editor.show_standings_logos", "Team logos in standings rows (popup and standings card)"),
+        default: true,
+        selector: { boolean: {} },
+      },
+    ];
+  }
+
+  _buildRankingSchema() {
+    return [
+      {
+        name: "show_rank",
+        label: this._t("editor.show_rank", "Show team ranking"),
+        default: true,
+        selector: { boolean: {} },
+      },
+      ...(this._config.show_rank !== false
+        ? [
+            {
+              name: "rank_badge_style",
+              label: this._t("editor.rank_badge_style", "Rank badge style"),
+              default: "outline",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "none", label: this._t("editor.rank_badge_none", "Neutral (no podium)") },
+                    { value: "outline", label: this._t("editor.rank_badge_outline", "Outline (gold, silver, bronze) — (default)") },
+                    { value: "solid", label: this._t("editor.rank_badge_solid", "Solid metallic (gold, silver, bronze)") },
+                  ],
+                },
+              },
+            },
+            {
+              name: "standings_popup_detailed",
+              label: this._t("editor.standings_popup_detailed", "Detailed standings in popup"),
+              helper: this._t(
+                "editor.standings_popup_detailed_helper",
+                "Show the full table (same columns as the secondary standings card) instead of the simple one.",
+              ),
+              default: false,
+              selector: { boolean: {} },
+            },
+          ]
+        : []),
+    ];
+  }
+
+  _buildStandingsCardSchema() {
+    return [
+      {
+        name: "standings_title",
+        label: this._t("editor.standings_title", "Standings card title"),
+        helper: this._t("editor.standings_title_helper", "Leave blank for the default title"),
+        selector: { text: {} },
+      },
+      {
+        name: "standings_icon",
+        label: this._t("editor.standings_icon", "Standings card icon"),
+        selector: { icon: {} },
+      },
+      {
+        name: "show_standings_logos",
+        label: this._t("editor.show_standings_logos", "Team logos in standings rows (popup and standings card)"),
+        default: true,
+        selector: { boolean: {} },
+      },
+    ];
+  }
+
+  _buildInteractionsSchema() {
+    return [
+      {
+        name: "logo_click_action",
+        label: this._t("editor.logo_click_action", "Action on match logos click"),
+        helper: this._t(
+          "editor.logo_click_action_helper",
+          "Choose what opens when clicking a team logo on the match card.",
+        ),
+        default: "team_url",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "none", label: this._t("editor.logo_action_none", "No action") },
+              { value: "team_url", label: this._t("editor.logo_action_team_url", "Official FFBB team page") },
+              { value: "more-info", label: this._t("editor.logo_action_more_info", "Detailed view (more-info)") },
+            ],
           },
-          ...(this._config.display_mode !== "match"
-            ? [
-                {
-                  name: "standings_title",
-                  label: this._t("editor.standings_title", "Standings card title"),
-                  helper: this._t("editor.standings_title_helper", "Leave blank for the default title"),
-                  selector: { text: {} },
-                },
-                {
-                  name: "standings_icon",
-                  label: this._t("editor.standings_icon", "Standings card icon"),
-                  selector: { icon: {} },
-                },
-                {
-                  name: "show_standings_logos",
-                  label: this._t("editor.show_standings_logos", "Team logos in standings rows (popup and standings card)"),
-                  default: true,
-                  selector: { boolean: {} },
-                },
-              ]
-            : []),
-        ],
+        },
       },
       {
         name: "disable_external_links",
         label: this._t("editor.disable_external_links", "Disable external links"),
         helper: this._t(
           "editor.disable_external_links_helper",
-          "Prevents opening external tabs (Google Maps, Google Calendar, FFBB pages). Internal popups stay active."
+          "Prevents opening external tabs (Google Maps, Google Calendar, FFBB pages). Internal popups stay active.",
         ),
         default: false,
         selector: { boolean: {} },
       },
     ];
+  }
 
-    const formData =
-      this._config.disable_external_links && this._config.logo_click_action === "team_url"
-        ? { ...this._config, logo_click_action: "none" }
-        : this._config;
+  _renderColorPicker() {
+    if (this._config.accent_color !== "custom") {
+      return nothing;
+    }
+    const normalizedCurrent = this._normalizeHex(this._config.custom_accent_color);
+    const inputHex = normalizedCurrent || "#ff6b00";
+    const pickerLabel = this._t("editor.color_picker_label", "Pick a color");
 
     return html`
-      <ha-form
-        .hass=${this.hass}
-        .data=${formData}
-        .schema=${schema}
-        .computeLabel=${(s) => s.label || s.title}
-        .computeHelper=${(s) => s.helper}
-        @value-changed=${this._valueChanged}
-      ></ha-form>
-      <div class="card-version">FFBB Tracker Card v${CARD_VERSION}</div>
+      <div class="color-picker-row">
+        <label class="color-picker-control">
+          <input
+            type="color"
+            class="color-native-input"
+            aria-label=${pickerLabel}
+            .value=${inputHex}
+            @input=${(ev) => this._setCustomColor(ev.target.value)}
+          />
+          <span>${pickerLabel}</span>
+        </label>
+        <div class="color-presets-group">
+          <span class="color-presets-label">${this._t("editor.color_presets_label", "Quick colors")}</span>
+          <div class="color-swatches">
+            ${COLOR_PRESETS.map((hex) => {
+              const isActive = normalizedCurrent === hex;
+              return html`
+                <button
+                  type="button"
+                  class="color-swatch ${isActive ? "active" : ""}"
+                  style="background-color: ${hex};"
+                  title=${hex}
+                  aria-label=${hex}
+                  aria-pressed=${isActive ? "true" : "false"}
+                  @click=${() => this._setCustomColor(hex)}
+                ></button>
+              `;
+            })}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  _renderActivePanel(displayMode) {
+    const isStandingsOnly = displayMode === "standings";
+
+    if (this._activeTab === "appearance") {
+      return html`
+        <div class="editor-panel" role="tabpanel">
+          ${isStandingsOnly ? this._renderModeHint() : nothing}
+          <div class="editor-section" data-section="color">
+            <div class="editor-section-header">
+              <ha-icon icon="mdi:palette-outline"></ha-icon>
+              <span>${this._t("editor.color_section", "Identity & Colors")}</span>
+            </div>
+            ${this._renderForm(this._buildColorSchema(), "color")}
+            ${this._renderColorPicker()}
+          </div>
+          <div class="editor-section" data-section="logo">
+            <div class="editor-section-header">
+              <ha-icon icon="mdi:shield-account"></ha-icon>
+              <span>${this._t("editor.logo_section", "Logos")}</span>
+            </div>
+            ${this._renderForm(this._buildLogoSchema(isStandingsOnly), "logo")}
+          </div>
+        </div>
+      `;
+    }
+
+    if (this._activeTab === "ranking_links") {
+      return html`
+        <div class="editor-panel" role="tabpanel">
+          ${isStandingsOnly ? this._renderModeHint() : nothing}
+          ${!isStandingsOnly
+            ? html`
+                <div class="editor-section" data-section="ranking">
+                  <div class="editor-section-header">
+                    <ha-icon icon="mdi:format-list-numbered"></ha-icon>
+                    <span>${this._t("editor.ranking_section", "Ranking")}</span>
+                  </div>
+                  ${this._renderForm(this._buildRankingSchema(), "ranking")}
+                </div>
+              `
+            : nothing}
+          ${displayMode !== "match"
+            ? html`
+                <div class="editor-section" data-section="standings_card">
+                  <div class="editor-section-header">
+                    <ha-icon icon="mdi:card-multiple-outline"></ha-icon>
+                    <span>${this._t("editor.standings_card_section", "Standings card")}</span>
+                  </div>
+                  ${this._renderForm(this._buildStandingsCardSchema(), "standings_card")}
+                </div>
+              `
+            : nothing}
+          ${!isStandingsOnly
+            ? html`
+                <div class="editor-section" data-section="interactions">
+                  <div class="editor-section-header">
+                    <ha-icon icon="mdi:gesture-tap-button"></ha-icon>
+                    <span>${this._t("editor.interactions_section", "Interactions & Links")}</span>
+                  </div>
+                  ${this._renderForm(this._buildInteractionsSchema(), "interactions")}
+                </div>
+              `
+            : nothing}
+        </div>
+      `;
+    }
+
+    return html`
+      <div class="editor-panel" role="tabpanel">
+        <div class="editor-section" data-section="general">
+          ${this._renderForm(this._buildGeneralSchema(isStandingsOnly), "general")}
+        </div>
+        ${isStandingsOnly ? this._renderModeHint() : nothing}
+      </div>
+    `;
+  }
+
+  render() {
+    if (!this.hass || !this._config) {
+      return html``;
+    }
+
+    const displayMode = resolveDisplayMode(this._config);
+    const accentColor = resolveAccentColor(this._config);
+
+    return html`
+      <div class="editor-root" style="--editor-accent: ${accentColor};">
+        ${this._renderBanner()}
+        ${this._renderTabs()}
+        ${this._renderActivePanel(displayMode)}
+        <div class="card-version">FFBB Tracker Card v${CARD_VERSION}</div>
+      </div>
     `;
   }
 }

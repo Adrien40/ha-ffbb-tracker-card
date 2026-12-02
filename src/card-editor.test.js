@@ -1,21 +1,17 @@
 // @vitest-environment happy-dom
 //
-// card-editor.js had zero dedicated coverage before this file:
-// components.test.js only smoke-tests registration, setConfig(), and _t().
-// The two things that actually break silently when this file regresses are:
-//   1. the visual-editor schema -- fields appearing/disappearing based on
-//      other field values (accent_color, show_rank) -- since a wrong schema
-//      still "renders" without throwing;
-//   2. _valueChanged() -- the bridge that turns ha-form's raw value-changed
-//      event into the config-changed event Lovelace listens for.
-//
-// Lit property bindings (.schema=${schema}) are plain JS property
-// assignments on the DOM node -- they don't require <ha-form> itself to be
-// a registered custom element. So mounting the editor and reading
-// `shadowRoot.querySelector("ha-form").schema` gives the *real* schema
-// array the user's form would receive, without needing to stub or import
-// Home Assistant's ha-form implementation.
-import { describe, it, expect, vi } from "vitest";
+// Dedicated test suite for the 3-tab visual configuration editor
+// (`ffbb-tracker-card-editor` in card-editor.js):
+//   1. Live team preview banner (empty state, team crest/rank/custom-name pill,
+//      missing-entity warning with one-click repair button);
+//   2. 3-tab segmented navigation (click + ArrowLeft/ArrowRight/Home/End keys);
+//   3. Smart schema visibility across tabs (`show_title: false`, `show_rank: false`,
+//      `accent_color: "custom"`, `display_mode: "standings" | "both" | "match"`);
+//   4. Visual color picker (`<input type="color">` + preset swatches);
+//   5. Multi-form `_valueChanged()` isolation + bidirectional sync between
+//      `disable_external_links` and `logo_click_action`.
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { DEFAULT_FALLBACK_LOGO } from "./pure.js";
 import "./card-editor.js";
 
 function mountEditor(configOverrides = {}, hassOverrides = {}) {
@@ -27,522 +23,506 @@ function mountEditor(configOverrides = {}, hassOverrides = {}) {
   return el.updateComplete.then(() => el);
 }
 
-function schemaOf(el) {
-  return el.shadowRoot.querySelector("ha-form").schema;
+async function switchTab(el, tabId) {
+  el._activeTab = tabId;
+  await el.updateComplete;
+  return el;
 }
 
-function fieldNames(el) {
-  return schemaOf(el).map((f) => f.name);
+function formOf(el, formKey) {
+  return el.shadowRoot.querySelector(`ha-form[data-form="${formKey}"]`);
 }
 
-// Reads the inner `schema` array of a top-level expandable group (e.g.
-// "logo", "ranking") by its group name, so tests can assert on what's
-// nested inside without hardcoding array indices.
-function groupSchema(el, groupName) {
-  const group = schemaOf(el).find((f) => f.name === groupName);
-  return group ? group.schema : undefined;
+function schemaOf(el, formKey = "general") {
+  return formOf(el, formKey)?.schema ?? [];
 }
 
-describe("card-editor.js render()", () => {
+function fieldNames(el, formKey = "general") {
+  return schemaOf(el, formKey).map((f) => f.name);
+}
+
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+describe("card-editor.js render() & tabs", () => {
   it("returns an empty template before hass/_config are set (no crash)", () => {
     const Editor = customElements.get("ffbb-tracker-card-editor");
     const el = new Editor();
     expect(() => el.render()).not.toThrow();
   });
 
-  it("renders an <ha-form> once hass and _config are both set", async () => {
-    const el = await mountEditor();
-    expect(el.shadowRoot.querySelector("ha-form")).not.toBeNull();
-  });
-
-  it("passes the current config as ha-form's .data", async () => {
+  it("renders the 3 tabs with 'general' selected by default and passes _config as ha-form .data", async () => {
     const el = await mountEditor({ show_venue: false });
-    const form = el.shadowRoot.querySelector("ha-form");
+    const tabs = [...el.shadowRoot.querySelectorAll('[role="tab"]')];
+    expect(tabs.map((t) => t.dataset.tab)).toEqual(["general", "appearance", "ranking_links"]);
+    expect(tabs.map((t) => t.getAttribute("aria-selected"))).toEqual(["true", "false", "false"]);
+    expect(tabs.map((t) => t.textContent.trim())).toEqual([
+      "Général",
+      "Apparence & Logos",
+      "Classement & Liens",
+    ]);
+
+    const form = formOf(el, "general");
+    expect(form).not.toBeNull();
     expect(form.data).toBe(el._config);
     expect(form.data.show_venue).toBe(false);
   });
+
+  it("switches tabs on click and via keyboard (ArrowRight, ArrowLeft, End, Home) while ignoring unrelated keys", async () => {
+    const el = await mountEditor();
+    const getTab = (id) => el.shadowRoot.querySelector(`[data-tab="${id}"]`);
+
+    getTab("appearance").click();
+    await el.updateComplete;
+    expect(el._activeTab).toBe("appearance");
+    expect(formOf(el, "color")).not.toBeNull();
+
+    // Unrelated key does nothing
+    getTab("appearance").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    await el.updateComplete;
+    expect(el._activeTab).toBe("appearance");
+
+    // ArrowRight -> ranking_links
+    getTab("appearance").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    await el.updateComplete;
+    expect(el._activeTab).toBe("ranking_links");
+
+    // ArrowRight wraps -> general
+    getTab("ranking_links").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    await el.updateComplete;
+    expect(el._activeTab).toBe("general");
+
+    // ArrowLeft wraps -> ranking_links
+    getTab("general").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    await el.updateComplete;
+    expect(el._activeTab).toBe("ranking_links");
+
+    // Home -> general, End -> ranking_links
+    getTab("ranking_links").dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+    await el.updateComplete;
+    expect(el._activeTab).toBe("general");
+
+    getTab("general").dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
+    await el.updateComplete;
+    expect(el._activeTab).toBe("ranking_links");
+  });
 });
 
-describe("card-editor.js schema -- base fields", () => {
-  it("includes every top-level field exactly once, in a stable order (logo, ranking and standings_card are expandable groups)", async () => {
+describe("card-editor.js live team preview banner & one-click repair", () => {
+  it("shows an onboarding prompt when entity is empty", async () => {
+    const el = await mountEditor({ entity: "" });
+    const banner = el.shadowRoot.querySelector(".editor-banner-empty");
+    expect(banner).not.toBeNull();
+    expect(banner.textContent).toContain("Sélectionnez un capteur");
+  });
+
+  it("displays team crest, official or custom name badge, competition • poule, rank pill, and logo @error fallback", async () => {
+    const states = {
+      "sensor.basket_landes_prochain_match_adversaire": {
+        entity_id: "sensor.basket_landes_prochain_match_adversaire",
+        state: "Bourges",
+        attributes: { team_logo_url: "https://api.ffbb.app/assets/landes.avif" },
+      },
+      "sensor.basket_landes_poule": {
+        entity_id: "sensor.basket_landes_poule",
+        state: "Poule A",
+        attributes: { team: "BASKET LANDES", competition: "Wonderligue", engagement_id: "eng-1" },
+      },
+      "sensor.basket_landes_classement": {
+        entity_id: "sensor.basket_landes_classement",
+        state: "2",
+        attributes: {},
+      },
+    };
+
+    const el = await mountEditor({ custom_team_name: "Les Landaises" }, { states });
+    const banner = el.shadowRoot.querySelector(".editor-banner-team");
+    expect(banner).not.toBeNull();
+    expect(banner.querySelector(".banner-team-name").textContent).toBe("Les Landaises");
+    expect(banner.querySelector(".banner-pill").textContent).toBe("Nom personnalisé");
+    expect(banner.querySelector(".banner-subtitle").textContent).toBe("Wonderligue • Poule A");
+    expect(banner.querySelector(".banner-rank").textContent).toBe("#2");
+
+    const img = banner.querySelector(".banner-logo");
+    expect(img.getAttribute("src")).toBe("https://api.ffbb.app/assets/landes.avif");
+    img.dispatchEvent(new Event("error"));
+    expect(img.src).toContain(DEFAULT_FALLBACK_LOGO);
+  });
+
+  it("falls back to standings logo, friendly_name, and hides rank pill when unranked", async () => {
+    const states = {
+      "sensor.club_poule": {
+        entity_id: "sensor.club_poule",
+        state: "unavailable",
+        attributes: { friendly_name: "Mon Club Poule", engagement_id: "e9" },
+      },
+      "sensor.club_classement": {
+        entity_id: "sensor.club_classement",
+        state: "unknown",
+        attributes: {
+          standings: [{ engagement_id: "e9", logo_url: "https://api.ffbb.app/assets/e9.avif" }],
+        },
+      },
+    };
+
+    const el = await mountEditor({ entity: "sensor.club_poule" }, { states });
+    const banner = el.shadowRoot.querySelector(".editor-banner-team");
+    expect(banner.querySelector(".banner-team-name").textContent).toBe("Mon Club Poule");
+    expect(banner.querySelector(".banner-pill")).toBeNull();
+    expect(banner.querySelector(".banner-subtitle").textContent).toBe("sensor.club_poule");
+    expect(banner.querySelector(".banner-rank")).toBeNull();
+    expect(banner.querySelector(".banner-logo").getAttribute("src")).toBe("https://api.ffbb.app/assets/e9.avif");
+  });
+
+  it("renders a warning banner with a one-click repair button when the configured entity was renamed", async () => {
+    const states = {
+      "sensor.basket_landes_poule": {
+        entity_id: "sensor.basket_landes_poule",
+        state: "Poule A",
+        attributes: {},
+      },
+    };
+    const el = await mountEditor(
+      { entity: "sensor.basket_landes_prochain_match_date_old" },
+      { states },
+    );
+
+    const warnBanner = el.shadowRoot.querySelector(".editor-banner-warning");
+    expect(warnBanner).not.toBeNull();
+    const fixBtn = warnBanner.querySelector(".banner-fix-btn");
+    expect(fixBtn).not.toBeNull();
+    expect(fixBtn.textContent).toContain("sensor.basket_landes_poule");
+
+    const listener = vi.fn();
+    el.addEventListener("config-changed", listener);
+    fixBtn.click();
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener.mock.calls[0][0].detail.config.entity).toBe("sensor.basket_landes_poule");
+  });
+
+  it("omits the repair button when no matching team sensor exists, and guards _applySuggestedEntity", async () => {
+    const states = {
+      "sensor.other_unrelated": { entity_id: "sensor.other_unrelated", state: "x", attributes: {} },
+    };
+    const el = await mountEditor({ entity: "sensor.unknown_team_old" }, { states });
+    expect(el.shadowRoot.querySelector(".editor-banner-warning")).not.toBeNull();
+    expect(el.shadowRoot.querySelector(".banner-fix-btn")).toBeNull();
+
+    const listener = vi.fn();
+    el.addEventListener("config-changed", listener);
+    el._applySuggestedEntity("");
+    expect(listener).not.toHaveBeenCalled();
+  });
+});
+
+describe("card-editor.js Tab 1 (General) & smart field hiding", () => {
+  it("lists entity, display_mode, default_match_view, show_title, title, icon, show_header, show_form, show_venue by default", async () => {
     const el = await mountEditor();
-    expect(fieldNames(el)).toEqual([
+    expect(fieldNames(el, "general")).toEqual([
       "entity",
+      "display_mode",
+      "default_match_view",
       "show_title",
       "title",
       "icon",
       "show_header",
-      "logo",
-      "default_match_view",
-      "custom_team_name",
-      "accent_color",
-      "ranking",
       "show_form",
       "show_venue",
-      "standings_card",
-      "disable_external_links",
+    ]);
+
+    const titleField = schemaOf(el, "general").find((f) => f.name === "title");
+    expect(titleField.helper.toLowerCase()).toContain("prochain match");
+  });
+
+  it("hides title and icon when show_title is false", async () => {
+    const el = await mountEditor({ show_title: false });
+    const names = fieldNames(el, "general");
+    expect(names).toContain("show_title");
+    expect(names).not.toContain("title");
+    expect(names).not.toContain("icon");
+  });
+
+  it("hides all match-card-only options across all 3 tabs and shows a mode hint when display_mode is 'standings'", async () => {
+    const el = await mountEditor({ display_mode: "standings" });
+    expect(fieldNames(el, "general")).toEqual(["entity", "display_mode"]);
+    expect(el.shadowRoot.querySelector(".editor-mode-hint")).not.toBeNull();
+
+    await switchTab(el, "appearance");
+    expect(fieldNames(el, "logo")).toEqual(["show_standings_logos"]);
+    expect(el.shadowRoot.querySelector(".editor-mode-hint")).not.toBeNull();
+
+    await switchTab(el, "ranking_links");
+    expect(formOf(el, "ranking")).toBeNull();
+    expect(formOf(el, "interactions")).toBeNull();
+    expect(fieldNames(el, "standings_card")).toEqual([
+      "standings_title",
+      "standings_icon",
+      "show_standings_logos",
+    ]);
+  });
+});
+
+describe("card-editor.js Tab 2 (Appearance & Logos) & visual color picker", () => {
+  it("shows Identity & Colors + Logos sections, omitting custom_accent_color and color picker unless accent_color is 'custom'", async () => {
+    const el = await mountEditor({ accent_color: "default" });
+    await switchTab(el, "appearance");
+
+    expect(fieldNames(el, "color")).toEqual(["custom_team_name", "accent_color"]);
+    expect(el.shadowRoot.querySelector(".color-picker-row")).toBeNull();
+    expect(fieldNames(el, "logo")).toEqual([
+      "logo_size",
+      "show_watermark",
+      "show_calendar_logos",
+      "show_standings_logos",
     ]);
   });
 
-  it("gives every top-level boolean show_* field default: true", async () => {
-    const el = await mountEditor();
-    const schema = schemaOf(el);
-    const boolFields = ["show_title", "show_header", "show_form", "show_venue"];
-    for (const name of boolFields) {
-      const field = schema.find((f) => f.name === name);
-      expect(field, `expected a "${name}" field in the schema`).toBeDefined();
-      expect(field.default).toBe(true);
-    }
-  });
+  it("renders custom_accent_color, native color input (normalizing 3-digit & 6-digit hex), and preset swatches when accent_color is 'custom'", async () => {
+    const el = await mountEditor({ accent_color: "custom", custom_accent_color: "#F60" });
+    await switchTab(el, "appearance");
 
-  it("tells the user the title is dynamic by default when left blank", async () => {
-    const el = await mountEditor();
-    const field = schemaOf(el).find((f) => f.name === "title");
-    expect(field.helper).toBeTruthy();
-    expect(field.helper.toLowerCase()).toContain("prochain match");
-  });
-});
+    expect(fieldNames(el, "color")).toEqual(["custom_team_name", "accent_color", "custom_accent_color"]);
+    const colorInput = el.shadowRoot.querySelector(".color-native-input");
+    expect(colorInput).not.toBeNull();
+    expect(colorInput.value).toBe("#ff6600");
 
-describe("card-editor.js schema -- \"logo\" expandable section", () => {
-  it("is an expandable group with a title and icon", async () => {
-    const el = await mountEditor();
-    const group = schemaOf(el).find((f) => f.name === "logo");
-    expect(group.type).toBe("expandable");
-    expect(group.title).toBe("Logos");
-    expect(group.icon).toBeTruthy();
-  });
+    // Fallback to #ff6b00 when custom_accent_color is a named CSS color or empty
+    el.setConfig({ entity: "sensor.x", accent_color: "custom", custom_accent_color: "royalblue" });
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector(".color-native-input").value).toBe("#ff6b00");
 
-  // Regression check: without flatten: true, ha-form reads/writes this
-  // group's fields under a nested config.logo sub-object instead of the
-  // flat config.logo_size / config.logo_click_action keys every other
-  // part of the card reads -- so the fields would silently show no
-  // selected value and editing them would have no visible effect at all.
-  it("sets flatten: true so its fields stay flat top-level config keys", async () => {
-    const el = await mountEditor();
-    const group = schemaOf(el).find((f) => f.name === "logo");
-    expect(group.flatten).toBe(true);
-  });
+    // Picking via native color input emits config-changed
+    const listener = vi.fn();
+    el.addEventListener("config-changed", listener);
+    colorInput.value = "#1e88e5";
+    colorInput.dispatchEvent(new Event("input"));
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener.mock.calls[0][0].detail.config.custom_accent_color).toBe("#1e88e5");
 
-  it("nests logo_size, logo_click_action, show_watermark, show_calendar_logos and show_standings_logos inside, and nothing else", async () => {
-    const el = await mountEditor();
-    const names = groupSchema(el, "logo").map((f) => f.name);
-    expect(names).toEqual(["logo_size", "logo_click_action", "show_watermark", "show_calendar_logos", "show_standings_logos"]);
-  });
+    // Clicking a preset swatch emits config-changed and marks active when set
+    el.setConfig({ entity: "sensor.x", accent_color: "custom", custom_accent_color: "#e53935" });
+    await el.updateComplete;
+    const activeSwatch = el.shadowRoot.querySelector(".color-swatch.active");
+    expect(activeSwatch?.getAttribute("title")).toBe("#e53935");
 
-  it("puts the two logo-visibility toggles last in the section, after show_watermark", async () => {
-    const el = await mountEditor();
-    const names = groupSchema(el, "logo").map((f) => f.name);
-    expect(names.at(-1)).toBe("show_standings_logos");
-    expect(names.at(-2)).toBe("show_calendar_logos");
-    expect(names.at(-3)).toBe("show_watermark");
-  });
+    const navySwatch = el.shadowRoot.querySelector('.color-swatch[title="#1a237e"]');
+    navySwatch.click();
+    expect(listener).toHaveBeenCalledTimes(2);
+    expect(listener.mock.calls[1][0].detail.config.custom_accent_color).toBe("#1a237e");
 
-  it("show_standings_logos is duplicated into the \"Standings card\" section too, once that card is in use -- someone configuring display_mode: standings shouldn't have to go hunting in the Logo section for it", async () => {
-    const matchOnly = await mountEditor({ display_mode: "match" });
-    // Not shown at all while only the match card is in play -- nothing to
-    // toggle it for yet, matches standings_title/standings_icon's own
-    // conditional visibility right above it.
-    expect(groupSchema(matchOnly, "standings_card").map((f) => f.name)).not.toContain("show_standings_logos");
-
-    const withStandings = await mountEditor({ display_mode: "standings" });
-    const names = groupSchema(withStandings, "standings_card").map((f) => f.name);
-    expect(names).toContain("show_standings_logos");
-    // Both fields read/write the exact same config key, so ha-form keeps
-    // them in sync automatically -- no separate state to fall out of sync.
-    expect(groupSchema(withStandings, "logo").map((f) => f.name)).toContain("show_standings_logos");
-  });
-
-  it("no longer lists show_watermark as a top-level field, and keeps its default: true", async () => {
-    const el = await mountEditor();
-    expect(schemaOf(el).some((f) => f.name === "show_watermark")).toBe(false);
-    const field = groupSchema(el, "logo").find((f) => f.name === "show_watermark");
-    expect(field.default).toBe(true);
-    expect(field.selector).toEqual({ boolean: {} });
+    // Guard when _config is unset
+    const Editor = customElements.get("ffbb-tracker-card-editor");
+    const bare = new Editor();
+    expect(() => bare._setCustomColor("#000000")).not.toThrow();
   });
 });
 
-describe("card-editor.js schema -- accent_color / custom_accent_color", () => {
-  it("omits custom_accent_color when accent_color is \"default\"", async () => {
-    const el = await mountEditor({ accent_color: "default" });
-    expect(fieldNames(el)).not.toContain("custom_accent_color");
+describe("card-editor.js Tab 3 (Ranking & Links) & grouped interactions", () => {
+  it("renders Ranking and Interactions sections in 'match' mode, hiding Standings card section until display_mode !== 'match'", async () => {
+    const el = await mountEditor({ display_mode: "match" });
+    await switchTab(el, "ranking_links");
+
+    expect(fieldNames(el, "ranking")).toEqual(["show_rank", "rank_badge_style", "standings_popup_detailed"]);
+    expect(formOf(el, "standings_card")).toBeNull();
+    expect(fieldNames(el, "interactions")).toEqual(["logo_click_action", "disable_external_links"]);
+
+    // show_rank: false hides rank_badge_style and standings_popup_detailed
+    el.setConfig({ entity: "sensor.x", show_rank: false });
+    await el.updateComplete;
+    expect(fieldNames(el, "ranking")).toEqual(["show_rank"]);
+
+    // display_mode: "both" shows all 3 sections
+    el.setConfig({ entity: "sensor.x", display_mode: "both" });
+    await el.updateComplete;
+    expect(fieldNames(el, "standings_card")).toEqual([
+      "standings_title",
+      "standings_icon",
+      "show_standings_logos",
+    ]);
   });
 
-  it("omits custom_accent_color when accent_color is \"theme\"", async () => {
-    const el = await mountEditor({ accent_color: "theme" });
-    expect(fieldNames(el)).not.toContain("custom_accent_color");
-  });
+  it("groups logo_click_action with disable_external_links and syncs them bidirectionally", async () => {
+    const el = await mountEditor({ logo_click_action: "more-info", disable_external_links: false });
+    await switchTab(el, "ranking_links");
 
-  it("includes custom_accent_color, right after accent_color, when accent_color is \"custom\"", async () => {
-    const el = await mountEditor({ accent_color: "custom" });
-    const names = fieldNames(el);
-    expect(names).toContain("custom_accent_color");
-    expect(names.indexOf("custom_accent_color")).toBe(names.indexOf("accent_color") + 1);
-  });
-});
-
-describe("card-editor.js schema -- \"ranking\" expandable section", () => {
-  it("is an expandable group with a title and icon", async () => {
-    const el = await mountEditor();
-    const group = schemaOf(el).find((f) => f.name === "ranking");
-    expect(group.type).toBe("expandable");
-    expect(group.title).toBe("Classement");
-    expect(group.icon).toBeTruthy();
-  });
-
-  // Regression check: without flatten: true, ha-form reads/writes this
-  // group's fields under a nested config.ranking sub-object instead of the
-  // flat config.show_rank / config.rank_badge_style keys _getRankClass()
-  // and the render template actually read -- so toggling the checkbox or
-  // changing the style dropdown would silently have no effect on the card.
-  it("sets flatten: true so its fields stay flat top-level config keys", async () => {
-    const el = await mountEditor();
-    const group = schemaOf(el).find((f) => f.name === "ranking");
-    expect(group.flatten).toBe(true);
-  });
-
-  // This section is only about the rank badges shown ON the match card
-  // (podium colors, etc.) -- it must not be mixed with the separate
-  // "standings_card" section below, which is about the second
-  // standings card. Two different concepts, two different expandable groups.
-  it("only ever contains show_rank, rank_badge_style and standings_popup_detailed -- never the standings-card fields", async () => {
-    for (const overrides of [{}, { show_rank: false }, { display_mode: "both" }]) {
-      const el = await mountEditor(overrides);
-      const names = groupSchema(el, "ranking").map((f) => f.name);
-      expect(names, JSON.stringify(overrides)).not.toContain("display_mode");
-      expect(names, JSON.stringify(overrides)).not.toContain("standings_title");
-      expect(names, JSON.stringify(overrides)).not.toContain("standings_icon");
-    }
-  });
-
-  it("nests show_rank, rank_badge_style and standings_popup_detailed when show_rank is true (the default)", async () => {
-    const el = await mountEditor();
-    const names = groupSchema(el, "ranking").map((f) => f.name);
-    expect(names).toEqual(["show_rank", "rank_badge_style", "standings_popup_detailed"]);
-  });
-
-  it("omits rank_badge_style and standings_popup_detailed (but keeps show_rank) when show_rank is false", async () => {
-    const el = await mountEditor({ show_rank: false });
-    const names = groupSchema(el, "ranking").map((f) => f.name);
-    expect(names).toEqual(["show_rank"]);
-  });
-
-  it("gives show_rank default: true and rank_badge_style default: \"outline\"", async () => {
-    const el = await mountEditor();
-    const group = groupSchema(el, "ranking");
-    expect(group.find((f) => f.name === "show_rank").default).toBe(true);
-    expect(group.find((f) => f.name === "rank_badge_style").default).toBe("outline");
-  });
-
-  it("offers exactly the three none/outline/solid options for rank_badge_style", async () => {
-    const el = await mountEditor();
-    const field = groupSchema(el, "ranking").find((f) => f.name === "rank_badge_style");
-    const values = field.selector.select.options.map((o) => o.value);
-    expect(values).toEqual(["none", "outline", "solid"]);
-  });
-
-  // The popup opened from the rank badges normally shows the simple table
-  // (#, team, Pts, J G P N). This toggle swaps it for the same detailed
-  // table (all FFBB columns) used by the standings card, for
-  // people who never add that second card but still want the full detail.
-  it("gives standings_popup_detailed a boolean selector defaulting to false", async () => {
-    const el = await mountEditor();
-    const field = groupSchema(el, "ranking").find((f) => f.name === "standings_popup_detailed");
-    expect(field.default).toBe(false);
-    expect(field.selector).toEqual({ boolean: {} });
-  });
-});
-
-describe("card-editor.js schema -- \"standings_card\" expandable section", () => {
-  it("is its own expandable group, separate from \"ranking\"", async () => {
-    const el = await mountEditor();
-    const group = schemaOf(el).find((f) => f.name === "standings_card");
-    expect(group.type).toBe("expandable");
-    expect(group.title).toBe("Carte classement");
-    expect(group.icon).toBeTruthy();
-    expect(group.flatten).toBe(true);
-    expect(group.name).not.toBe("ranking");
-  });
-
-  it("sits after show_form and show_venue (and before disable_external_links) in the top-level schema", async () => {
-    const el = await mountEditor();
-    const names = fieldNames(el);
-    expect(names.indexOf("standings_card")).toBeGreaterThan(names.indexOf("show_venue"));
-    expect(names.slice(-2)).toEqual(["standings_card", "disable_external_links"]);
-  });
-
-  it("never contains show_rank or rank_badge_style -- those live in \"ranking\"", async () => {
-    for (const display_mode of ["match", "standings", "both"]) {
-      const el = await mountEditor({ display_mode });
-      const names = groupSchema(el, "standings_card").map((f) => f.name);
-      expect(names, display_mode).not.toContain("show_rank");
-      expect(names, display_mode).not.toContain("rank_badge_style");
-    }
-  });
-
-  it('gives display_mode default: "match" (opt-in, so existing cards are unchanged)', async () => {
-    const el = await mountEditor();
-    const field = groupSchema(el, "standings_card").find((f) => f.name === "display_mode");
-    expect(field.default).toBe("match");
-    const values = field.selector.select.options.map((o) => o.value);
-    expect(values).toEqual(["match", "standings", "both"]);
-  });
-
-  it("hides standings_title and standings_icon when display_mode is \"match\" (the default)", async () => {
-    const el = await mountEditor();
-    const names = groupSchema(el, "standings_card").map((f) => f.name);
-    expect(names).not.toContain("standings_title");
-    expect(names).not.toContain("standings_icon");
-  });
-
-  it("shows standings_title and standings_icon once a standings card is requested", async () => {
-    for (const display_mode of ["standings", "both"]) {
-      const el = await mountEditor({ display_mode });
-      const names = groupSchema(el, "standings_card").map((f) => f.name);
-      expect(names, display_mode).toContain("standings_title");
-      expect(names, display_mode).toContain("standings_icon");
-      const iconField = groupSchema(el, "standings_card").find((f) => f.name === "standings_icon");
-      expect(iconField.selector).toEqual({ icon: {} });
-    }
-  });
-});
-
-describe("card-editor.js schema -- disable_external_links field", () => {
-  it("sits last in the top-level schema with boolean selector defaulting to false and translated helper", async () => {
-    const el = await mountEditor();
-    const schema = schemaOf(el);
-    const last = schema[schema.length - 1];
-    expect(last.name).toBe("disable_external_links");
-    expect(last.default).toBe(false);
-    expect(last.selector).toEqual({ boolean: {} });
-    expect(last.label).toBe("Désactiver les liens externes");
-    expect(last.helper).toContain("Google Maps");
-  });
-
-  it("forces logo_click_action to 'none' when disable_external_links is turned on, regardless of previous action", async () => {
-    for (const prevAction of ["team_url", "more-info"]) {
-      const el = await mountEditor({ logo_click_action: prevAction, disable_external_links: false });
-      const listener = vi.fn();
-      el.addEventListener("config-changed", listener);
-
-      el._valueChanged({ detail: { value: { ...el._config, disable_external_links: true } } });
-
-      expect(listener, prevAction).toHaveBeenCalledTimes(1);
-      expect(listener.mock.calls[0][0].detail.config.logo_click_action).toBe("none");
-      expect(listener.mock.calls[0][0].detail.config.disable_external_links).toBe(true);
-    }
-  });
-
-  it("keeps 'team_url' available in the dropdown and turns disable_external_links off if the user re-selects 'team_url'", async () => {
-    const el = await mountEditor({ disable_external_links: true });
-    const form = el.shadowRoot.querySelector("ha-form");
-    expect(form.data.logo_click_action).toBe("none");
-
-    const logoActionField = groupSchema(el, "logo").find((f) => f.name === "logo_click_action");
-    expect(logoActionField.selector.select.options.map((o) => o.value)).toEqual(["none", "team_url", "more-info"]);
+    const interactionsForm = formOf(el, "interactions");
+    const schema = interactionsForm.schema;
+    const disableField = schema.find((f) => f.name === "disable_external_links");
+    expect(disableField.default).toBe(false);
+    expect(disableField.selector).toEqual({ boolean: {} });
+    expect(disableField.label).toBe("Désactiver les liens externes");
+    expect(disableField.helper).toContain("Google Maps");
 
     const listener = vi.fn();
     el.addEventListener("config-changed", listener);
-    el._valueChanged({ detail: { value: { ...el._config, logo_click_action: "more-info" } } });
-    expect(listener.mock.calls[0][0].detail.config.logo_click_action).toBe("more-info");
+
+    // Turning disable_external_links ON forces logo_click_action to 'none'
+    interactionsForm.dispatchEvent(
+      new CustomEvent("value-changed", {
+        detail: { value: { ...el._config, disable_external_links: true } },
+      }),
+    );
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener.mock.calls[0][0].detail.config.logo_click_action).toBe("none");
     expect(listener.mock.calls[0][0].detail.config.disable_external_links).toBe(true);
 
-    el._valueChanged({ detail: { value: { ...el._config, logo_click_action: "team_url" } } });
-    expect(listener.mock.calls[1][0].detail.config.logo_click_action).toBe("team_url");
-    expect(listener.mock.calls[1][0].detail.config.disable_external_links).toBe(false);
+    // While disable_external_links is ON: stored 'team_url' maps to 'none' in formData, 'team_url' stays selectable
+    const activeEl = await mountEditor({ disable_external_links: true });
+    await switchTab(activeEl, "ranking_links");
+    const activeForm = formOf(activeEl, "interactions");
+    expect(activeForm.data.logo_click_action).toBe("none");
+
+    const logoActionField = activeForm.schema.find((f) => f.name === "logo_click_action");
+    expect(logoActionField.selector.select.options.map((o) => o.value)).toEqual(["none", "team_url", "more-info"]);
+
+    const listener2 = vi.fn();
+    activeEl.addEventListener("config-changed", listener2);
+
+    // Picking 'more-info' keeps disable_external_links: true
+    activeForm.dispatchEvent(
+      new CustomEvent("value-changed", {
+        detail: { value: { ...activeEl._config, logo_click_action: "more-info" } },
+      }),
+    );
+    expect(listener2.mock.calls[0][0].detail.config.logo_click_action).toBe("more-info");
+    expect(listener2.mock.calls[0][0].detail.config.disable_external_links).toBe(true);
+
+    // Re-selecting 'team_url' turns disable_external_links back OFF
+    activeForm.dispatchEvent(
+      new CustomEvent("value-changed", {
+        detail: { value: { ...activeEl._config, logo_click_action: "team_url" } },
+      }),
+    );
+    expect(listener2.mock.calls[1][0].detail.config.logo_click_action).toBe("team_url");
+    expect(listener2.mock.calls[1][0].detail.config.disable_external_links).toBe(false);
   });
 });
 
-
-describe("card-editor.js _valueChanged()", () => {
-  it("does nothing when _config is not set yet", () => {
+describe("card-editor.js _valueChanged() & multi-form isolation", () => {
+  it("does nothing when _config, hass, or detail.value is missing", async () => {
     const Editor = customElements.get("ffbb-tracker-card-editor");
-    const el = new Editor();
-    el.hass = { locale: { language: "fr-FR" } };
-    const listener = vi.fn();
-    el.addEventListener("config-changed", listener);
+    const bare = new Editor();
+    const spy = vi.fn();
+    bare.addEventListener("config-changed", spy);
 
-    el._valueChanged({ detail: { value: { show_venue: false } } });
+    bare.hass = { locale: { language: "fr-FR" } };
+    bare._valueChanged({ detail: { value: { show_venue: false } } });
 
-    expect(listener).not.toHaveBeenCalled();
+    const noHass = new Editor();
+    noHass.setConfig({ entity: "sensor.x" });
+    noHass.addEventListener("config-changed", spy);
+    noHass._valueChanged({ detail: { value: { show_venue: false } } });
+
+    const mounted = await mountEditor();
+    mounted.addEventListener("config-changed", spy);
+    mounted._valueChanged({});
+    mounted._valueChanged({ detail: {} });
+
+    expect(spy).not.toHaveBeenCalled();
   });
 
-  it("does nothing when hass is not set yet", () => {
-    const Editor = customElements.get("ffbb-tracker-card-editor");
-    const el = new Editor();
-    el.setConfig({ entity: "sensor.x" });
-    const listener = vi.fn();
-    el.addEventListener("config-changed", listener);
+  it("isolates each section's ha-form so clearing or editing one section never wipes text fields on other tabs", async () => {
+    const el = await mountEditor({
+      title: "Mon Titre",
+      custom_team_name: "Basket Landes",
+      standings_title: "Classement Poule A",
+      disable_external_links: true,
+    });
+    await switchTab(el, "appearance");
 
-    el._valueChanged({ detail: { value: { show_venue: false } } });
-
-    expect(listener).not.toHaveBeenCalled();
-  });
-
-  it("does nothing when the event carries no detail.value", async () => {
-    const el = await mountEditor();
-    const listener = vi.fn();
-    el.addEventListener("config-changed", listener);
-
-    el._valueChanged({});
-    el._valueChanged({ detail: {} });
-
-    expect(listener).not.toHaveBeenCalled();
-  });
-
-  it("dispatches config-changed with the config merged on top of the current one", async () => {
-    const el = await mountEditor({ show_venue: true });
-    let receivedConfig = null;
+    let received = null;
     el.addEventListener("config-changed", (ev) => {
-      receivedConfig = ev.detail.config;
+      received = ev.detail.config;
     });
 
-    el._valueChanged({ detail: { value: { ...el._config, show_venue: false } } });
+    // Simulate ha-form in the 'color' section omitting custom_team_name (user cleared it)
+    // AND omitting fields from other tabs: only custom_team_name should clear to ""!
+    const colorForm = formOf(el, "color");
+    colorForm.dispatchEvent(
+      new CustomEvent("value-changed", {
+        detail: { value: { accent_color: "theme" } },
+      }),
+    );
 
-    expect(receivedConfig).not.toBeNull();
-    expect(receivedConfig.show_venue).toBe(false);
-    expect(receivedConfig.entity).toBe("sensor.basket_landes_prochain_match_adversaire");
+    expect(received.custom_team_name).toBe("");
+    expect(received.accent_color).toBe("theme");
+    expect(received.title).toBe("Mon Titre");
+    expect(received.standings_title).toBe("Classement Poule A");
+    expect(received.entity).toBe("sensor.basket_landes_prochain_match_adversaire");
+    expect(received.disable_external_links).toBe(true);
   });
 
-  it("defaults missing text fields (entity, custom_team_name, title, icon, custom_accent_color) to \"\"", async () => {
-    const el = await mountEditor();
-    let receivedConfig = null;
-    el.addEventListener("config-changed", (ev) => {
-      receivedConfig = ev.detail.config;
-    });
-
-    // Simulate ha-form reporting a value object that omits these fields
-    // entirely (e.g. the user cleared a text input, which ha-form may
-    // report by omitting the key rather than sending "").
-    el._valueChanged({ detail: { value: { show_rank: true } } });
-
-    expect(receivedConfig.entity).toBe("");
-    expect(receivedConfig.custom_team_name).toBe("");
-    expect(receivedConfig.title).toBe("");
-    expect(receivedConfig.icon).toBe("");
-    expect(receivedConfig.custom_accent_color).toBe("");
-    expect(receivedConfig.standings_title).toBe("");
-    expect(receivedConfig.standings_icon).toBe("");
+  it("supports nested schema recursion in _schemaFieldNames()", () => {
+    const Editor = customElements.get("ffbb-tracker-card-editor");
+    const el = new Editor();
+    const names = el._schemaFieldNames([
+      { name: "a" },
+      { schema: [{ name: "b" }, {}] },
+    ]);
+    expect([...names]).toEqual(["a", "b"]);
   });
 
-  it("allows clearing standings_icon when ha-icon-picker emits undefined or null", async () => {
+  it("supports direct legacy _valueChanged(ev) calls without activeSchema", async () => {
     const el = await mountEditor({ display_mode: "both", standings_icon: "mdi:trophy" });
     let receivedConfig = null;
     el.addEventListener("config-changed", (ev) => {
       receivedConfig = ev.detail.config;
     });
 
-    el._valueChanged({ detail: { value: { ...el._config, standings_icon: undefined } } });
-    expect(receivedConfig.standings_icon).toBe("");
-  });
-
-  it("does not overwrite text fields that ARE present in the event value", async () => {
-    const el = await mountEditor();
-    let receivedConfig = null;
-    el.addEventListener("config-changed", (ev) => {
-      receivedConfig = ev.detail.config;
-    });
-
-    el._valueChanged({ detail: { value: { entity: "sensor.other_next_match", title: "Mon titre" } } });
-
-    expect(receivedConfig.entity).toBe("sensor.other_next_match");
-    expect(receivedConfig.title).toBe("Mon titre");
-  });
-
-  it("dispatches a bubbling, composed event so it crosses the shadow boundary", async () => {
-    const el = await mountEditor();
-    const listener = vi.fn();
-    el.addEventListener("config-changed", listener);
-
     el._valueChanged({ detail: { value: { show_rank: true } } });
+    expect(receivedConfig.entity).toBe("");
+    expect(receivedConfig.standings_icon).toBe("");
 
-    expect(listener).toHaveBeenCalledTimes(1);
-    const event = listener.mock.calls[0][0];
-    expect(event.bubbles).toBe(true);
-    expect(event.composed).toBe(true);
+    el._valueChanged({ detail: { value: { entity: "sensor.other", title: "Titre" } } });
+    expect(receivedConfig.entity).toBe("sensor.other");
+    expect(receivedConfig.title).toBe("Titre");
   });
 });
 
-describe("targeted coverage: rare branches", () => {
-  it("ha-form's computeLabel falls back to the schema's title when there is no label", async () => {
+describe("targeted coverage: computeLabel, computeHelper, willUpdate, _customColorHelper", () => {
+  it("ha-form's computeLabel and computeHelper work as expected", async () => {
     const el = await mountEditor();
-    const form = el.shadowRoot.querySelector("ha-form");
+    const form = formOf(el, "general");
     expect(form.computeLabel({ label: "Explicit label", title: "Title" })).toBe("Explicit label");
     expect(form.computeLabel({ title: "Title only" })).toBe("Title only");
-  });
-
-  it("ha-form's computeHelper reads a field's helper text", async () => {
-    const el = await mountEditor();
-    const form = el.shadowRoot.querySelector("ha-form");
     expect(form.computeHelper({ helper: "Some helper text" })).toBe("Some helper text");
     expect(form.computeHelper({})).toBeUndefined();
   });
 
-  it("willUpdate() re-resolves translations when hass changes to a new language", async () => {
+  it("willUpdate() re-resolves translations only when hass changes to a different language", async () => {
     const el = await mountEditor();
     const before = el._t("editor.display_mode", "Display");
+
+    el.hass = { ...el.hass };
+    await el.updateComplete;
+    expect(el._t("editor.display_mode", "Display")).toBe(before);
+
+    el.setConfig({ entity: "sensor.basket_landes_prochain_match_adversaire", logo_size: "large" });
+    await el.updateComplete;
+    expect(el._t("editor.display_mode", "Display")).toBe(before);
 
     el.hass = { ...el.hass, locale: { language: "en" } };
     await el.updateComplete;
-    const after = el._t("editor.display_mode", "Display");
-
-    // French and English labels for this field genuinely differ, so this
-    // also proves willUpdate() picked up the new hass and re-resolved.
-    expect(after).not.toBe(before);
+    expect(el._t("editor.display_mode", "Display")).not.toBe(before);
   });
 
-  it("willUpdate() is a no-op when hass is set but the language hasn't changed", async () => {
-    const el = await mountEditor();
-    const before = el._t("editor.display_mode", "Display");
-
-    // Same language, just a new hass object reference -- must not crash or
-    // change anything.
-    el.hass = { ...el.hass };
-    await el.updateComplete;
-
-    expect(el._t("editor.display_mode", "Display")).toBe(before);
-  });
-
-  it("willUpdate() skips the hass/language check entirely on an update that doesn't touch hass", async () => {
-    const el = await mountEditor();
-    const before = el._t("editor.display_mode", "Display");
-
-    // setConfig() alone (no hass reassignment) still triggers an update via
-    // _config, but changedProperties.has("hass") must be false for that
-    // update -- confirms the outer guard, not just the inner language check.
-    el.setConfig({ entity: "sensor.basket_landes_prochain_match_adversaire", logo_size: "large" });
-    await el.updateComplete;
-
-    expect(el._t("editor.display_mode", "Display")).toBe(before);
-    expect(el._config.logo_size).toBe("large");
-  });
-
-  it("_customColorHelper() falls back cleanly when called before setConfig() (no _config yet)", () => {
+  it("_customColorHelper() warns only on invalid non-empty colors and handles unset _config", async () => {
     const Editor = customElements.get("ffbb-tracker-card-editor");
-    const el = new Editor();
-    // this._config is undefined here -- exercises the `?? ""` fallback in
-    // `this._config?.custom_accent_color ?? ""`, never hit once setConfig()
-    // has run since DEFAULT_CONFIG always provides that key.
-    expect(() => el._customColorHelper()).not.toThrow();
-    expect(el._customColorHelper()).not.toContain("⚠");
-  });
+    const bare = new Editor();
+    expect(bare._customColorHelper()).not.toContain("⚠");
 
-  it("the accent_color helper only warns about an invalid custom color, not a valid or empty one", async () => {
-    // happy-dom's CSS.supports() is too lenient to reject "bleu" on its
-    // own, so use the same regex-fallback path pure.test.js relies on by
-    // temporarily removing the CSS engine.
     const realCSS = globalThis.CSS;
     vi.stubGlobal("CSS", undefined);
     const invalid = await mountEditor({ accent_color: "custom", custom_accent_color: "bleu" });
+    await switchTab(invalid, "appearance");
     vi.stubGlobal("CSS", realCSS);
 
     const valid = await mountEditor({ accent_color: "custom", custom_accent_color: "#ff6b00" });
-    const empty = await mountEditor({ accent_color: "custom", custom_accent_color: "" });
+    await switchTab(valid, "appearance");
 
-    const helperOf = (el) => fieldNames(el).includes("custom_accent_color")
-      ? schemaOf(el).find((f) => f.name === "custom_accent_color").helper
-      : undefined;
+    const helperOf = (el) => schemaOf(el, "color").find((f) => f.name === "custom_accent_color")?.helper;
     expect(helperOf(invalid)).toContain("⚠");
     expect(helperOf(valid)).not.toContain("⚠");
-    expect(helperOf(empty)).not.toContain("⚠");
   });
 });

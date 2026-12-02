@@ -295,6 +295,14 @@ export const standingsBlockStyles = css`
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
+  /* Inside the standings modal, .modal-body is already the scroll container:
+     keeping overflow-x: auto on .standings-scroll traps the horizontal
+     scrollbar at the bottom of the full table (below the vertical fold).
+     Letting .modal-body own both axes keeps the horizontal scrollbar visible
+     at the bottom of the popup at all times. */
+  .modal-body .standings-scroll {
+    overflow-x: visible;
+  }
   .standings-table-detailed {
     min-width: 560px;
     font-variant-numeric: tabular-nums;
