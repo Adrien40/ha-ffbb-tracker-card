@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [1.2.0] — 2026-12-02
 
+🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+
 ### ✨ New features
 - **Redesigned visual configuration editor**: organized into 3 compact tabs (*General*, *Appearance & Logos*, *Ranking & Links*) with keyboard navigation and zero long scrolling.
 - **Live team preview header & one-click entity repair**: displays the selected team's crest, official/custom name, competition, pool, current rank, and live accent color, plus a one-click fix button when a configured sensor was renamed.
@@ -14,10 +16,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### 🐛 Bug fixes
 - **Detailed standings popup horizontal scrollbar**: let `.modal-body` own both scroll axes so the horizontal scrollbar stays visible at the bottom of the popup instead of being hidden below the last team row.
 
+🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+
 ## [1.1.0] — 2026-12-02
+
+🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
 
 ### ✨ New features
 - **Disable external links (`disable_external_links`)**: new visual editor switch (and YAML option, default `false`) that disables all external links (Google Maps, Google Calendar, and official FFBB team pages) to prevent opening external tabs. Enabling it automatically switches `logo_click_action` to `none` (and re-selecting `team_url` turns `disable_external_links` back off), while keeping internal popups (standings, calendar, recent form), carousel navigation, and `more-info` dialogs active.
+
+🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
 
 ## [1.0.0] — 2026-12-02
 
