@@ -5,7 +5,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [1.2.0] — 2026-12-02
 
-🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
 
 ### ✨ Nouveautés
 - **Refonte de l'éditeur visuel de configuration** : organisation moderne en 3 onglets compacts (*Général*, *Apparence & Logos*, *Classement & Liens*) avec navigation clavier et sans défilement interminable.
@@ -16,22 +16,22 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ### 🐛 Corrections
 - **Barre de défilement horizontale dans la popup classement détaillé** : `.modal-body` gère désormais les deux axes de défilement pour que la barre horizontale reste toujours visible en bas de la popup au lieu d'être masquée tout en bas du tableau.
 
-🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
 
 ## [1.1.0] — 2026-12-02
 
-🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
 
 ### ✨ Nouveautés
 - **Désactiver les liens externes (`disable_external_links`)** : nouvel interrupteur dans l'éditeur visuel (et option YAML, `false` par défaut) permettant de désactiver tous les liens externes (Google Maps, Google Agenda et pages officielles FFBB) afin d'éviter l'ouverture d'onglets externes. Son activation bascule automatiquement `logo_click_action` sur `none` (« Aucune action ») — et re-sélectionner `team_url` désactive automatiquement `disable_external_links` — tout en conservant les modales internes (classement, calendrier, forme), le carrousel et la fiche `more-info`.
 
-🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
 
 ## [1.0.0] — 2026-12-02
 
-🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
 
 ### ✨ Nouveautés
 - Première version stable.
 
-🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀

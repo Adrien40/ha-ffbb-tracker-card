@@ -221,7 +221,7 @@ describe("the command release.yaml runs, on this repository", () => {
 
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout.trim()).not.toBe("");
-    expect(result.stdout).not.toContain("🏀🏀🏀");
+    expect(result.stdout).toContain("# 🏀🏀🏀");
     expect(result.stdout).toContain("<details>");
   });
 
