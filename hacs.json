@@ -1,5 +1,6 @@
 {
   "name": "FFBB Tracker Card",
   "render_readme": true,
-  "filename": "ha-ffbb-tracker-card.js"
+  "filename": "ha-ffbb-tracker-card.js",
+  "homeassistant": "2026.3.0"
 }
