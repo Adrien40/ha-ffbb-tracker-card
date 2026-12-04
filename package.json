@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "description": "Tooling for ha-ffbb-tracker-card.js: unit tests for the pure helper functions, a linter for all card JS, and the esbuild bundle that produces dist/ha-ffbb-tracker-card.js.",
+  "license": "GPL-3.0-only",
   "scripts": {
     "build": "node build.mjs",
     "watch": "node build.mjs --watch",
