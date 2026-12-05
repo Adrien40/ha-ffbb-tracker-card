@@ -1,7 +1,8 @@
 [![Français](https://img.shields.io/badge/Langue-Fran%C3%A7ais-blue)](README.fr.md) [![English](https://img.shields.io/badge/Language-English-red)](#)
 
 # FFBB Tracker Card for Home Assistant 🏀
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-FF6B00.svg)](https://github.com/hacs/integration)
+[![CodeQL](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/codeql.yaml/badge.svg)](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/codeql.yaml)
 [![GitHub Release](https://img.shields.io/github/v/release/Adrien40/ha-ffbb-tracker-card)](https://github.com/Adrien40/ha-ffbb-tracker-card/releases)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/Adrien40/ha-ffbb-tracker-card/blob/main/LICENSE)
 [![Validate](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/validate.yaml/badge.svg)](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/validate.yaml)
@@ -53,6 +54,8 @@ If you find this project useful, you can support its development 🙏
 ---
 
 ## 🚀 Installation
+
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Adrien40&repository=ha-ffbb-tracker-card&category=plugin)
 
 ### 🧩 Prerequisites
 
