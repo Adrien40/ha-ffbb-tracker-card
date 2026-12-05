@@ -91,6 +91,9 @@ jobs:
       - name: Run build
         run: npm run build
 
+      - name: Smoke-test the built bundle
+        run: npm run test:dist
+
   json-validate:
     name: Translation JSON validity + parity
     runs-on: ubuntu-latest
