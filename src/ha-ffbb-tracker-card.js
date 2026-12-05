@@ -45,11 +45,23 @@ class FFBBCard extends LitElement {
 
   constructor() {
     super();
+    /** @type {any} */
+    this.hass = undefined;
+    /** @type {boolean | undefined} */
+    this.preview = undefined;
+    /** @type {any} */
+    this._config = undefined;
+    /** @type {string | null} */
+    this._warnedAccentColor = null;
     this._translationsLang = "en";
     this._translations = getTranslations("en");
+    /** @type {string | null} */
     this._activeModal = null;
+    /** @type {string | null} */
     this._manualView = null;
+    /** @type {number | null} */
     this._matchIndex = null;
+    /** @type {Element | null} */
     this._modalTrigger = null;
   }
 
@@ -60,6 +72,7 @@ class FFBBCard extends LitElement {
   // Home Assistant passes `hass` first. A card picked from the picker gets one
   // of the team's sensors so that its preview is a card and not an error; with
   // none installed yet the entity stays empty (setConfig then says what to do).
+  /** @param {any} hass */
   static getStubConfig(hass) {
     return {
       entity: findStubEntity(hass),
@@ -88,10 +101,12 @@ class FFBBCard extends LitElement {
     };
   }
 
+  /** @param {Record<string, any>} config */
   setConfig(config) {
     if (!config || !config.entity) {
       throw new Error("Please define an entity from the FFBB Tracker integration.");
     }
+    /** @type {Record<string, any>} */
     const next = {
       ...DEFAULT_CONFIG,
       ...config,
@@ -131,6 +146,7 @@ class FFBBCard extends LitElement {
     }
   }
 
+  /** @param {Map<string, any>} changedProperties */
   willUpdate(changedProperties) {
     super.willUpdate(changedProperties);
     if (changedProperties.has("hass") && this.hass) {
@@ -142,6 +158,11 @@ class FFBBCard extends LitElement {
     }
   }
 
+  /**
+   * @param {string} key
+   * @param {string} [fallback=""]
+   * @returns {string}
+   */
   _t(key, fallback = "") {
     return translate(this._translations, key, fallback);
   }
@@ -152,6 +173,10 @@ class FFBBCard extends LitElement {
     return this._translationsLang === "fr" ? "\u00a0:" : ":";
   }
 
+  /**
+   * @param {any} rank
+   * @returns {string}
+   */
   _getRankClass(rank) {
     if (!rank) return "";
     const style = this._config?.rank_badge_style;
@@ -175,6 +200,7 @@ class FFBBCard extends LitElement {
     return { language, hour12: resolveHour12(this.hass?.locale?.time_format, language) };
   }
 
+  /** @param {any} dateStr */
   _formatDate(dateStr) {
     const { language, hour12 } = this._localeInfo();
     return formatDate(dateStr, language, { hour12, timeZone: resolveTimeZone(this.hass) });
@@ -184,6 +210,11 @@ class FFBBCard extends LitElement {
   // (name, street, postal code, city) when the integration provides it, which
   // is far more reliable than a bare gym name. Without it (older integration,
   // or a gym the FFBB left incomplete) it falls back to "name city".
+  /**
+   * @param {string} gymName
+   * @param {string} gymCity
+   * @param {string} [gymAddress=""]
+   */
   _openMaps(gymName, gymCity, gymAddress = "") {
     if (this._config?.disable_external_links) {
       return;
@@ -194,6 +225,14 @@ class FFBBCard extends LitElement {
 
   // Same rule as _openMaps: the full address when the integration provides it
   // (a bare gym name like "Salle des sports" is ambiguous), else "name city".
+  /**
+   * @param {any} matchDateStr
+   * @param {string} homeTeam
+   * @param {string} awayTeam
+   * @param {string} gymName
+   * @param {string} gymCity
+   * @param {string} [gymAddress=""]
+   */
   _openCalendar(matchDateStr, homeTeam, awayTeam, gymName, gymCity, gymAddress = "") {
     if (this._config?.disable_external_links) {
       return;
@@ -206,6 +245,7 @@ class FFBBCard extends LitElement {
       return;
     }
     const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+    /** @param {Date} d */
     const toGCalIso = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
     const title = `${homeTeam} vs ${awayTeam}`;
     const location = gymAddress?.trim() || `${gymName} ${gymCity}`.trim();
@@ -217,6 +257,11 @@ class FFBBCard extends LitElement {
     window.open(url, "_blank", "noreferrer");
   }
 
+  /**
+   * @param {string | null | undefined} entityId
+   * @param {string | null | undefined} teamUrl
+   * @param {string} teamName
+   */
   _handleLogoClick(entityId, teamUrl, teamName) {
     if (isByeTeamName(teamName) || teamName === this._t("card.exempt", "Bye")) {
       return;
@@ -239,6 +284,7 @@ class FFBBCard extends LitElement {
     }
   }
 
+  /** @param {string} entityId */
   _fireMoreInfo(entityId) {
     const event = new CustomEvent("hass-more-info", {
       bubbles: true,
@@ -248,6 +294,7 @@ class FFBBCard extends LitElement {
     this.dispatchEvent(event);
   }
 
+  /** @param {string} type */
   _openModal(type) {
     // Remember what had focus before opening, so closing can put it back
     // (see `updated()` below) instead of dropping focus to <body>.
@@ -265,6 +312,7 @@ class FFBBCard extends LitElement {
   // caller). Opening moves focus into the dialog (required for
   // role="dialog" to be usable via keyboard); closing restores it to
   // whatever triggered the open, completing the round-trip.
+  /** @param {Map<string, any>} changedProperties */
   updated(changedProperties) {
     super.updated(changedProperties);
     if (!changedProperties.has("_activeModal")) {
@@ -272,9 +320,11 @@ class FFBBCard extends LitElement {
     }
     const previous = changedProperties.get("_activeModal");
     if (this._activeModal && !previous) {
-      this.shadowRoot?.querySelector(".modal-card")?.focus();
+      /** @type {HTMLElement | null | undefined} */ (
+        this.shadowRoot?.querySelector(".modal-card")
+      )?.focus();
     } else if (!this._activeModal && previous) {
-      const trigger = this._modalTrigger;
+      const trigger = /** @type {HTMLElement | null} */ (this._modalTrigger);
       this._modalTrigger = null;
       if (trigger && trigger.isConnected && typeof trigger.focus === "function") {
         trigger.focus();
@@ -286,6 +336,7 @@ class FFBBCard extends LitElement {
   // trapped within the dialog's focusable elements so keyboard focus can't
   // escape to the page behind it while the modal is open -- standard
   // modal-dialog accessibility behavior.
+  /** @param {KeyboardEvent} e */
   _onModalKeydown(e) {
     if (e.key === "Escape") {
       e.stopPropagation();
@@ -295,11 +346,13 @@ class FFBBCard extends LitElement {
     if (e.key !== "Tab") {
       return;
     }
-    const card = e.currentTarget.querySelector(".modal-card");
+    const card = /** @type {HTMLElement | null} */ (
+      /** @type {Element} */ (e.currentTarget).querySelector(".modal-card")
+    );
     if (!card) {
       return;
     }
-    const focusables = [...card.querySelectorAll('[tabindex]:not([tabindex="-1"])')];
+    const focusables = /** @type {HTMLElement[]} */ ([...card.querySelectorAll('[tabindex]:not([tabindex="-1"])')]);
     if (focusables.length === 0) {
       // Nothing focusable inside (e.g. an empty-state modal): keep focus
       // on the dialog itself rather than letting Tab leave it.
@@ -319,6 +372,7 @@ class FFBBCard extends LitElement {
     }
   }
 
+  /** @param {string | null} view */
   _setManualView(view) {
     this._manualView = view;
     this._matchIndex = null;
@@ -329,6 +383,10 @@ class FFBBCard extends LitElement {
   // match via _matchIndex, and _manualView just follows whether the
   // landed-on match has been played. Without one, there's only "last" vs
   // "next" to toggle between, same as before the calendar existed.
+  /**
+   * @param {string} direction
+   * @param {Record<string, any>} vm
+   */
   _handleChevronClick(direction, vm) {
     if ((direction === "prev" && vm.canGoPrev === false) || (direction === "next" && vm.canGoNext === false)) {
       return;
@@ -349,6 +407,10 @@ class FFBBCard extends LitElement {
     }
   }
 
+  /**
+   * @param {number} index
+   * @param {boolean} isPlayed
+   */
   _selectCalendarMatch(index, isPlayed) {
     const entities = this._config ? this._resolveEntities() : null;
     const isLive = Boolean(entities?.matchInProgress && entities.matchInProgress.state === "on");
@@ -359,8 +421,9 @@ class FFBBCard extends LitElement {
     this._closeModal();
   }
 
+  /** @param {() => void} handler */
   _onKeyActivate(handler) {
-    return (e) => {
+    return (/** @type {KeyboardEvent} */ e) => {
       if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
         e.preventDefault();
         handler();
@@ -368,6 +431,7 @@ class FFBBCard extends LitElement {
     };
   }
 
+  /** @param {Record<string, any>} entities */
   _extractCalendarMatches(entities) {
     const configuredEntity = this._config.entity ? this.hass?.states[this._config.entity] : null;
     return extractCalendarMatches(entities, configuredEntity);
@@ -377,6 +441,7 @@ class FFBBCard extends LitElement {
    * Draw a split score in "home - away" order. Our number keeps its accent
    * style wherever it lands, but it goes on the right when we play away, so the
    * score lines up with the left / right team columns.
+   * @param {{ my: string, opponent: string, mineFirst: boolean }} parts
    */
   _renderScoreParts(parts) {
     const mine = html`<span class="score-mine">${parts.my}</span>`;
@@ -387,6 +452,12 @@ class FFBBCard extends LitElement {
       : html`${mine}${sep}${theirs}`;
   }
 
+  /**
+   * @param {Record<string, any>} entities
+   * @param {string} teamId
+   * @param {string} opponentId
+   * @param {string} displayTeamName
+   */
   _renderModal(entities, teamId, opponentId, displayTeamName) {
     if (!this._activeModal) {
       return html``;
@@ -397,6 +468,10 @@ class FFBBCard extends LitElement {
       const standings = sortStandings(rawStandings);
       const competition = validStateOrEmpty(entities.poule?.attributes?.competition);
       const poule = validStateOrEmpty(entities.poule?.state);
+      /**
+       * @param {any} item
+       * @param {any} id
+       */
       const sameTeam = (item, id) => {
         const wanted = engagementId(id);
         return Boolean(wanted) && engagementId(item?.engagement_id) === wanted;
@@ -419,7 +494,7 @@ class FFBBCard extends LitElement {
             aria-modal="true"
             aria-labelledby="ffbb-modal-title"
             tabindex="-1"
-            @click=${(e) => e.stopPropagation()}
+            @click=${(/** @type {Event} */ e) => e.stopPropagation()}
           >
             <div class="modal-header">
               <div class="modal-title" id="ffbb-modal-title">
@@ -523,7 +598,7 @@ class FFBBCard extends LitElement {
             aria-modal="true"
             aria-labelledby="ffbb-modal-title"
             tabindex="-1"
-            @click=${(e) => e.stopPropagation()}
+            @click=${(/** @type {Event} */ e) => e.stopPropagation()}
           >
             <div class="modal-header">
               <div class="modal-title" id="ffbb-modal-title">
@@ -544,7 +619,7 @@ class FFBBCard extends LitElement {
               ${tokens.length > 0
                 ? html`
                     <div class="form-badges-container">
-                      ${tokens.map((rawChar) => {
+                      ${tokens.map((/** @type {string} */ rawChar) => {
                         // The sensor's letter is read with the INSTANCE's table
                         // ("D" = loss in French, draw in English), then shown
                         // with the card's own letter.
@@ -610,7 +685,7 @@ class FFBBCard extends LitElement {
             aria-modal="true"
             aria-labelledby="ffbb-modal-title"
             tabindex="-1"
-            @click=${(e) => e.stopPropagation()}
+            @click=${(/** @type {Event} */ e) => e.stopPropagation()}
           >
             <div class="modal-header">
               <div class="modal-title" id="ffbb-modal-title">
@@ -722,9 +797,10 @@ class FFBBCard extends LitElement {
                                         class="cal-mini-logo"
                                         src=${homeLogo}
                                         alt=""
-                                        @error=${(e) => {
-                                          if (!e.target.src.endsWith(DEFAULT_FALLBACK_LOGO)) {
-                                            e.target.src = DEFAULT_FALLBACK_LOGO;
+                                        @error=${(/** @type {Event} */ e) => {
+                                          const img = /** @type {HTMLImageElement} */ (e.target);
+                                          if (!img.src.endsWith(DEFAULT_FALLBACK_LOGO)) {
+                                            img.src = DEFAULT_FALLBACK_LOGO;
                                           }
                                         }}
                                       />
@@ -739,9 +815,10 @@ class FFBBCard extends LitElement {
                                         class="cal-mini-logo"
                                         src=${awayLogo}
                                         alt=""
-                                        @error=${(e) => {
-                                          if (!e.target.src.endsWith(DEFAULT_FALLBACK_LOGO)) {
-                                            e.target.src = DEFAULT_FALLBACK_LOGO;
+                                        @error=${(/** @type {Event} */ e) => {
+                                          const img = /** @type {HTMLImageElement} */ (e.target);
+                                          if (!img.src.endsWith(DEFAULT_FALLBACK_LOGO)) {
+                                            img.src = DEFAULT_FALLBACK_LOGO;
                                           }
                                         }}
                                       />
@@ -800,6 +877,7 @@ class FFBBCard extends LitElement {
     return html``;
   }
 
+  /** @param {Record<string, any>} entities */
   _computeViewModel(entities) {
     const { language, hour12 } = this._localeInfo();
     return computeViewModel({
@@ -874,6 +952,7 @@ class FFBBCard extends LitElement {
     `;
   }
 
+  /** @param {Record<string, any>} vm */
   _renderHeader(vm) {
     const { showTitle, titleText, titleIcon } = vm;
     return html`
@@ -888,6 +967,7 @@ class FFBBCard extends LitElement {
     `;
   }
 
+  /** @param {Record<string, any>} vm */
   _renderWatermark(vm) {
     const { leftLogo, rightLogo } = vm;
     return html`
@@ -898,22 +978,23 @@ class FFBBCard extends LitElement {
               src=${leftLogo}
               alt=""
               aria-hidden="true"
-              @error=${(e) => (e.target.style.display = "none")}
-              @load=${(e) => (e.target.style.display = "")}
+              @error=${(/** @type {Event} */ e) => (/** @type {HTMLElement} */ (e.target).style.display = "none")}
+              @load=${(/** @type {Event} */ e) => (/** @type {HTMLElement} */ (e.target).style.display = "")}
             />
             <img
               class="watermark watermark-right"
               src=${rightLogo}
               alt=""
               aria-hidden="true"
-              @error=${(e) => (e.target.style.display = "none")}
-              @load=${(e) => (e.target.style.display = "")}
+              @error=${(/** @type {Event} */ e) => (/** @type {HTMLElement} */ (e.target).style.display = "none")}
+              @load=${(/** @type {Event} */ e) => (/** @type {HTMLElement} */ (e.target).style.display = "")}
             />
           `
         : ""}
     `;
   }
 
+  /** @param {Record<string, any>} vm */
   _renderMatchHeader(vm) {
     const { competition, pouleName, roundNumber } = vm;
     return html`
@@ -948,6 +1029,7 @@ class FFBBCard extends LitElement {
     `;
   }
 
+  /** @param {Record<string, any>} vm */
   _renderMatchArea(vm) {
     const {
       isLive,
@@ -1007,9 +1089,10 @@ class FFBBCard extends LitElement {
               class="logo"
               src=${leftLogo}
               alt=""
-              @error=${(e) => {
-                if (!e.target.src.endsWith(DEFAULT_FALLBACK_LOGO)) {
-                  e.target.src = DEFAULT_FALLBACK_LOGO;
+              @error=${(/** @type {Event} */ e) => {
+                const img = /** @type {HTMLImageElement} */ (e.target);
+                if (!img.src.endsWith(DEFAULT_FALLBACK_LOGO)) {
+                  img.src = DEFAULT_FALLBACK_LOGO;
                 }
               }}
             />
@@ -1142,9 +1225,10 @@ class FFBBCard extends LitElement {
               class="logo"
               src=${rightLogo}
               alt=""
-              @error=${(e) => {
-                if (!e.target.src.endsWith(DEFAULT_FALLBACK_LOGO)) {
-                  e.target.src = DEFAULT_FALLBACK_LOGO;
+              @error=${(/** @type {Event} */ e) => {
+                const img = /** @type {HTMLImageElement} */ (e.target);
+                if (!img.src.endsWith(DEFAULT_FALLBACK_LOGO)) {
+                  img.src = DEFAULT_FALLBACK_LOGO;
                 }
               }}
             />
@@ -1201,6 +1285,7 @@ class FFBBCard extends LitElement {
     `;
   }
 
+  /** @param {Record<string, any>} vm */
   _renderFooter(vm) {
     const {
       gymName,
@@ -1288,8 +1373,9 @@ console.info(
   "color: #e02424; background: white; font-weight: 700; border-radius: 0 3px 3px 0;"
 );
 
-window.customCards = window.customCards || [];
-const existingIndex = window.customCards.findIndex((c) => c.type === "ffbb-tracker-card");
+const win = /** @type {any} */ (window);
+win.customCards = win.customCards || [];
+const existingIndex = win.customCards.findIndex((/** @type {any} */ c) => c.type === "ffbb-tracker-card");
 const cardDefinition = {
   type: "ffbb-tracker-card",
   name: `FFBB Tracker v${CARD_VERSION}`,
@@ -1297,7 +1383,7 @@ const cardDefinition = {
   description: "Display French Basketball Federation match schedules, live scores, and gym venue.",
 };
 if (existingIndex !== -1) {
-  window.customCards[existingIndex] = cardDefinition;
+  win.customCards[existingIndex] = cardDefinition;
 } else {
-  window.customCards.push(cardDefinition);
+  win.customCards.push(cardDefinition);
 }

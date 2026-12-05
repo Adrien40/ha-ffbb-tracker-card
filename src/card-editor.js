@@ -354,11 +354,16 @@ class FFBBCardEditor extends LitElement {
 
   constructor() {
     super();
+    /** @type {any} */
+    this.hass = undefined;
+    /** @type {any} */
+    this._config = undefined;
     this._translationsLang = "fr";
     this._translations = getTranslations("fr");
     this._activeTab = "general";
   }
 
+  /** @param {Record<string, any>} config */
   setConfig(config) {
     this._config = {
       entity: "",
@@ -367,6 +372,7 @@ class FFBBCardEditor extends LitElement {
     };
   }
 
+  /** @param {Map<string, any>} changedProperties */
   willUpdate(changedProperties) {
     super.willUpdate(changedProperties);
     if (changedProperties.has("hass") && this.hass) {
@@ -378,10 +384,19 @@ class FFBBCardEditor extends LitElement {
     }
   }
 
+  /**
+   * @param {string} key
+   * @param {string} [fallback=""]
+   * @returns {string}
+   */
   _t(key, fallback = "") {
     return translate(this._translations, key, fallback);
   }
 
+  /**
+   * @param {any} raw
+   * @returns {string}
+   */
   _normalizeHex(raw) {
     const trimmed = String(raw ?? "").trim().toLowerCase();
     if (/^#[0-9a-f]{6}$/.test(trimmed)) {
@@ -440,10 +455,15 @@ class FFBBCardEditor extends LitElement {
   // The sensor to pick instead of a missing one: another entity of the same
   // team, found from the old name. The pool sensor describes the whole team, so
   // it comes first; only sensors qualify, like the picker's own filter.
+  /**
+   * @param {string} missing
+   * @param {Record<string, any>} states
+   * @returns {string}
+   */
   _suggestEntity(missing, states) {
     // Never null here: it only is without an entity or without states, and
     // _entityHelper() has ruled both out before asking.
-    const resolved = resolveEntities(missing, states, this.hass?.entities);
+    const resolved = /** @type {Record<string, any>} */ (resolveEntities(missing, states, this.hass?.entities));
     const candidates = [resolved.poule, resolved.nextDate, ...Object.values(resolved)];
     return (
       candidates
@@ -452,6 +472,7 @@ class FFBBCardEditor extends LitElement {
     );
   }
 
+  /** @param {Record<string, any>} newConfig */
   _emitConfig(newConfig) {
     const event = new CustomEvent("config-changed", {
       detail: { config: newConfig },
@@ -461,6 +482,7 @@ class FFBBCardEditor extends LitElement {
     this.dispatchEvent(event);
   }
 
+  /** @param {string} suggestion */
   _applySuggestedEntity(suggestion) {
     if (!this._config || !suggestion) {
       return;
@@ -468,6 +490,7 @@ class FFBBCardEditor extends LitElement {
     this._emitConfig({ ...this._config, entity: suggestion });
   }
 
+  /** @param {string} hex */
   _setCustomColor(hex) {
     if (!this._config) {
       return;
@@ -479,7 +502,12 @@ class FFBBCardEditor extends LitElement {
     });
   }
 
+  /**
+   * @param {any[]} schema
+   * @returns {Set<string>}
+   */
   _schemaFieldNames(schema) {
+    /** @type {Set<string>} */
     const names = new Set();
     for (const item of schema || []) {
       if (Array.isArray(item.schema)) {
@@ -493,6 +521,10 @@ class FFBBCardEditor extends LitElement {
     return names;
   }
 
+  /**
+   * @param {CustomEvent} ev
+   * @param {any[] | null} [activeSchema=null]
+   */
   _valueChanged(ev, activeSchema = null) {
     if (!this._config || !this.hass) {
       return;
@@ -552,6 +584,10 @@ class FFBBCardEditor extends LitElement {
     this._emitConfig(newConfig);
   }
 
+  /**
+   * @param {KeyboardEvent} ev
+   * @param {number} index
+   */
   _onTabKeydown(ev, index) {
     let nextIndex = -1;
     if (ev.key === "ArrowRight") {
@@ -570,7 +606,9 @@ class FFBBCardEditor extends LitElement {
     const nextTab = EDITOR_TABS[nextIndex];
     this._activeTab = nextTab.id;
     this.updateComplete.then(() => {
-      this.shadowRoot?.querySelector(`[data-tab="${nextTab.id}"]`)?.focus();
+      /** @type {HTMLElement | null | undefined} */ (
+        this.shadowRoot?.querySelector(`[data-tab="${nextTab.id}"]`)
+      )?.focus();
     });
   }
 
@@ -650,9 +688,10 @@ class FFBBCardEditor extends LitElement {
           class="banner-logo"
           src=${logoUrl}
           alt=""
-          @error=${(e) => {
-            if (!e.target.src.endsWith(DEFAULT_FALLBACK_LOGO)) {
-              e.target.src = DEFAULT_FALLBACK_LOGO;
+          @error=${(/** @type {Event} */ e) => {
+            const img = /** @type {HTMLImageElement} */ (e.target);
+            if (!img.src.endsWith(DEFAULT_FALLBACK_LOGO)) {
+              img.src = DEFAULT_FALLBACK_LOGO;
             }
           }}
         />
@@ -686,7 +725,7 @@ class FFBBCardEditor extends LitElement {
               @click=${() => {
                 this._activeTab = tab.id;
               }}
-              @keydown=${(ev) => this._onTabKeydown(ev, index)}
+              @keydown=${(/** @type {KeyboardEvent} */ ev) => this._onTabKeydown(ev, index)}
             >
               <ha-icon icon=${tab.icon}></ha-icon>
               <span class="editor-tab-label">${this._t(tab.key, tab.fallback)}</span>
@@ -697,6 +736,10 @@ class FFBBCardEditor extends LitElement {
     `;
   }
 
+  /**
+   * @param {any[]} schema
+   * @param {string} formKey
+   */
   _renderForm(schema, formKey) {
     const formData =
       this._config.disable_external_links && this._config.logo_click_action === "team_url"
@@ -710,9 +753,9 @@ class FFBBCardEditor extends LitElement {
         .hass=${this.hass}
         .data=${formData}
         .schema=${schema}
-        .computeLabel=${(s) => s.label || s.title}
-        .computeHelper=${(s) => s.helper}
-        @value-changed=${(ev) => this._valueChanged(ev, schema)}
+        .computeLabel=${(/** @type {any} */ s) => s.label || s.title}
+        .computeHelper=${(/** @type {any} */ s) => s.helper}
+        @value-changed=${(/** @type {CustomEvent} */ ev) => this._valueChanged(ev, schema)}
       ></ha-form>
     `;
   }
@@ -726,6 +769,7 @@ class FFBBCardEditor extends LitElement {
     `;
   }
 
+  /** @param {boolean} isStandingsOnly */
   _buildGeneralSchema(isStandingsOnly) {
     return [
       {
@@ -856,6 +900,7 @@ class FFBBCardEditor extends LitElement {
     ];
   }
 
+  /** @param {boolean} isStandingsOnly */
   _buildLogoSchema(isStandingsOnly) {
     return [
       ...(!isStandingsOnly
@@ -1011,7 +1056,7 @@ class FFBBCardEditor extends LitElement {
             class="color-native-input"
             aria-label=${pickerLabel}
             .value=${inputHex}
-            @input=${(ev) => this._setCustomColor(ev.target.value)}
+            @input=${(/** @type {Event} */ ev) => this._setCustomColor(/** @type {HTMLInputElement} */ (ev.target).value)}
           />
           <span>${pickerLabel}</span>
         </label>
@@ -1038,6 +1083,7 @@ class FFBBCardEditor extends LitElement {
     `;
   }
 
+  /** @param {string} displayMode */
   _renderActivePanel(displayMode) {
     const isStandingsOnly = displayMode === "standings";
 

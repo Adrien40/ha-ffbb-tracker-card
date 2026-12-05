@@ -30,10 +30,19 @@ import {
 const INVALID_STATES = ["unknown", "unavailable"];
 
 /**
+ * @typedef {Record<string, any>} StandingRow
+ * @typedef {(key: string, fallback?: string) => string} TranslateFn
+ * @typedef {{ key: string, fb: string, full: string, fullFb: string, get: (item: StandingRow) => any, signed?: boolean }} DetailedColumn
+ */
+
+/**
  * True when a standings row belongs to the user's own team (same engagement
  * id), so the row can be highlighted. Unlike the standings modal, the
  * opponent is deliberately NOT highlighted here: this table shows the whole
  * pool, and the opponent is just one more row among many, not a second "me".
+ * @param {StandingRow | null | undefined} item
+ * @param {string | number | null | undefined} teamId
+ * @returns {boolean}
  */
 export function isHighlightedRow(item, teamId) {
   if (isByeStanding(item)) return false;
@@ -43,11 +52,19 @@ export function isHighlightedRow(item, teamId) {
 
 // Cell display: a missing value (null/undefined/"") is shown as "-", a real 0
 // stays "0".
+/**
+ * @param {any} value
+ * @returns {any}
+ */
 function cell(value) {
   return value === null || value === undefined || value === "" ? "-" : value;
 }
 
 // Points difference with an explicit sign (+77 / -10 / 0), like a scoreboard.
+/**
+ * @param {any} value
+ * @returns {any}
+ */
 function signedCell(value) {
   if (value === null || value === undefined || value === "") return "-";
   const n = Number(value);
@@ -55,6 +72,10 @@ function signedCell(value) {
   return n > 0 ? `+${n}` : String(n);
 }
 
+/**
+ * @param {any} value
+ * @returns {string}
+ */
 function diffClass(value) {
   const n = Number(value);
   if (value === null || value === undefined || value === "" || !Number.isFinite(n) || n === 0) return "";
@@ -64,6 +85,7 @@ function diffClass(value) {
 // [translation key, English fallback, long label used as tooltip/aria].
 // One entry per column, in display order, so header and body can
 // never drift apart.
+/** @type {{ matches: DetailedColumn[], singles: DetailedColumn[], penalties: DetailedColumn[], points: DetailedColumn[] }} */
 export const DETAILED_COLUMNS = {
   matches: [
     { key: "table_played", fb: "J", full: "table_played_full", fullFb: "Games played", get: (i) => i.played },
@@ -95,6 +117,10 @@ export const DETAILED_COLUMNS = {
 // down in this file's own css`...`): sized to fit inside the existing row
 // height, not to grow it -- the whole point was adding logos without
 // taller rows.
+/**
+ * @param {string | null | undefined} logoUrl
+ * @param {boolean} [show=true]
+ */
 export function renderStandingsLogo(logoUrl, show = true) {
   if (!show) return nothing;
   const safeLogo = sanitizeUrl(logoUrl) || DEFAULT_FALLBACK_LOGO;
@@ -103,9 +129,10 @@ export function renderStandingsLogo(logoUrl, show = true) {
       class="col-team-logo"
       src=${safeLogo}
       alt=""
-      @error=${(e) => {
-        if (!e.target.src.endsWith(DEFAULT_FALLBACK_LOGO)) {
-          e.target.src = DEFAULT_FALLBACK_LOGO;
+      @error=${(/** @type {Event} */ e) => {
+        const img = /** @type {HTMLImageElement} */ (e.target);
+        if (!img.src.endsWith(DEFAULT_FALLBACK_LOGO)) {
+          img.src = DEFAULT_FALLBACK_LOGO;
         }
       }}
     />
@@ -116,12 +143,19 @@ export function renderStandingsLogo(logoUrl, show = true) {
  * True for the bye line of a standings table (the "EXEMPT" row of the
  * official ranking of a pool with an odd number of teams). The integration
  * names it "Exempt".
+ * @param {StandingRow | null | undefined} item
+ * @returns {boolean}
  */
 export function isByeStanding(item) {
   return isByeTeamName(item?.team_name ?? item?.name);
 }
 
-/** Label of a standings row: the translated bye label for the bye line, the team name otherwise. */
+/**
+ * Label of a standings row: the translated bye label for the bye line, the team name otherwise.
+ * @param {StandingRow | null | undefined} item
+ * @param {TranslateFn} t
+ * @returns {string}
+ */
 export function standingsRowLabel(item, t) {
   if (isByeStanding(item)) return t("card.exempt", "Bye");
   return item?.team_name || item?.name || "-";
@@ -131,11 +165,21 @@ export function standingsRowLabel(item, t) {
 // ha-ffbb-tracker-card.js) can render the exact same detailed table when
 // the user turns on "standings_popup_detailed" -- one table implementation,
 // used in two places, instead of a second copy that could drift.
+/**
+ * @param {{ rows: StandingRow[], teamId?: string | number | null, displayTeamName?: string, t: TranslateFn, showLogos?: boolean }} opts
+ */
 export function renderDetailedTable({ rows, teamId, displayTeamName, t, showLogos = true }) {
   const { matches, singles, penalties, points } = DETAILED_COLUMNS;
+  /** @param {DetailedColumn} col */
   const label = (col) => t(`card.${col.key}`, col.fb);
+  /** @param {DetailedColumn} col */
   const title = (col) => t(`card.${col.full}`, col.fullFb);
+  /** @param {DetailedColumn} col */
   const subHeader = (col) => html`<th class="sub-head" scope="col"><abbr title=${title(col)}>${label(col)}</abbr></th>`;
+  /**
+   * @param {DetailedColumn} col
+   * @param {StandingRow} item
+   */
   const body = (col, item) => {
     const value = col.get(item);
     return col.signed
@@ -202,6 +246,21 @@ export function renderDetailedTable({ rows, teamId, displayTeamName, t, showLogo
  * simple standings table (0.85em); false (display_mode "standings", this is
  * the only card on the dashboard) lets it read at a normal card's text
  * size, like any other HA card.
+ */
+/**
+ * @param {{
+ *   standings: any,
+ *   poule?: string,
+ *   competition?: string,
+ *   teamId?: string | number | null,
+ *   displayTeamName?: string,
+ *   accentColor?: string,
+ *   title?: string,
+ *   icon?: string,
+ *   compact?: boolean,
+ *   showLogos?: boolean,
+ *   t: TranslateFn,
+ * }} opts
  */
 export function renderStandingsBlock({
   standings,

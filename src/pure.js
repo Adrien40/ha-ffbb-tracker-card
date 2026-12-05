@@ -29,6 +29,10 @@ const RESULT_VALUES = ["win", "loss", "draw"];
 
 export const DEFAULT_FALLBACK_LOGO = "/local/community/ha-ffbb-tracker-card/brand/icon.png";
 
+/**
+ * @param {any} s
+ * @returns {string}
+ */
 function asText(s) {
   return typeof s === "string" ? s : typeof s === "number" ? String(s) : "";
 }
@@ -40,6 +44,8 @@ function asText(s) {
  * (`opponent_engagement_id`). Team NAMES are never compared: the FFBB spells
  * the same team differently from one endpoint to the next.
  * Returns the id as a trimmed string, or "" when there is none (a bye).
+ * @param {any} value
+ * @returns {string}
  */
 export function engagementId(value) {
   if (typeof value === "number" && Number.isFinite(value)) {
@@ -48,7 +54,12 @@ export function engagementId(value) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-/** The standings row of the team with this engagement id, or null. */
+/**
+ * The standings row of the team with this engagement id, or null.
+ * @param {any} standings
+ * @param {any} id
+ * @returns {Record<string, any> | null}
+ */
 export function findStandingById(standings, id) {
   const wanted = engagementId(id);
   if (!wanted || !Array.isArray(standings)) {
@@ -69,16 +80,26 @@ export function findStandingById(standings, id) {
  * "D" means "loss" in French and "draw" in English: it can only be read with
  * the language of the instance, never on its own.
  */
+/** @type {Record<string, Record<string, string>>} */
 export const FORM_LETTERS = {
   fr: { win: "V", loss: "D", draw: "N" },
   en: { win: "W", loss: "L", draw: "D" },
 };
 
+/**
+ * @param {any} instanceLanguage
+ * @returns {string}
+ */
 function normalizeInstanceLang(instanceLanguage) {
   const raw = String(instanceLanguage ?? "").trim().toLowerCase();
   return raw ? raw.replace(/_/g, "-").split("-")[0] : "";
 }
 
+/**
+ * @param {any} char
+ * @param {any} instanceLanguage
+ * @returns {string | null}
+ */
 function formResultOrNull(char, instanceLanguage) {
   const c = String(char ?? "").trim().toUpperCase();
   if (!c) {
@@ -112,7 +133,12 @@ function formResultOrNull(char, instanceLanguage) {
   return null;
 }
 
-/** "win" | "loss" | "draw" for one letter of the form sensor (draw if unknown). */
+/**
+ * "win" | "loss" | "draw" for one letter of the form sensor (draw if unknown).
+ * @param {any} char
+ * @param {any} [instanceLanguage]
+ * @returns {string}
+ */
 export function formResultOf(char, instanceLanguage) {
   return formResultOrNull(char, instanceLanguage) ?? "draw";
 }
@@ -121,6 +147,10 @@ export function formResultOf(char, instanceLanguage) {
  * Rewrite the form sensor's sequence ("D-V-V-V") with the card's own letters,
  * so a card in English over a French instance shows "L-W-W-W". Without the
  * instance language the letters cannot be read reliably: left as they are.
+ * @param {any} sequence
+ * @param {any} instanceLanguage
+ * @param {Record<string, string> | null | undefined} cardLetters
+ * @returns {any}
  */
 export function localizeFormSequence(sequence, instanceLanguage, cardLetters) {
   const lang = normalizeInstanceLang(instanceLanguage);
@@ -136,7 +166,13 @@ export function localizeFormSequence(sequence, instanceLanguage, cardLetters) {
     .join("-");
 }
 
-/** Same for the current streak: "1D" becomes "1L". */
+/**
+ * Same for the current streak: "1D" becomes "1L".
+ * @param {any} streak
+ * @param {any} instanceLanguage
+ * @param {Record<string, string> | null | undefined} cardLetters
+ * @returns {any}
+ */
 export function localizeFormStreak(streak, instanceLanguage, cardLetters) {
   const lang = normalizeInstanceLang(instanceLanguage);
   if (!lang || typeof streak !== "string" || !cardLetters) {
@@ -155,6 +191,9 @@ export function localizeFormStreak(streak, instanceLanguage, cardLetters) {
  *
  * The integration tells it for every row (`is_home`). Without it, the row's
  * `home_engagement_id` / `away_engagement_id` are compared with `myId`.
+ * @param {any} row
+ * @param {any} [myId=""]
+ * @returns {{ isHomeMyTeam: boolean, isAwayMyTeam: boolean }}
  */
 export function calendarRowSides(row, myId = "") {
   if (typeof row?.is_home === "boolean") {
@@ -189,6 +228,12 @@ export function calendarRowSides(row, myId = "") {
  * the caller; this stays pure by taking them as plain objects instead of
  * reading `this.hass`.
  */
+/**
+ * @param {string | null | undefined} selected
+ * @param {Record<string, any> | null | undefined} states
+ * @param {Record<string, any> | null} [registry=null]
+ * @returns {Record<string, any> | null}
+ */
 export function resolveEntities(selected, states, registry = null) {
   if (!selected || !states) {
     return null;
@@ -196,10 +241,11 @@ export function resolveEntities(selected, states, registry = null) {
 
   const bySlug = resolveBySlug(selected, states);
   const byRegistry = resolveByRegistry(selected, states, registry);
-  if (!byRegistry) {
+  if (!byRegistry || !bySlug) {
     return bySlug;
   }
 
+  /** @type {Record<string, any>} */
   const resolved = {};
   for (const key of Object.keys(bySlug)) {
     resolved[key] = byRegistry[key] ?? bySlug[key];
@@ -216,6 +262,8 @@ export function resolveEntities(selected, states, registry = null) {
  * it, like the editor's own "select any sensor belonging to the team"), so
  * this takes the first one by entity_id, which keeps the choice stable.
  * Only sensors whose state is loaded count, as in the editor.
+ * @param {any} hass
+ * @returns {string}
  */
 export function findStubEntity(hass) {
   const registry = hass?.entities;
@@ -239,13 +287,18 @@ export function findStubEntity(hass) {
  * The integration's entities on the same device as `selected`, by card key, or
  * null when the registry can't say (no registry, `selected` not in it or not
  * on a device, or an entity of another integration).
+ * @param {string} selected
+ * @param {Record<string, any>} states
+ * @param {Record<string, any> | null} registry
+ * @returns {Record<string, any> | null}
  */
 function resolveByRegistry(selected, states, registry) {
   const own = registry?.[selected];
-  if (!own?.device_id || (own.platform && own.platform !== INTEGRATION_PLATFORM)) {
+  if (!registry || !own?.device_id || (own.platform && own.platform !== INTEGRATION_PLATFORM)) {
     return null;
   }
 
+  /** @type {Record<string, any>} */
   const resolved = {};
   let found = false;
   for (const [entityId, entry] of Object.entries(registry)) {
@@ -264,8 +317,15 @@ function resolveByRegistry(selected, states, registry) {
   return found ? resolved : null;
 }
 
-/** Probe `<prefix><suffix>` for every entity of the card, French slug first. */
+/**
+ * Probe `<prefix><suffix>` for every entity of the card, French slug first.
+ * @param {string} prefix
+ * @param {string} binPrefix
+ * @param {Record<string, any>} states
+ * @returns {Record<string, any>}
+ */
 function resolveWithPrefixes(prefix, binPrefix, states) {
+  /** @param {string[]} keys */
   const findState = (keys) => {
     for (const k of keys) {
       if (states[k]) {
@@ -275,6 +335,7 @@ function resolveWithPrefixes(prefix, binPrefix, states) {
     return null;
   };
 
+  /** @type {Record<string, any>} */
   const resolved = {};
   for (const [key, suffixes] of Object.entries(SENSOR_SUFFIXES)) {
     resolved[key] = findState(suffixes.map((suffix) => `${prefix}${suffix}`));
@@ -292,6 +353,9 @@ function resolveWithPrefixes(prefix, binPrefix, states) {
  * the prefix short and find nothing. Every possible split is tried, and the one
  * that finds the most entities wins (the first one on a tie, which is what a
  * plain left-to-right search would pick).
+ * @param {string} selected
+ * @param {Record<string, any>} states
+ * @returns {Record<string, any> | null}
  */
 function resolveBySlug(selected, states) {
   const objectId = selected.slice(selected.indexOf(".") + 1);
@@ -327,6 +391,8 @@ function resolveBySlug(selected, states) {
  * The integration names the bye line of a pool with an odd number of teams
  * "Exempt" (numbered "Exempt 2" when there are several). It is a label, not a
  * team: it never has an engagement id.
+ * @param {any} name
+ * @returns {boolean}
  */
 export function isByeTeamName(name) {
   return /^exempt(?:[\s-]+\d+)?$/.test(String(name ?? "").trim().toLowerCase());
@@ -335,6 +401,9 @@ export function isByeTeamName(name) {
 /**
  * Find an opponent's position in a standings table, by engagement id.
  * Returns null if there is no id, no standings array, or no such team.
+ * @param {any} opponentId
+ * @param {any} standings
+ * @returns {any}
  */
 export function findOpponentRank(opponentId, standings) {
   const found = findStandingById(standings, opponentId);
@@ -346,6 +415,9 @@ export function findOpponentRank(opponentId, standings) {
  * `lang` is the already-resolved 2-letter language code (e.g. from
  * `(hass.locale.language || hass.language || "en").substring(0, 2)`).
  * Returns null for anything that isn't a positive integer.
+ * @param {any} rank
+ * @param {string} [lang]
+ * @returns {string | null}
  */
 export function formatRank(rank, lang) {
   if (rank === null || rank === undefined || rank === "" || typeof rank === "boolean" || isNaN(Number(rank))) {
@@ -393,6 +465,11 @@ export function formatRank(rank, lang) {
  * -- forfeits, walkovers, or a missing score ("-") all fall back to plain
  * text in the caller.
  */
+/**
+ * @param {any} score
+ * @param {boolean} isHome
+ * @returns {{ my: string, opponent: string, mineFirst: boolean } | null}
+ */
 export function splitScore(score, isHome) {
   if (typeof score !== "string") return null;
   const match = score.match(/^\s*(\d+)\s*-\s*(\d+)\s*$/);
@@ -419,7 +496,14 @@ export function splitScore(score, isHome) {
  * is read as "ours - theirs". Anything that is not a clean pair is returned
  * unchanged, so forfeits and "-" still fall back to plain text.
  */
+/**
+ * @param {any} state
+ * @param {any} attributes
+ * @param {boolean} isHome
+ * @returns {any}
+ */
 export function sensorScoreToHomeAway(state, attributes, isHome) {
+  /** @param {any} value */
   const toInt = (value) => (/^\d+$/.test(String(value ?? "").trim()) ? Number(value) : null);
   let mine = toInt(attributes?.team_score);
   let theirs = toInt(attributes?.opponent_score);
@@ -436,6 +520,10 @@ export function sensorScoreToHomeAway(state, attributes, isHome) {
  * Find a team's url-ish attribute on its standings row (found by engagement
  * id), trying each key in `urlKeys` in order. Returns null if there is no
  * such row, or none of urlKeys resolves to a safe URL (see sanitizeUrl).
+ * @param {any} teamId
+ * @param {any} standings
+ * @param {string[]} urlKeys
+ * @returns {string | null}
  */
 export function findUrlInStandings(teamId, standings, urlKeys) {
   const match = findStandingById(standings, teamId);
@@ -468,6 +556,10 @@ export function findUrlInStandings(teamId, standings, urlKeys) {
  * appears twice (a calendar with several phases, whose rounds start over,
  * keeps the integration's order). The input is never modified.
  */
+/**
+ * @param {any[]} matches
+ * @returns {any[]}
+ */
 export function sortCalendarByRound(matches) {
   if (!Array.isArray(matches) || matches.length < 2) {
     return matches;
@@ -480,15 +572,25 @@ export function sortCalendarByRound(matches) {
     return matches;
   }
   return matches
-    .map((m, i) => ({ m, r: rounds[i] }))
+    .map((m, i) => ({ m, r: /** @type {number} */ (rounds[i]) }))
     .sort((a, b) => a.r - b.r)
     .map((x) => x.m);
 }
 
+/**
+ * @param {any} entities
+ * @param {any} [configuredEntity]
+ * @returns {any[]}
+ */
 export function extractCalendarMatches(entities, configuredEntity) {
   return sortCalendarByRound(pickCalendarMatches(entities, configuredEntity));
 }
 
+/**
+ * @param {any} entities
+ * @param {any} [configuredEntity]
+ * @returns {any[]}
+ */
 function pickCalendarMatches(entities, configuredEntity) {
   const fromPoule =
     entities?.poule?.attributes?.calendar ||
@@ -517,6 +619,8 @@ function pickCalendarMatches(entities, configuredEntity) {
 
 /**
  * Resolve a raw URL-ish attribute value into a safe absolute http(s) URL or local path.
+ * @param {any} u
+ * @returns {string | null}
  */
 export function sanitizeUrl(u) {
   if (!u || typeof u !== "string") {
@@ -545,7 +649,12 @@ export function sanitizeUrl(u) {
  * Falls back to `undefined` when the zone to use is missing or invalid (older
  * Home Assistant, or a test without `hass`), instead of throwing.
  */
+/**
+ * @param {any} hass
+ * @returns {string | undefined}
+ */
 export function resolveTimeZone(hass) {
+  /** @param {any} name */
   const isZone = (name) => {
     if (typeof name !== "string" || !name.trim()) {
       return false;
@@ -572,6 +681,9 @@ export function resolveTimeZone(hass) {
  * Number of the calendar day `date` falls on in `timeZone` (the browser's zone
  * when undefined), as a count of days since 1970-01-01. Consecutive days differ
  * by exactly 1, whatever the length of the day (daylight saving time).
+ * @param {Date} date
+ * @param {string | undefined} timeZone
+ * @returns {number}
  */
 function calendarDayNumber(date, timeZone) {
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -580,10 +692,15 @@ function calendarDayNumber(date, timeZone) {
     month: "numeric",
     day: "numeric",
   }).formatToParts(date);
+  /** @param {string} type */
   const get = (type) => Number(parts.find((p) => p.type === type)?.value);
   return Math.round(Date.UTC(get("year"), get("month") - 1, get("day")) / 86_400_000);
 }
 
+/**
+ * @param {any} dateStr
+ * @returns {Date | null}
+ */
 function parseMatchDate(dateStr) {
   if (!dateStr || dateStr === "unknown" || dateStr === "unavailable") {
     return null;
@@ -594,6 +711,10 @@ function parseMatchDate(dateStr) {
 
 /**
  * Check if dateStr falls on the same calendar day as now, in `timeZone`.
+ * @param {any} dateStr
+ * @param {Date} [now]
+ * @param {string | undefined} [timeZone]
+ * @returns {boolean}
  */
 export function isToday(dateStr, now = new Date(), timeZone = undefined) {
   const d = parseMatchDate(dateStr);
@@ -605,6 +726,10 @@ export function isToday(dateStr, now = new Date(), timeZone = undefined) {
 
 /**
  * Check if `now` falls within the match day or the following calendar day (up to 23:59:59 of D+1), in `timeZone`.
+ * @param {any} lastDateStr
+ * @param {Date} [now]
+ * @param {string | undefined} [timeZone]
+ * @returns {boolean}
  */
 export function isWithinDPlusOne(lastDateStr, now = new Date(), timeZone = undefined) {
   const matchDate = parseMatchDate(lastDateStr);
@@ -619,6 +744,10 @@ export function isWithinDPlusOne(lastDateStr, now = new Date(), timeZone = undef
 
 /**
  * Check if `now` is at or past midnight of D-1 (calendar day before upcoming match), in `timeZone`.
+ * @param {any} nextDateStr
+ * @param {Date} [now]
+ * @param {string | undefined} [timeZone]
+ * @returns {boolean}
  */
 export function isAtOrAfterDMinusOne(nextDateStr, now = new Date(), timeZone = undefined) {
   const matchDate = parseMatchDate(nextDateStr);
@@ -644,6 +773,10 @@ export const PENDING_RESULT_GRACE_HOURS = 3;
  * next match date sensor. Falls back to PENDING_RESULT_GRACE_HOURS for an
  * older integration, a missing sensor, or a value that is not a positive number.
  */
+/**
+ * @param {any} entities
+ * @returns {number}
+ */
 export function resolveGraceHours(entities) {
   const published = Number(entities?.nextDate?.attributes?.result_grace_hours);
   return Number.isFinite(published) && published > 0
@@ -652,6 +785,7 @@ export function resolveGraceHours(entities) {
 }
 
 // A calendar row has a score when `score` is non-empty or both numeric side scores exist.
+/** @param {any} match */
 const formatRowScore = (match) => {
   if (!match) return "";
   if (match.score) return String(match.score);
@@ -662,9 +796,11 @@ const formatRowScore = (match) => {
 };
 
 // A calendar row has a result when it is flagged as played or carries a score.
+/** @param {any} match */
 const hasResult = (match) => Boolean(match && (match.is_played || formatRowScore(match)));
 
 // Start time of a calendar row in ms, NaN when it has no usable date.
+/** @param {any} match */
 const matchTime = (match) => Date.parse(match?.date ?? match?.datetime);
 
 /**
@@ -672,6 +808,10 @@ const matchTime = (match) => Date.parse(match?.date ?? match?.datetime);
  * PENDING_RESULT_GRACE_HOURS, see resolveGraceHours) and has neither a score
  * nor the "played" flag: it is over, its result just isn't known yet (the club
  * hasn't entered it, or it is delayed).
+ * @param {any} match
+ * @param {Date} [now]
+ * @param {number} [graceHours]
+ * @returns {boolean}
  */
 export function isPendingResult(
   match,
@@ -704,6 +844,12 @@ export function isPendingResult(
  * by calendar-navigation.test.js ("when the bye round is the last row of the
  * calendar"). Not a bug: do not add an `is_exempt` filter.
  */
+/**
+ * @param {any} matches
+ * @param {Date} [now]
+ * @param {string | undefined} [timeZone]
+ * @returns {number}
+ */
 export function findRecentUnplayedIndex(matches, now = new Date(), timeZone = undefined) {
   if (!Array.isArray(matches)) {
     return -1;
@@ -732,10 +878,11 @@ export function findRecentUnplayedIndex(matches, now = new Date(), timeZone = un
  * `sortCalendarByRound` orders rows by round (J1..Jn), so a postponed early
  * round played after the final round sits earlier in the array.
  */
+/**
+ * @param {any} matches
+ * @returns {number}
+ */
 function findLatestCalendarIndex(matches) {
-  if (!Array.isArray(matches) || matches.length === 0) {
-    return 0;
-  }
   let best = -1;
   let bestTime = -Infinity;
   for (let i = 0; i < matches.length; i++) {
@@ -753,6 +900,10 @@ function findLatestCalendarIndex(matches) {
  * round number or position: a postponed J4 played on 24 Nov. is more recent
  * than J13 played on 20 Nov.). Rows without a date lose against dated ones;
  * on equal dates the later row wins. -1 if none.
+ */
+/**
+ * @param {any} matches
+ * @returns {number}
  */
 export function findLastPlayedIndex(matches) {
   if (!Array.isArray(matches)) {
@@ -783,6 +934,12 @@ export function findLastPlayedIndex(matches) {
  * never played, so it would otherwise stay "next" for ever once the real
  * matches are all done.
  */
+/**
+ * @param {any} matches
+ * @param {Date} [now]
+ * @param {number} [graceHours]
+ * @returns {number}
+ */
 export function findNextMatchIndex(
   matches,
   now = new Date(),
@@ -791,10 +948,12 @@ export function findNextMatchIndex(
   if (!Array.isArray(matches)) {
     return -1;
   }
+  /** @param {any} m */
   const isBye = (m) => Boolean(m?.is_exempt);
   // The earliest by DATE among the candidates (the list is in round order, so
   // its first candidate is not necessarily the next one played). Rows without
   // a date come after dated ones; on equal dates the first row wins.
+  /** @param {(m: any) => boolean} isCandidate */
   const earliest = (isCandidate) => {
     let best = -1;
     let bestTime = Infinity;
@@ -829,6 +988,12 @@ export function findNextMatchIndex(
  * put in date order, among the places they occupy. -1 when there is no such
  * row.
  */
+/**
+ * @param {any} matches
+ * @param {number} index
+ * @param {string} direction
+ * @returns {number}
+ */
 export function chronologicalNeighbourIndex(matches, index, direction) {
   if (!Array.isArray(matches) || !Number.isInteger(index) || index < 0 || index >= matches.length) {
     return -1;
@@ -849,6 +1014,11 @@ export function chronologicalNeighbourIndex(matches, index, direction) {
  * Index of the calendar row an entity describes: by match number when both
  * sides have one, otherwise by start time. -1 when nothing matches, so callers
  * can fall back to their own rule.
+ */
+/**
+ * @param {any} matches
+ * @param {{ matchNumber?: any, dateStr?: any }} [criteria]
+ * @returns {number}
  */
 export function findCalendarIndex(matches, { matchNumber, dateStr } = {}) {
   if (!Array.isArray(matches)) {
@@ -871,6 +1041,22 @@ export function findCalendarIndex(matches, { matchNumber, dateStr } = {}) {
 /**
  * Resolve whether the card should display the last match (post-match / score view)
  * or the upcoming match view.
+ */
+/**
+ * @param {{
+ *   defaultView?: string,
+ *   manualView?: string | null,
+ *   isLive?: boolean,
+ *   lastDate?: any,
+ *   hasLastScore?: boolean,
+ *   hasLastMatch?: boolean,
+ *   nextDate?: any,
+ *   hasNextMatch?: boolean,
+ *   nextIsStale?: boolean,
+ *   now?: Date,
+ *   timeZone?: string | undefined,
+ * }} [opts]
+ * @returns {boolean}
  */
 export function computeIsPostMatch({
   defaultView = "auto",
@@ -922,11 +1108,19 @@ export function computeIsPostMatch({
 // that is the card's original, single-card behaviour.
 export const DISPLAY_MODES = ["match", "standings", "both"];
 
-/** A sensor value, or "" when it is empty, "unknown" or "unavailable". */
+/**
+ * A sensor value, or "" when it is empty, "unknown" or "unavailable".
+ * @param {any} value
+ * @returns {any}
+ */
 export function validStateOrEmpty(value) {
   return value && value !== "unknown" && value !== "unavailable" ? value : "";
 }
 
+/**
+ * @param {any} config
+ * @returns {string}
+ */
 export function resolveDisplayMode(config) {
   return DISPLAY_MODES.includes(config?.display_mode) ? config.display_mode : "match";
 }
@@ -948,6 +1142,10 @@ const STANDINGS_HEADER_SIZE = 3;
 // A body row is roughly half a size unit tall, so every 2 teams add 1 unit.
 const TEAMS_PER_SIZE_UNIT = 2;
 
+/**
+ * @param {number} teamCount
+ * @returns {number}
+ */
 export function estimateStandingsCardSize(teamCount) {
   const rows = Number.isFinite(teamCount) && teamCount > 0 ? teamCount : 0;
   return STANDINGS_HEADER_SIZE + Math.ceil(rows / TEAMS_PER_SIZE_UNIT);
@@ -959,6 +1157,8 @@ export function estimateStandingsCardSize(teamCount) {
  * display_mode) and the standings array the standings card would render
  * (entities.rank?.attributes?.standings) -- the exact same source of truth
  * render() uses, so the estimate never drifts from what is actually shown.
+ * @param {{ config?: any, standings?: any }} [opts]
+ * @returns {number}
  */
 export function estimateCardSize({ config, standings } = {}) {
   const mode = resolveDisplayMode(config);
@@ -968,11 +1168,16 @@ export function estimateCardSize({ config, standings } = {}) {
   return MATCH_CARD_SIZE + estimateStandingsCardSize(teamCount);
 }
 
+/**
+ * @param {any} standings
+ * @returns {any[]}
+ */
 export function sortStandings(standings) {
   if (!Array.isArray(standings)) {
     return [];
   }
   return [...standings].sort((a, b) => {
+    /** @param {any} item */
     const parsePos = (item) => {
       const num = parseInt(item?.position ?? item?.rank, 10);
       return isNaN(num) ? 999 : num;
@@ -981,6 +1186,11 @@ export function sortStandings(standings) {
   });
 }
 
+/**
+ * @param {string} property
+ * @param {string} value
+ * @returns {boolean | null}
+ */
 function browserCssSupports(property, value) {
   if (typeof CSS !== "undefined" && typeof CSS.supports === "function") {
     return CSS.supports(property, value);
@@ -996,6 +1206,11 @@ const COLOR_PATTERN =
  * var(--x)...). The browser's own CSS parser decides when available; anything
  * that could break out of the style declaration is always rejected.
  * `supports` is injectable so the logic can be tested without a browser.
+ */
+/**
+ * @param {any} value
+ * @param {(property: string, value: string) => boolean | null} [supports]
+ * @returns {boolean}
  */
 export function isValidCssColor(value, supports = browserCssSupports) {
   if (typeof value !== "string") {
@@ -1016,6 +1231,10 @@ export function isValidCssColor(value, supports = browserCssSupports) {
  * Resolve theme, custom color, or default basketball accent color from configuration.
  * An invalid custom color (e.g. "bleu" instead of "#1e88e5") falls back to the
  * default orange instead of silently producing no accent at all.
+ */
+/**
+ * @param {any} config
+ * @returns {string}
  */
 export function resolveAccentColor(config) {
   const mode = config?.accent_color || "default";
@@ -1040,6 +1259,11 @@ export function resolveAccentColor(config) {
  *   - "system" -> whatever the browser / operating system prefers
  * Anything unknown behaves like "language". Never throws; returns a boolean
  * (true = 12-hour).
+ */
+/**
+ * @param {any} timeFormat
+ * @param {string | undefined} [language]
+ * @returns {boolean}
  */
 export function resolveHour12(timeFormat, language) {
   if (timeFormat === "12" || timeFormat === "am_pm") {
@@ -1068,6 +1292,12 @@ export function resolveHour12(timeFormat, language) {
  * the `hour12` flag, because `hour12: false` makes some browsers print
  * midnight as "24:00". When omitted, the locale's own default is used.
  */
+/**
+ * @param {any} dateStr
+ * @param {string} [lang="en-US"]
+ * @param {{ hour12?: boolean, timeZone?: string }} [options]
+ * @returns {{ weekday: string, day: string, time: string } | null}
+ */
 export function formatDate(dateStr, lang = "en-US", { hour12, timeZone } = {}) {
   if (!dateStr || dateStr === "unknown" || dateStr === "unavailable") {
     return null;
@@ -1077,6 +1307,7 @@ export function formatDate(dateStr, lang = "en-US", { hour12, timeZone } = {}) {
     return null;
   }
 
+  /** @type {Intl.DateTimeFormatOptions} */
   const timeOptions =
     typeof hour12 === "boolean"
       ? { hour: hour12 ? "numeric" : "2-digit", minute: "2-digit", hourCycle: hour12 ? "h12" : "h23" }
@@ -1084,6 +1315,10 @@ export function formatDate(dateStr, lang = "en-US", { hour12, timeZone } = {}) {
 
   // `timeZone` is the zone the dates are shown in (see resolveTimeZone). An
   // unknown name throws a RangeError: retry in the browser's zone.
+  /**
+   * @param {string} locale
+   * @param {string | undefined} tz
+   */
   const formatWith = (locale, tz) => ({
     weekday: d.toLocaleDateString(locale, { weekday: "short", timeZone: tz }),
     day: d.toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: tz }),
@@ -1106,6 +1341,17 @@ export function formatDate(dateStr, lang = "en-US", { hour12, timeZone } = {}) {
  * Prioritizes direct match sensor attributes (team_url / opponent_url) before scanning standings.
  * Never falls back to competition/poule URLs.
  */
+/**
+ * @param {{
+ *   isHome?: boolean,
+ *   isMyTeam?: boolean,
+ *   teamId?: any,
+ *   entities?: any,
+ *   opponentSensor?: any,
+ *   selectedEntity?: any,
+ * }} [opts]
+ * @returns {string | null}
+ */
 export function findTeamUrl({
   isHome = true,
   isMyTeam = isHome,
@@ -1114,6 +1360,10 @@ export function findTeamUrl({
   opponentSensor = null,
   selectedEntity = null,
 } = {}) {
+  /**
+   * @param {any} obj
+   * @param {string[]} keys
+   */
   const searchAttrs = (obj, keys) => {
     if (!obj || typeof obj !== "object") return null;
     for (const k of keys) {
@@ -1168,6 +1418,20 @@ export function findTeamUrl({
  * next / last opponent sensors (when they describe this very team, by
  * engagement id), then the standings row of the team, and falls back to
  * DEFAULT_FALLBACK_LOGO. A bye slot (no engagement id) never resolves a logo.
+ */
+/**
+ * @param {{
+ *   teamId?: any,
+ *   matchLogo?: any,
+ *   isMyTeam?: boolean,
+ *   myTeamLogo?: any,
+ *   nextOpponentId?: any,
+ *   nextOpponentLogo?: any,
+ *   lastOpponentId?: any,
+ *   lastOpponentLogo?: any,
+ *   standings?: any,
+ * }} [opts]
+ * @returns {string}
  */
 export function resolveCalendarTeamLogo({
   teamId = "",
@@ -1234,6 +1498,23 @@ export function resolveCalendarTeamLogo({
  * Pure view-model derivation: turns raw entity state + configuration into the
  * flat set of structured values the template requires.
  */
+/**
+ * @param {{
+ *   entities?: Record<string, any>,
+ *   config?: Record<string, any>,
+ *   manualView?: string | null,
+ *   matchIndex?: number | null,
+ *   states?: Record<string, any>,
+ *   lang?: string,
+ *   locale?: string | null,
+ *   hour12?: boolean | undefined,
+ *   t?: (k: string, fallback?: string) => string,
+ *   isPreview?: boolean,
+ *   now?: Date,
+ *   instanceLanguage?: string,
+ *   timeZone?: string | undefined,
+ * }} [opts]
+ */
 export function computeViewModel({
   entities = {},
   config = {},
@@ -1249,6 +1530,7 @@ export function computeViewModel({
   instanceLanguage = "",
   timeZone = undefined,
 } = {}) {
+  /** @param {any} s */
   const isValidState = (s) => Boolean(s && s !== "unknown" && s !== "unavailable");
 
   const isLive = Boolean(entities.matchInProgress && entities.matchInProgress.state === "on");
@@ -1333,6 +1615,7 @@ export function computeViewModel({
   // skip a past match whose result was missing, and "next" land on it.
   // Entities without a match number or a date matching a row (an older
   // integration) fall back to the calendar-only rule.
+  /** @param {string} sensorId */
   const shownIndex = (sensorId) =>
     hasCalendar
       ? findCalendarIndex(calendarMatches, {
@@ -1340,6 +1623,10 @@ export function computeViewModel({
           dateStr: entities[sensorId]?.state,
         })
       : -1;
+  /**
+   * @param {number} preferred
+   * @param {number} fallback
+   */
   const pickIndex = (preferred, fallback) => (preferred !== -1 ? preferred : fallback);
   const shownLastIndex = shownIndex("lastDate");
   const shownNextIndex = shownIndex("nextDate");
@@ -1434,6 +1721,7 @@ export function computeViewModel({
     // necessarily the one the carousel is showing. Resolve each side by
     // engagement id (match logo -> sensor if the id matches -> standings) so a
     // carousel row never inherits another opponent's logo.
+    /** @param {string} id */
     const sensorAttrs = (id) => entities[id]?.attributes;
     const nextOpponentId = engagementId(sensorAttrs("nextOpponent")?.opponent_engagement_id);
     const lastOpponentId = engagementId(sensorAttrs("lastOpponent")?.opponent_engagement_id);
@@ -1453,6 +1741,12 @@ export function computeViewModel({
     const sensorOpponentLogo = sensorIsThisMatch
       ? sanitizeUrl(currentOpponentSensor?.attributes?.opponent_logo_url)
       : null;
+    /**
+     * @param {string} name
+     * @param {string} sideId
+     * @param {any} matchLogo
+     * @param {boolean} isMyTeam
+     */
     const resolveSide = (name, sideId, matchLogo, isMyTeam) => {
       const resolved = resolveCalendarTeamLogo({
         teamId: isMyTeam ? teamId : sideId,
@@ -1491,6 +1785,12 @@ export function computeViewModel({
     // explicit row URL -> my team's sensor URL -> the opponent sensor URL
     // (only when it describes this very match, or its id matches) ->
     // standings lookup by engagement id.
+    /**
+     * @param {string} name
+     * @param {string} sideId
+     * @param {any} rowUrl
+     * @param {boolean} isMyTeam
+     */
     const resolveSideUrl = (name, sideId, rowUrl, isMyTeam) => {
       if (!isMyTeam && isByeTeamName(name)) {
         return null;
@@ -1742,6 +2042,7 @@ export function computeViewModel({
     ? sensorScoreToHomeAway(entities.lastScore.state, entities.lastScore.attributes, isHome)
     : null;
   const displayedScore = formatRowScore(currentCalMatch) || sensorScore || "-";
+  /** @param {any} v */
   const asResult = (v) => (RESULT_VALUES.includes(v) ? v : null);
   const displayedResult =
     asResult(currentCalMatch?.result) ||
