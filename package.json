@@ -1,14 +1,24 @@
 {
   "name": "ha-ffbb-tracker-card",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Tooling for ha-ffbb-tracker-card.js: unit tests for the pure helper functions, a linter for all card JS, and the esbuild bundle that produces dist/ha-ffbb-tracker-card.js.",
   "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Adrien40/ha-ffbb-tracker-card.git"
+  },
+  "homepage": "https://github.com/Adrien40/ha-ffbb-tracker-card#readme",
+  "bugs": {
+    "url": "https://github.com/Adrien40/ha-ffbb-tracker-card/issues"
+  },
   "scripts": {
     "build": "node build.mjs",
     "watch": "node build.mjs --watch",
     "test": "vitest run",
-    "lint": "eslint src/ scripts/"
+    "lint": "eslint src/ scripts/",
+    "check": "npm run lint && npm test && npm run build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

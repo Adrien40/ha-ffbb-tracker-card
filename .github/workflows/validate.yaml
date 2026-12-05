@@ -7,10 +7,15 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   syntax-check:
     name: JS syntax check
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -26,6 +31,7 @@ jobs:
   eslint:
     name: ESLint
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -34,6 +40,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: "npm"
 
       - name: Install dependencies
         run: npm ci
@@ -44,6 +51,7 @@ jobs:
   unit-tests:
     name: Unit tests (vitest)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -52,6 +60,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: "npm"
 
       - name: Install dependencies
         run: npm ci
@@ -62,6 +71,7 @@ jobs:
   build:
     name: Bundle builds cleanly (esbuild)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -70,6 +80,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: "npm"
 
       - name: Install dependencies
         run: npm ci
