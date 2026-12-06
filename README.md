@@ -2,11 +2,12 @@
 
 # FFBB Tracker Card for Home Assistant 🏀
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-FF6B00.svg)](https://github.com/hacs/integration)
-[![CodeQL](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/codeql.yaml/badge.svg)](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/codeql.yaml)
 [![GitHub Release](https://img.shields.io/github/v/release/Adrien40/ha-ffbb-tracker-card)](https://github.com/Adrien40/ha-ffbb-tracker-card/releases)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/Adrien40/ha-ffbb-tracker-card/blob/main/LICENSE)
+
 [![Validate](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/validate.yaml/badge.svg)](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/validate.yaml)
 [![HACS](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/hacs.yaml/badge.svg)](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/hacs.yaml)
+[![CodeQL](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/codeql.yaml/badge.svg)](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/codeql.yaml)
 
 A **modern and interactive Lovelace card** for Home Assistant designed specifically to display fixtures, live scores, standings, and match statistics for your teams tracked with the [FFBB Tracker](https://github.com/Adrien40/ha-ffbb-tracker) integration.
 
