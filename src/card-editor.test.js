@@ -388,14 +388,14 @@ describe("card-editor.js Tab 3 (Ranking & Links) & grouped interactions", () => 
     expect(listener2.mock.calls[0][0].detail.config.logo_click_action).toBe("more-info");
     expect(listener2.mock.calls[0][0].detail.config.disable_external_links).toBe(true);
 
-    // Re-selecting 'team_url' turns disable_external_links back OFF
+    // Re-selecting 'team_url' turns disable_external_links back OFF (both are defaults, so omitted from minimal YAML)
     activeForm.dispatchEvent(
       new CustomEvent("value-changed", {
         detail: { value: { ...activeEl._config, logo_click_action: "team_url" } },
       }),
     );
-    expect(listener2.mock.calls[1][0].detail.config.logo_click_action).toBe("team_url");
-    expect(listener2.mock.calls[1][0].detail.config.disable_external_links).toBe(false);
+    expect(listener2.mock.calls[1][0].detail.config.logo_click_action).toBeUndefined();
+    expect(listener2.mock.calls[1][0].detail.config.disable_external_links).toBeUndefined();
   });
 });
 
@@ -445,12 +445,15 @@ describe("card-editor.js _valueChanged() & multi-form isolation", () => {
       }),
     );
 
-    expect(received.custom_team_name).toBe("");
+    expect(received.custom_team_name).toBeUndefined();
     expect(received.accent_color).toBe("theme");
     expect(received.title).toBe("Mon Titre");
     expect(received.standings_title).toBe("Classement Poule A");
     expect(received.entity).toBe("sensor.basket_landes_prochain_match_adversaire");
     expect(received.disable_external_links).toBe(true);
+    // Default values are stripped to keep dashboard YAML minimal
+    expect(received.show_title).toBeUndefined();
+    expect(received.logo_size).toBeUndefined();
   });
 
   it("supports nested schema recursion in _schemaFieldNames()", () => {

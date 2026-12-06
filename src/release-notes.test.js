@@ -213,7 +213,7 @@ describe("main()", () => {
 });
 
 describe("the command release.yaml runs, on this repository", () => {
-  const cardVersion = readCardVersion(readFileSync(join(ROOT, "src", "version.js"), "utf-8"));
+  const cardVersion = readCardVersion(readFileSync(join(ROOT, "package.json"), "utf-8"));
   const run = (version) => spawnSync(process.execPath, [SCRIPT, version], { cwd: ROOT, encoding: "utf-8" });
 
   it("produces the notes of the current version", () => {

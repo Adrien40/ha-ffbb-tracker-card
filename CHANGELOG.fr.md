@@ -3,6 +3,18 @@
 Toutes les modifications notables du projet sont documentées dans ce fichier.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [1.2.1] — 2026-12-06
+
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+
+### ✨ Améliorations
+- **Configuration YAML allégée** : l'éditeur visuel n'enregistre désormais que les options que vous avez modifiées, pour une configuration plus courte et plus lisible.
+
+### 🛠️ Maintenance
+- **Qualité & sécurité** : vérifications automatiques renforcées, analyse de sécurité et documentation mise à jour avec un bouton *Ouvrir dans HACS* en un clic.
+
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+
 ## [1.2.0] — 2026-12-02
 
 # 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀

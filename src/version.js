@@ -11,4 +11,6 @@
 // separate cache-busting concern for card-editor.js, or for the
 // translation JSON files (also statically imported and inlined into the
 // same bundle by translations.js).
-export const CARD_VERSION = "1.2.0";
+import pkg from "../package.json";
+
+export const CARD_VERSION = pkg.version;

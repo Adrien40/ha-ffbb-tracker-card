@@ -19,7 +19,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const DEFAULT_VERSION_FILE = join(ROOT, "src", "version.js");
+const DEFAULT_VERSION_FILE = join(ROOT, "package.json");
 const DEFAULT_CHANGELOG = join(ROOT, "CHANGELOG.md");
 const DEFAULT_CHANGELOG_FR = join(ROOT, "CHANGELOG.fr.md");
 
@@ -38,8 +38,19 @@ export function baseVersion(version) {
   return match[0];
 }
 
-/** The value of CARD_VERSION in the source of src/version.js. */
+/** The declared version in package.json (or legacy src/version.js CARD_VERSION). */
 export function readCardVersion(source) {
+  const trimmed = source.trim();
+  if (trimmed.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (typeof parsed.version === "string" && parsed.version.trim()) {
+        return parsed.version.trim();
+      }
+    } catch {
+      // fall through to regex
+    }
+  }
   const match = /CARD_VERSION\s*=\s*["']([^"']+)["']/.exec(source);
   if (!match) {
     throw new ReleaseNotesError("no CARD_VERSION found in the version file");

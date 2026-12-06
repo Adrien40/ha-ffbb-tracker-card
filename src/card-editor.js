@@ -472,10 +472,33 @@ class FFBBCardEditor extends LitElement {
     );
   }
 
+  /**
+   * Strip keys whose value equals DEFAULT_CONFIG so the dashboard YAML stays
+   * minimal (always keeping `type`, `entity`, and any unknown/HA keys such as
+   * `grid_options` or `visibility`).
+   * @param {Record<string, any>} config
+   * @returns {Record<string, any>}
+   */
+  _minimizeConfig(config) {
+    /** @type {Record<string, any>} */
+    const minimal = {};
+    for (const [key, value] of Object.entries(config)) {
+      if (key === "type" || key === "entity") {
+        minimal[key] = value;
+        continue;
+      }
+      if (key in DEFAULT_CONFIG && value === /** @type {Record<string, any>} */ (DEFAULT_CONFIG)[key]) {
+        continue;
+      }
+      minimal[key] = value;
+    }
+    return minimal;
+  }
+
   /** @param {Record<string, any>} newConfig */
   _emitConfig(newConfig) {
     const event = new CustomEvent("config-changed", {
-      detail: { config: newConfig },
+      detail: { config: this._minimizeConfig(newConfig) },
       bubbles: true,
       composed: true,
     });

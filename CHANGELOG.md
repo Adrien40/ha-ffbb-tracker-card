@@ -3,6 +3,18 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.1] — 2026-12-06
+
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+
+### ✨ Improvements
+- **Cleaner YAML configuration**: the visual editor now only saves options you actually changed, keeping your dashboard configuration short and easy to read.
+
+### 🛠️ Maintenance
+- **Quality & security**: stronger automated checks, security scanning, and updated documentation with a one-click *Open in HACS* button.
+
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+
 ## [1.2.0] — 2026-12-02
 
 # 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀

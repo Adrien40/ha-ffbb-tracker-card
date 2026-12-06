@@ -416,11 +416,11 @@ describe("card-editor.js _valueChanged()", () => {
 
     const { config } = spy.mock.calls[0][0].detail;
     expect(config.entity).toBe("");
-    expect(config.custom_team_name).toBe("");
-    expect(config.title).toBe("");
+    expect(config.custom_team_name).toBeUndefined();
+    expect(config.title).toBeUndefined();
     expect(config.icon).toBe("");
-    expect(config.custom_accent_color).toBe("");
-    expect(config.standings_title).toBe("");
+    expect(config.custom_accent_color).toBeUndefined();
+    expect(config.standings_title).toBeUndefined();
   });
 });
 
