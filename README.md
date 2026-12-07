@@ -43,14 +43,14 @@ If you find this project useful, you can support its development 🙏
   * **Season Schedule:** Tap the "Round" header to browse the ordered schedule of all pool matches with past scores and upcoming fixtures.
   * **Form Details:** Tap the recent form sequence (e.g. `W-W-L-W-D`) for match details and active streak counts.
 * 🖼️ **Watermark Logos:** Background club logos rendered with a smooth elliptical radial mask to eliminate visible straight edges.
-* ⚙️ **Complete 3-Tab Visual Editor (`ha-form`):** Organized into 3 compact tabs (*General*, *Appearance & Logos*, *Ranking & Links*) with a live team preview banner, one-click renamed-entity repair, and a visual color picker — no mandatory YAML editing.
+* ⚙️ **Complete 3-Tab Visual Editor (`ha-form`):** Organized into 3 compact tabs (*General*, *Appearance & Logos*, *Cards & Links*) with a live team preview banner, one-click renamed-entity repair, and a visual color picker — no mandatory YAML editing.
 * 🔒 **100% Local & Secure:** Zero external CDN calls - Lit is a tracked npm dependency, bundled in at build time.
 
 > [!NOTE]
 > **Logos and team links in the carousel.** For each match, the card uses the logo and link carried by the matching row of the pool sensor's `calendar` attribute (`home_logo`, `away_logo`, `home_url`, `away_url`). When a row doesn't provide them, it falls back to the next and last opponent sensors if their `opponent_engagement_id` is the team's, then to the standings row of the team (for both logos and links). Teams are always identified by their FFBB engagement id, never by comparing names. Without any data, the default logo is shown rather than another club's logo.
 
 > [!NOTE]
-> **Time zone.** Dates and times (including the "Game day" badge and the day-before / day-after rules) follow the time zone setting of your Home Assistant profile, like the rest of the interface: **Local** (default) uses your browser's time zone, **Server** uses the Home Assistant instance's time zone, and a named zone uses that zone. If you want every device to show the match at the club's local time (for example 1:30 PM in Paris), set the profile's time zone to **Server** (Settings > profile > Time zone), provided your Home Assistant instance is set to that zone.
+> **Time zone.** Dates and times (including the "Game day" badge and the day-before / day-after rules) follow the time zone setting of your Home Assistant profile, like the rest of the interface: **Local** (default) uses your browser's time zone, **Server** uses the Home Assistant instance's time zone, and a named zone uses that zone. If you want every device to show the match at the club's local time (for example 1:30 PM in Paris), set the profile's time zone to **Server** (Settings > Profile > Time zone), provided your Home Assistant instance is set to that zone.
 
 ---
 
@@ -137,7 +137,12 @@ icon: mdi:basketball
 show_header: true
 show_rank: true
 rank_badge_style: outline
-display_mode: match
+show_match_card: true
+show_stats_card: false
+show_standings_card: false
+stats_title: ''
+stats_icon: mdi:chart-donut
+show_stats_details: true
 standings_title: ''
 standings_icon: mdi:format-list-numbered
 show_form: true
@@ -165,16 +170,24 @@ disable_external_links: false
 | `show_header` | `boolean` | `true` | Displays competition, pool name, and clickable round header. |
 | `show_rank` | `boolean` | `true` | Displays interactive rank badges for each team. |
 | `rank_badge_style` | `string` | `outline` | Rank badge visual style: `outline` (gold/silver/bronze border by default), `solid` (metallic fill), or `none` (neutral without podium colors). |
-| `standings_popup_detailed` | `boolean` | `false` | Shows the full detailed table (same columns as the standings card) in the popup opened from the rank badges, instead of the simple one (#, team, Pts, P W L D). |
-| `display_mode` | `string` | `match` | Which card(s) to show: `match` (only the match card, as today), `standings` (only the standings card), or `both`. The standings card shows the same columns as the official FFBB page: Pts, Games (P W L D), I, Pen., Forf., Def., Penalties (Ref / Coach) and Points (scored / conceded / difference) — only your own team is highlighted; on a narrow screen the table scrolls sideways with the rank and team columns pinned. If there is no standings data yet, the card still shows with a "no standings available" message instead of disappearing. With `both`, the table keeps a compact font size aligned with the popup, and the card's title reads at that same smaller size; with `standings` alone, both the table and the title read at the match card's normal size. The simple standings stays in the popup opened from the rank badges, unless `standings_popup_detailed` is turned on. |
-| `standings_title` | `string` | `""` | Custom title for the standings card (defaults to translated "Standings" if left blank). Only used when `display_mode` is `standings` or `both`. |
-| `standings_icon` | `string` | `mdi:format-list-numbered` | Icon displayed beside the standings card title. |
+| `standings_popup_detailed` | `boolean` | `false` | Shows the full detailed table (same columns as the Standings card) in the popup opened from the rank badges, instead of the simple one (#, team, Pts, P W L D). |
+| `show_match_card` | `boolean` | `true` | Shows the main Match card. |
+| `show_stats_card` | `boolean` | `false` | Shows the team statistics ("Datas") card with circular gauges (win %, points scored, points conceded) and optional details (averages per game, points difference, home/away record). |
+| `show_standings_card` | `boolean` | `false` | Shows the full Standings card (Pts, Games P W L D, I, Pen., Forf., Def., Penalties Ref / Coach and Points F / A / D). Only your own team is highlighted; on narrow screens the table scrolls horizontally with pinned rank and team columns. |
+| `stats_title` | `string` | `""` | Custom title for the Datas card (defaults to translated "Team stats" if left blank). |
+| `stats_icon` | `string` | `mdi:chart-donut` | Icon displayed beside the Datas card title. |
+| `show_stats_details` | `boolean` | `true` | Displays averages per game, points difference, and home/away record below the gauges on the Datas card. |
+| `colored_stats` | `boolean` | `false` | Applies semantic colors to the Datas card gauges (win % green above 50%, accent at 50%, red below 50%; points conceded in neutral gray). By default, all 3 gauges use the accent color. |
+| `standings_title` | `string` | `""` | Custom title for the Standings card (defaults to translated "Standings" if left blank). |
+| `standings_icon` | `string` | `mdi:format-list-numbered` | Icon displayed beside the Standings card title. |
 | `show_form` | `boolean` | `true` | Displays recent form streak indicator (last 5 games). |
+| `colored_form` | `boolean` | `false` | Colors wins in green and losses in red on the Match card's recent form line. |
 | `show_venue` | `boolean` | `true` | Displays venue details with GPS navigation link in footer. |
 | `show_watermark` | `boolean` | `true` | Shows faded team logo watermarks in background. |
 | `show_calendar_logos` | `boolean` | `true` | Shows a small team logo per row in the season calendar modal. |
-| `show_standings_logos` | `boolean` | `true` | Shows a small team logo per row in standings tables (popup and standings card). |
+| `show_standings_logos` | `boolean` | `true` | Shows a small team logo per row in standings tables (popup and Standings card). |
 | `disable_external_links` | `boolean` | `false` | Prevents opening external tabs (Google Maps, Google Calendar, official FFBB team pages) when clicking the venue, kickoff time, or match logos. Turning it on automatically switches `logo_click_action` to `none` in the visual editor, and re-selecting `team_url` turns `disable_external_links` back off. Internal popups and `more-info` dialogs stay active. |
+| `display_mode` | `string` | — | **Deprecated** (to be removed soon): legacy 2-card option (`match`, `standings`, `both`) still migrated automatically when `show_*_card` options are not set. |
 
 ---
 
@@ -217,7 +230,7 @@ npm run watch    # Rebuilds automatically while developing
 ---
 
 ## 🤝 Contributions and Support
-For bug reports or feature requests, please open an [Issue](https://github.com/Adrien40/ha-ffbb-tracker-card/issues) on this repository.
+For bug reports or feature requests, please open an [issue](https://github.com/Adrien40/ha-ffbb-tracker-card/issues) on this repository.
 
 ---
 

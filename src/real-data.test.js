@@ -6,7 +6,7 @@
 // ("CHARLEVILLE MEZIERES" / "FLAMMES CAROLO BASKET ARDENNES", "ANGERS" /
 // "ANGERS - UNION FEMININE  BASKET 49", "LYON ASVEL FEMININ" / "... - 1"):
 // only the engagement ids tie them together.
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import "./ha-ffbb-tracker-card.js";
@@ -47,7 +47,13 @@ async function mount(config = {}, overrides = {}) {
 const text = (n) => n.textContent.replace(/\s+/g, " ").trim();
 const popupHighlighted = (el) => [...el.shadowRoot.querySelectorAll(".standings-table tr.highlight-row")].map(text);
 
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-28T12:00:00Z"));
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   document.body.innerHTML = "";
 });
 

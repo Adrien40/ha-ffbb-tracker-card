@@ -4,12 +4,13 @@ import { DEFAULT_CONFIG } from "./config-defaults.js";
 import { resolveLang, getTranslations, translate } from "./translations.js";
 import {
   DEFAULT_FALLBACK_LOGO,
+  applyLegacyDisplayMode,
   engagementId,
   findStandingById,
   isValidCssColor,
   resolveAccentColor,
-  resolveDisplayMode,
   resolveEntities,
+  resolveVisibleCards,
   sanitizeUrl,
   validStateOrEmpty,
 } from "./pure.js";
@@ -17,8 +18,10 @@ import {
 const EDITOR_TABS = [
   { id: "general", icon: "mdi:tune-variant", key: "editor.tab_general", fallback: "General" },
   { id: "appearance", icon: "mdi:palette-outline", key: "editor.tab_appearance", fallback: "Appearance & Logos" },
-  { id: "ranking_links", icon: "mdi:trophy-outline", key: "editor.tab_ranking_links", fallback: "Ranking & Links" },
+  { id: "ranking_links", icon: "mdi:trophy-outline", key: "editor.tab_ranking_links", fallback: "Cards & Links" },
 ];
+
+const CARD_VISIBILITY_KEYS = ["show_match_card", "show_stats_card", "show_standings_card"];
 
 const COLOR_PRESETS = [
   "#ff6b00",
@@ -242,6 +245,17 @@ class FFBBCardEditor extends LitElement {
         --mdc-icon-size: 19px;
         color: var(--editor-accent, #ff6b00);
       }
+      .section-team-logo {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        object-fit: contain;
+        background: #ffffff;
+        padding: 2px;
+        box-sizing: border-box;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+        flex-shrink: 0;
+      }
       .editor-mode-hint {
         display: flex;
         align-items: center;
@@ -257,6 +271,58 @@ class FFBBCardEditor extends LitElement {
         --mdc-icon-size: 18px;
         color: var(--editor-accent, #ff6b00);
         flex-shrink: 0;
+      }
+      .editor-sub-label {
+        font-size: 0.84em;
+        font-weight: 600;
+        color: var(--secondary-text-color);
+        margin: 12px 0 4px;
+      }
+      .editor-switch-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin-top: 6px;
+      }
+      .editor-switch-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 7px 6px;
+        border-radius: 8px;
+        cursor: pointer;
+        min-height: 36px;
+        box-sizing: border-box;
+        transition: background 0.12s ease;
+      }
+      .editor-switch-row:not(.is-disabled):hover {
+        background: var(--secondary-background-color, rgba(127, 127, 127, 0.06));
+      }
+      .editor-switch-row.is-disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .editor-switch-text {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .editor-switch-label {
+        font-size: 0.92em;
+        color: var(--primary-text-color);
+        line-height: 1.3;
+      }
+      .editor-switch-helper {
+        font-size: 0.78em;
+        color: var(--secondary-text-color);
+        line-height: 1.35;
+      }
+      .editor-sub-form {
+        display: block;
+        margin: 4px 0 6px;
       }
       .color-picker-row {
         display: flex;
@@ -365,10 +431,13 @@ class FFBBCardEditor extends LitElement {
 
   /** @param {Record<string, any>} config */
   setConfig(config) {
+    // DEPRECATED: legacy 2-card `display_mode` migration, scheduled for removal
+    // in an upcoming release once dashboards are updated.
+    const normalized = applyLegacyDisplayMode(config);
     this._config = {
       entity: "",
       ...DEFAULT_CONFIG,
-      ...config,
+      ...normalized,
     };
   }
 
@@ -483,6 +552,10 @@ class FFBBCardEditor extends LitElement {
     /** @type {Record<string, any>} */
     const minimal = {};
     for (const [key, value] of Object.entries(config)) {
+      // DEPRECATED: strip legacy `display_mode` when saving, to be removed soon.
+      if (key === "display_mode") {
+        continue;
+      }
       if (key === "type" || key === "entity") {
         minimal[key] = value;
         continue;
@@ -563,6 +636,8 @@ class FFBBCardEditor extends LitElement {
       "title",
       "icon",
       "custom_accent_color",
+      "stats_title",
+      "stats_icon",
       "standings_title",
       "standings_icon",
     ];
@@ -690,17 +765,7 @@ class FFBBCardEditor extends LitElement {
     const poule = validStateOrEmpty(resolved?.poule?.state);
     const subtitle = [competition, poule].filter(Boolean).join(" • ") || entity;
 
-    const rawSensorLogo =
-      resolved?.nextOpponent?.attributes?.team_logo_url ||
-      resolved?.lastOpponent?.attributes?.team_logo_url ||
-      resolved?.nextDate?.attributes?.team_logo_url ||
-      resolved?.lastDate?.attributes?.team_logo_url ||
-      findStandingById(
-        resolved?.rank?.attributes?.standings,
-        engagementId(resolved?.poule?.attributes?.engagement_id),
-      )?.logo_url ||
-      null;
-    const logoUrl = sanitizeUrl(rawSensorLogo) || DEFAULT_FALLBACK_LOGO;
+    const logoUrl = this._resolveTeamLogoUrl(resolved);
 
     const rankNum = Number(resolved?.rank?.state);
     const hasRank = Number.isFinite(rankNum) && rankNum > 0;
@@ -711,12 +776,7 @@ class FFBBCardEditor extends LitElement {
           class="banner-logo"
           src=${logoUrl}
           alt=""
-          @error=${(/** @type {Event} */ e) => {
-            const img = /** @type {HTMLImageElement} */ (e.target);
-            if (!img.src.endsWith(DEFAULT_FALLBACK_LOGO)) {
-              img.src = DEFAULT_FALLBACK_LOGO;
-            }
-          }}
+          @error=${this._onLogoError}
         />
         <div class="banner-info">
           <div class="banner-title-row">
@@ -730,6 +790,40 @@ class FFBBCardEditor extends LitElement {
         ${hasRank ? html`<span class="banner-rank">#${rankNum}</span>` : nothing}
       </div>
     `;
+  }
+
+  /** @param {Record<string, any> | null} resolved */
+  _resolveTeamLogoUrl(resolved) {
+    const rawSensorLogo =
+      resolved?.nextOpponent?.attributes?.team_logo_url ||
+      resolved?.lastOpponent?.attributes?.team_logo_url ||
+      resolved?.nextDate?.attributes?.team_logo_url ||
+      resolved?.lastDate?.attributes?.team_logo_url ||
+      findStandingById(
+        resolved?.rank?.attributes?.standings,
+        engagementId(resolved?.poule?.attributes?.engagement_id),
+      )?.logo_url ||
+      null;
+    return sanitizeUrl(rawSensorLogo) || DEFAULT_FALLBACK_LOGO;
+  }
+
+  _getEntitySectionLogo() {
+    const entity = String(this._config?.entity ?? "").trim();
+    const states = this.hass?.states;
+    const hasLoadedStates = Boolean(states && Object.keys(states).length > 0);
+    if (!entity || (hasLoadedStates && !Object.prototype.hasOwnProperty.call(states, entity))) {
+      return null;
+    }
+    const resolved = hasLoadedStates ? resolveEntities(entity, states, this.hass?.entities) : null;
+    return this._resolveTeamLogoUrl(resolved);
+  }
+
+  /** @param {Event} e */
+  _onLogoError(e) {
+    const img = /** @type {HTMLImageElement} */ (e.target);
+    if (!img.src.endsWith(DEFAULT_FALLBACK_LOGO)) {
+      img.src = DEFAULT_FALLBACK_LOGO;
+    }
   }
 
   _renderTabs() {
@@ -787,13 +881,55 @@ class FFBBCardEditor extends LitElement {
     return html`
       <div class="editor-mode-hint">
         <ha-icon icon="mdi:information-outline"></ha-icon>
-        <span>${this._t("editor.standings_only_hint", '"Standings card only" mode active: match-card-only options are hidden.')}</span>
+        <span>${this._t("editor.match_hidden_hint", "Match card is disabled: match-card-only options are hidden.")}</span>
       </div>
     `;
   }
 
-  /** @param {boolean} isStandingsOnly */
-  _buildGeneralSchema(isStandingsOnly) {
+  /**
+   * @param {string} key
+   * @param {boolean} checked
+   */
+  _onSwitchChange(key, checked) {
+    const nextConfig = { ...this._config, [key]: checked };
+    if (CARD_VISIBILITY_KEYS.includes(key) && !checked) {
+      const nextVisible = resolveVisibleCards(nextConfig);
+      if (!nextVisible.match && !nextVisible.stats && !nextVisible.standings) {
+        const sw = /** @type {any} */ (this.shadowRoot?.querySelector(`ha-switch[data-config-key="${key}"]`));
+        if (sw) {
+          sw.checked = true;
+        }
+        return;
+      }
+    }
+    if (key === "disable_external_links" && !this._config.disable_external_links && checked) {
+      nextConfig.logo_click_action = "none";
+    }
+    this._emitConfig(nextConfig);
+  }
+
+  /**
+   * @param {{ key: string, label: string, helper?: string, disabled?: boolean }} opts
+   */
+  _renderSwitchRow({ key, label, helper = "", disabled = false }) {
+    return html`
+      <label class="editor-switch-row ${disabled ? "is-disabled" : ""}">
+        <div class="editor-switch-text">
+          <span class="editor-switch-label">${label}</span>
+          ${helper ? html`<span class="editor-switch-helper">${helper}</span>` : nothing}
+        </div>
+        <ha-switch
+          data-config-key=${key}
+          .checked=${Boolean(this._config[key])}
+          .disabled=${disabled}
+          @change=${(/** @type {Event} */ ev) =>
+            this._onSwitchChange(key, Boolean(/** @type {any} */ (ev.target)?.checked))}
+        ></ha-switch>
+      </label>
+    `;
+  }
+
+  _buildEntitySchema() {
     return [
       {
         name: "entity",
@@ -808,82 +944,45 @@ class FFBBCardEditor extends LitElement {
           },
         },
       },
+    ];
+  }
+
+  _buildMatchViewSchema() {
+    return [
       {
-        name: "display_mode",
-        label: this._t("editor.display_mode", "Cards to display"),
-        default: "match",
+        name: "default_match_view",
+        label: this._t("editor.default_match_view", "Initial view"),
+        default: "auto",
         selector: {
           select: {
             mode: "dropdown",
             options: [
-              { value: "match", label: this._t("editor.display_mode_match", "Match card only (default)") },
-              { value: "standings", label: this._t("editor.display_mode_standings", "Standings card only") },
-              { value: "both", label: this._t("editor.display_mode_both", "Match card + standings card") },
+              { value: "auto", label: this._t("editor.view_auto", "Last match played until D+1") },
+              { value: "next", label: this._t("editor.view_next", "Always upcoming match") },
+              { value: "last", label: this._t("editor.view_last", "Last match (upcoming match at D-1)") },
             ],
           },
         },
       },
-      ...(!isStandingsOnly
-        ? [
-            {
-              name: "default_match_view",
-              label: this._t("editor.default_match_view", "Initial view"),
-              default: "auto",
-              selector: {
-                select: {
-                  mode: "dropdown",
-                  options: [
-                    { value: "auto", label: this._t("editor.view_auto", "Last match played until D+1") },
-                    { value: "next", label: this._t("editor.view_next", "Always upcoming match") },
-                    { value: "last", label: this._t("editor.view_last", "Last match (upcoming match at D-1)") },
-                  ],
-                },
-              },
-            },
-            {
-              name: "show_title",
-              label: this._t("editor.show_title", "Show title"),
-              default: true,
-              selector: { boolean: {} },
-            },
-            ...(this._config.show_title !== false
-              ? [
-                  {
-                    name: "title",
-                    label: this._t("editor.title", "Title"),
-                    helper: this._t(
-                      "editor.title_helper",
-                      'Leave blank for a dynamic default title ("Next match" / "Live match" / "Last match"). If filled in, it is shown as a prefix in front of that dynamic title.',
-                    ),
-                    selector: { text: {} },
-                  },
-                  {
-                    name: "icon",
-                    label: this._t("editor.icon", "Icon"),
-                    selector: { icon: {} },
-                  },
-                ]
-              : []),
-            {
-              name: "show_header",
-              label: this._t("editor.show_header", "Show header / Round"),
-              default: true,
-              selector: { boolean: {} },
-            },
-            {
-              name: "show_form",
-              label: this._t("editor.show_form", "Show recent form"),
-              default: true,
-              selector: { boolean: {} },
-            },
-            {
-              name: "show_venue",
-              label: this._t("editor.show_venue", "Show venue"),
-              default: true,
-              selector: { boolean: {} },
-            },
-          ]
-        : []),
+    ];
+  }
+
+  _buildMatchTitleSchema() {
+    return [
+      {
+        name: "title",
+        label: this._t("editor.title", "Title"),
+        helper: this._t(
+          "editor.title_helper",
+          'Leave blank for a dynamic default title ("Next match" / "Live match" / "Last match"). If filled in, it is shown as a prefix in front of that dynamic title.',
+        ),
+        selector: { text: {} },
+      },
+      {
+        name: "icon",
+        label: this._t("editor.icon", "Icon"),
+        selector: { icon: {} },
+      },
     ];
   }
 
@@ -923,87 +1022,60 @@ class FFBBCardEditor extends LitElement {
     ];
   }
 
-  /** @param {boolean} isStandingsOnly */
-  _buildLogoSchema(isStandingsOnly) {
+  _buildLogoSizeSchema() {
     return [
-      ...(!isStandingsOnly
-        ? [
-            {
-              name: "logo_size",
-              label: this._t("editor.logo_size", "Team logo size"),
-              default: "medium",
-              selector: {
-                select: {
-                  mode: "dropdown",
-                  options: [
-                    { value: "small", label: this._t("editor.logo_size_small", "Small") },
-                    { value: "medium", label: this._t("editor.logo_size_medium", "Medium (default)") },
-                    { value: "large", label: this._t("editor.logo_size_large", "Large") },
-                    { value: "extra_large", label: this._t("editor.logo_size_extra_large", "Extra Large") },
-                  ],
-                },
-              },
-            },
-            {
-              name: "show_watermark",
-              label: this._t("editor.show_watermark", "Transparent background logos"),
-              default: true,
-              selector: { boolean: {} },
-            },
-            {
-              name: "show_calendar_logos",
-              label: this._t("editor.show_calendar_logos", "Team logos in the calendar rows"),
-              default: true,
-              selector: { boolean: {} },
-            },
-          ]
-        : []),
       {
-        name: "show_standings_logos",
-        label: this._t("editor.show_standings_logos", "Team logos in standings rows (popup and standings card)"),
-        default: true,
-        selector: { boolean: {} },
+        name: "logo_size",
+        label: this._t("editor.logo_size", "Team logo size"),
+        default: "medium",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "small", label: this._t("editor.logo_size_small", "Small") },
+              { value: "medium", label: this._t("editor.logo_size_medium", "Medium (default)") },
+              { value: "large", label: this._t("editor.logo_size_large", "Large") },
+              { value: "extra_large", label: this._t("editor.logo_size_extra_large", "Extra Large") },
+            ],
+          },
+        },
       },
     ];
   }
 
-  _buildRankingSchema() {
+  _buildRankingStyleSchema() {
     return [
       {
-        name: "show_rank",
-        label: this._t("editor.show_rank", "Show team ranking"),
-        default: true,
-        selector: { boolean: {} },
+        name: "rank_badge_style",
+        label: this._t("editor.rank_badge_style", "Rank badge style"),
+        default: "outline",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "none", label: this._t("editor.rank_badge_none", "Neutral (no podium)") },
+              { value: "outline", label: this._t("editor.rank_badge_outline", "Outline (gold, silver, bronze) — (default)") },
+              { value: "solid", label: this._t("editor.rank_badge_solid", "Solid metallic (gold, silver, bronze)") },
+            ],
+          },
+        },
       },
-      ...(this._config.show_rank !== false
-        ? [
-            {
-              name: "rank_badge_style",
-              label: this._t("editor.rank_badge_style", "Rank badge style"),
-              default: "outline",
-              selector: {
-                select: {
-                  mode: "dropdown",
-                  options: [
-                    { value: "none", label: this._t("editor.rank_badge_none", "Neutral (no podium)") },
-                    { value: "outline", label: this._t("editor.rank_badge_outline", "Outline (gold, silver, bronze) — (default)") },
-                    { value: "solid", label: this._t("editor.rank_badge_solid", "Solid metallic (gold, silver, bronze)") },
-                  ],
-                },
-              },
-            },
-            {
-              name: "standings_popup_detailed",
-              label: this._t("editor.standings_popup_detailed", "Detailed standings in popup"),
-              helper: this._t(
-                "editor.standings_popup_detailed_helper",
-                "Show the full table (same columns as the secondary standings card) instead of the simple one.",
-              ),
-              default: false,
-              selector: { boolean: {} },
-            },
-          ]
-        : []),
+    ];
+  }
+
+  _buildStatsCardSchema() {
+    return [
+      {
+        name: "stats_title",
+        label: this._t("editor.stats_title", "Datas card title"),
+        helper: this._t("editor.stats_title_helper", "Leave blank for the default title"),
+        selector: { text: {} },
+      },
+      {
+        name: "stats_icon",
+        label: this._t("editor.stats_icon", "Datas card icon"),
+        selector: { icon: {} },
+      },
     ];
   }
 
@@ -1019,12 +1091,6 @@ class FFBBCardEditor extends LitElement {
         name: "standings_icon",
         label: this._t("editor.standings_icon", "Standings card icon"),
         selector: { icon: {} },
-      },
-      {
-        name: "show_standings_logos",
-        label: this._t("editor.show_standings_logos", "Team logos in standings rows (popup and standings card)"),
-        default: true,
-        selector: { boolean: {} },
       },
     ];
   }
@@ -1049,16 +1115,6 @@ class FFBBCardEditor extends LitElement {
             ],
           },
         },
-      },
-      {
-        name: "disable_external_links",
-        label: this._t("editor.disable_external_links", "Disable external links"),
-        helper: this._t(
-          "editor.disable_external_links_helper",
-          "Prevents opening external tabs (Google Maps, Google Calendar, FFBB pages). Internal popups stay active.",
-        ),
-        default: false,
-        selector: { boolean: {} },
       },
     ];
   }
@@ -1106,14 +1162,14 @@ class FFBBCardEditor extends LitElement {
     `;
   }
 
-  /** @param {string} displayMode */
-  _renderActivePanel(displayMode) {
-    const isStandingsOnly = displayMode === "standings";
+  /** @param {{ match: boolean, stats: boolean, standings: boolean }} visible */
+  _renderActivePanel(visible) {
+    const visibleCount = Number(visible.match) + Number(visible.stats) + Number(visible.standings);
 
     if (this._activeTab === "appearance") {
       return html`
         <div class="editor-panel" role="tabpanel">
-          ${isStandingsOnly ? this._renderModeHint() : nothing}
+          ${!visible.match ? this._renderModeHint() : nothing}
           <div class="editor-section" data-section="color">
             <div class="editor-section-header">
               <ha-icon icon="mdi:palette-outline"></ha-icon>
@@ -1121,14 +1177,54 @@ class FFBBCardEditor extends LitElement {
             </div>
             ${this._renderForm(this._buildColorSchema(), "color")}
             ${this._renderColorPicker()}
+            ${(visible.match && this._config.show_form !== false) || visible.stats
+              ? html`
+                  <div class="editor-switch-list">
+                    ${visible.match && this._config.show_form !== false
+                      ? this._renderSwitchRow({
+                          key: "colored_form",
+                          label: this._t("editor.colored_form", "Colorize recent form"),
+                        })
+                      : nothing}
+                    ${visible.stats
+                      ? this._renderSwitchRow({
+                          key: "colored_stats",
+                          label: this._t("editor.colored_stats", "Colorize gauges (Datas card)"),
+                        })
+                      : nothing}
+                  </div>
+                `
+              : nothing}
           </div>
-          <div class="editor-section" data-section="logo">
-            <div class="editor-section-header">
-              <ha-icon icon="mdi:shield-account"></ha-icon>
-              <span>${this._t("editor.logo_section", "Logos")}</span>
-            </div>
-            ${this._renderForm(this._buildLogoSchema(isStandingsOnly), "logo")}
-          </div>
+          ${visible.match || visible.standings
+            ? html`
+                <div class="editor-section" data-section="logo">
+                  <div class="editor-section-header">
+                    <ha-icon icon="mdi:shield-account"></ha-icon>
+                    <span>${this._t("editor.logo_section", "Logos")}</span>
+                  </div>
+                  ${visible.match ? this._renderForm(this._buildLogoSizeSchema(), "logo") : nothing}
+                  <div class="editor-switch-list">
+                    ${visible.match
+                      ? html`
+                          ${this._renderSwitchRow({
+                            key: "show_watermark",
+                            label: this._t("editor.show_watermark", "Transparent background logos"),
+                          })}
+                          ${this._renderSwitchRow({
+                            key: "show_calendar_logos",
+                            label: this._t("editor.show_calendar_logos", "Team logos in the calendar rows"),
+                          })}
+                        `
+                      : nothing}
+                    ${this._renderSwitchRow({
+                      key: "show_standings_logos",
+                      label: this._t("editor.show_standings_logos", "Team logos in standings rows (popup and standings card)"),
+                    })}
+                  </div>
+                </div>
+              `
+            : nothing}
         </div>
       `;
     }
@@ -1136,19 +1232,56 @@ class FFBBCardEditor extends LitElement {
     if (this._activeTab === "ranking_links") {
       return html`
         <div class="editor-panel" role="tabpanel">
-          ${isStandingsOnly ? this._renderModeHint() : nothing}
-          ${!isStandingsOnly
+          ${!visible.match ? this._renderModeHint() : nothing}
+          ${visible.match
             ? html`
                 <div class="editor-section" data-section="ranking">
                   <div class="editor-section-header">
                     <ha-icon icon="mdi:format-list-numbered"></ha-icon>
                     <span>${this._t("editor.ranking_section", "Ranking")}</span>
                   </div>
-                  ${this._renderForm(this._buildRankingSchema(), "ranking")}
+                  <div class="editor-switch-list">
+                    ${this._renderSwitchRow({
+                      key: "show_rank",
+                      label: this._t("editor.show_rank", "Show team ranking"),
+                    })}
+                    ${this._config.show_rank !== false
+                      ? html`
+                          <div class="editor-sub-form">
+                            ${this._renderForm(this._buildRankingStyleSchema(), "ranking")}
+                          </div>
+                          ${this._renderSwitchRow({
+                            key: "standings_popup_detailed",
+                            label: this._t("editor.standings_popup_detailed", "Detailed standings in popup"),
+                            helper: this._t(
+                              "editor.standings_popup_detailed_helper",
+                              "Show the full table (same columns as the secondary standings card) instead of the simple one.",
+                            ),
+                          })}
+                        `
+                      : nothing}
+                  </div>
                 </div>
               `
             : nothing}
-          ${displayMode !== "match"
+          ${visible.stats
+            ? html`
+                <div class="editor-section" data-section="stats_card">
+                  <div class="editor-section-header">
+                    <ha-icon icon="mdi:chart-donut"></ha-icon>
+                    <span>${this._t("editor.stats_card_section", "Datas card")}</span>
+                  </div>
+                  ${this._renderForm(this._buildStatsCardSchema(), "stats_card")}
+                  <div class="editor-switch-list">
+                    ${this._renderSwitchRow({
+                      key: "show_stats_details",
+                      label: this._t("editor.show_stats_details", "Show averages, point diff and home/away record"),
+                    })}
+                  </div>
+                </div>
+              `
+            : nothing}
+          ${visible.standings
             ? html`
                 <div class="editor-section" data-section="standings_card">
                   <div class="editor-section-header">
@@ -1156,10 +1289,16 @@ class FFBBCardEditor extends LitElement {
                     <span>${this._t("editor.standings_card_section", "Standings card")}</span>
                   </div>
                   ${this._renderForm(this._buildStandingsCardSchema(), "standings_card")}
+                  <div class="editor-switch-list">
+                    ${this._renderSwitchRow({
+                      key: "show_standings_logos",
+                      label: this._t("editor.show_standings_logos", "Team logos in standings rows (popup and standings card)"),
+                    })}
+                  </div>
                 </div>
               `
             : nothing}
-          ${!isStandingsOnly
+          ${visible.match
             ? html`
                 <div class="editor-section" data-section="interactions">
                   <div class="editor-section-header">
@@ -1167,6 +1306,16 @@ class FFBBCardEditor extends LitElement {
                     <span>${this._t("editor.interactions_section", "Interactions & Links")}</span>
                   </div>
                   ${this._renderForm(this._buildInteractionsSchema(), "interactions")}
+                  <div class="editor-switch-list">
+                    ${this._renderSwitchRow({
+                      key: "disable_external_links",
+                      label: this._t("editor.disable_external_links", "Disable external links"),
+                      helper: this._t(
+                        "editor.disable_external_links_helper",
+                        "Prevents opening external tabs (Google Maps, Google Calendar, FFBB pages). Internal popups stay active.",
+                      ),
+                    })}
+                  </div>
                 </div>
               `
             : nothing}
@@ -1174,12 +1323,80 @@ class FFBBCardEditor extends LitElement {
       `;
     }
 
+    const entitySectionLogo = this._getEntitySectionLogo();
+
     return html`
       <div class="editor-panel" role="tabpanel">
-        <div class="editor-section" data-section="general">
-          ${this._renderForm(this._buildGeneralSchema(isStandingsOnly), "general")}
+        <div class="editor-section" data-section="entity">
+          <div class="editor-section-header">
+            ${entitySectionLogo
+              ? html`
+                  <img
+                    class="section-team-logo"
+                    src=${entitySectionLogo}
+                    alt=""
+                    @error=${this._onLogoError}
+                  />
+                `
+              : html`<ha-icon icon="mdi:basketball"></ha-icon>`}
+            <span>${this._t("editor.team_section", "FFBB Team")}</span>
+          </div>
+          ${this._renderForm(this._buildEntitySchema(), "entity")}
+          <div class="editor-sub-label">${this._t("editor.display_mode", "Cards to display")}</div>
+          <div class="editor-switch-list">
+            ${this._renderSwitchRow({
+              key: "show_match_card",
+              label: this._t("editor.show_match_card", "Match card"),
+              disabled: visible.match && visibleCount === 1,
+            })}
+            ${this._renderSwitchRow({
+              key: "show_stats_card",
+              label: this._t("editor.show_stats_card", "Datas card (team stats)"),
+              disabled: visible.stats && visibleCount === 1,
+            })}
+            ${this._renderSwitchRow({
+              key: "show_standings_card",
+              label: this._t("editor.show_standings_card", "Standings card"),
+              disabled: visible.standings && visibleCount === 1,
+            })}
+          </div>
         </div>
-        ${isStandingsOnly ? this._renderModeHint() : nothing}
+        ${visible.match
+          ? html`
+              <div class="editor-section" data-section="match_card">
+                <div class="editor-section-header">
+                  <ha-icon icon="mdi:basketball"></ha-icon>
+                  <span>${this._t("editor.match_card_section", "Match card")}</span>
+                </div>
+                ${this._renderForm(this._buildMatchViewSchema(), "match_view")}
+                <div class="editor-switch-list">
+                  ${this._renderSwitchRow({
+                    key: "show_title",
+                    label: this._t("editor.show_title", "Show title"),
+                  })}
+                  ${this._config.show_title !== false
+                    ? html`
+                        <div class="editor-sub-form">
+                          ${this._renderForm(this._buildMatchTitleSchema(), "match_title")}
+                        </div>
+                      `
+                    : nothing}
+                  ${this._renderSwitchRow({
+                    key: "show_header",
+                    label: this._t("editor.show_header", "Show header / Round"),
+                  })}
+                  ${this._renderSwitchRow({
+                    key: "show_form",
+                    label: this._t("editor.show_form", "Show recent form"),
+                  })}
+                  ${this._renderSwitchRow({
+                    key: "show_venue",
+                    label: this._t("editor.show_venue", "Show venue"),
+                  })}
+                </div>
+              </div>
+            `
+          : this._renderModeHint()}
       </div>
     `;
   }
@@ -1189,14 +1406,14 @@ class FFBBCardEditor extends LitElement {
       return html``;
     }
 
-    const displayMode = resolveDisplayMode(this._config);
+    const visible = resolveVisibleCards(this._config);
     const accentColor = resolveAccentColor(this._config);
 
     return html`
       <div class="editor-root" style="--editor-accent: ${accentColor};">
         ${this._renderBanner()}
         ${this._renderTabs()}
-        ${this._renderActivePanel(displayMode)}
+        ${this._renderActivePanel(visible)}
         <div class="card-version">FFBB Tracker Card v${CARD_VERSION}</div>
       </div>
     `;

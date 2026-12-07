@@ -1939,11 +1939,11 @@ describe("card-editor.js section titles come from the translation files", () => 
     expect(titles.standingsCardTitle).toBe("Standings card");
   });
 
-  it("French UI shows 'Logos', 'Classement' and 'Carte classement'", async () => {
+  it("French UI shows 'Logos', 'Classement' and 'Carte Classement'", async () => {
     const titles = await sectionTitlesFor("fr");
     expect(titles.logoTitle).toBe("Logos");
     expect(titles.rankingTitle).toBe("Classement");
-    expect(titles.standingsCardTitle).toBe("Carte classement");
+    expect(titles.standingsCardTitle).toBe("Carte Classement");
   });
 });
 
@@ -3411,6 +3411,49 @@ describe("targeted coverage: rare branches", () => {
       expect(el.shadowRoot.querySelector(".calendar-list")).not.toBeNull();
 
       expect(openSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("colored_form footer option", () => {
+    async function mountWithForm(formState, coloredForm) {
+      const Card = customElements.get("ffbb-tracker-card");
+      const el = new Card();
+      el.setConfig({ entity: "sensor.t_poule", show_form: true, ...(coloredForm !== undefined ? { colored_form: coloredForm } : {}) });
+      el.hass = {
+        locale: { language: "fr-FR" },
+        config: { language: "fr" },
+        states: {
+          "sensor.t_poule": { state: "Poule A", attributes: { team: "ANGERS" } },
+          "sensor.t_prochain_match_date": { state: "2099-01-10T20:00:00Z", attributes: { round: 1 } },
+          "sensor.t_prochain_match_adversaire": { state: "CHOLET", attributes: { is_home: true } },
+          "sensor.t_forme_recente": { state: formState, attributes: { current_streak: "2V" } },
+        },
+      };
+      document.body.appendChild(el);
+      await el.updateComplete;
+      return el;
+    }
+
+    it("renders plain .form-sequence by default (colored_form: false)", async () => {
+      const el = await mountWithForm("V-D-N");
+      const seq = el.shadowRoot.querySelector(".form-sequence");
+      expect(seq.classList.contains("form-sequence-colored")).toBe(false);
+      expect(seq.textContent.trim()).toBe("V-D-N");
+      expect(el.shadowRoot.querySelectorAll(".form-char")).toHaveLength(0);
+    });
+
+    it("renders colored per-letter spans when colored_form: true", async () => {
+      const el = await mountWithForm("V-D-N", true);
+      const seq = el.shadowRoot.querySelector(".form-sequence.form-sequence-colored");
+      expect(seq).not.toBeNull();
+      expect(seq.textContent.trim()).toBe("V-D-N");
+
+      const chars = [...seq.querySelectorAll(".form-char")];
+      expect(chars.map((c) => c.textContent.trim())).toEqual(["V", "D", "N"]);
+      expect(chars[0].classList.contains("form-char-win")).toBe(true);
+      expect(chars[1].classList.contains("form-char-loss")).toBe(true);
+      expect(chars[2].classList.contains("form-char-draw")).toBe(true);
+      expect(seq.querySelectorAll(".form-sep")).toHaveLength(2);
     });
   });
 });

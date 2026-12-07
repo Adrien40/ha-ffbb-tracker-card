@@ -33,12 +33,28 @@ function formOf(el, formKey) {
   return el.shadowRoot.querySelector(`ha-form[data-form="${formKey}"]`);
 }
 
-function schemaOf(el, formKey = "general") {
+function schemaOf(el, formKey = "entity") {
   return formOf(el, formKey)?.schema ?? [];
 }
 
-function fieldNames(el, formKey = "general") {
+function fieldNames(el, formKey = "entity") {
   return schemaOf(el, formKey).map((f) => f.name);
+}
+
+function switchOf(el, key) {
+  return el.shadowRoot.querySelector(`ha-switch[data-config-key="${key}"]`);
+}
+
+function switchKeys(el) {
+  return [...el.shadowRoot.querySelectorAll("ha-switch[data-config-key]")].map(
+    (s) => s.dataset.configKey,
+  );
+}
+
+function triggerSwitch(el, key, checked) {
+  const sw = switchOf(el, key);
+  sw.checked = checked;
+  sw.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
 afterEach(() => {
@@ -52,7 +68,7 @@ describe("card-editor.js render() & tabs", () => {
     expect(() => el.render()).not.toThrow();
   });
 
-  it("renders the 3 tabs with 'general' selected by default and passes _config as ha-form .data", async () => {
+  it("renders the 3 tabs with 'general' selected by default and passes _config to forms and switches", async () => {
     const el = await mountEditor({ show_venue: false });
     const tabs = [...el.shadowRoot.querySelectorAll('[role="tab"]')];
     expect(tabs.map((t) => t.dataset.tab)).toEqual(["general", "appearance", "ranking_links"]);
@@ -60,13 +76,14 @@ describe("card-editor.js render() & tabs", () => {
     expect(tabs.map((t) => t.textContent.trim())).toEqual([
       "Général",
       "Apparence & Logos",
-      "Classement & Liens",
+      "Cartes & Liens",
     ]);
 
-    const form = formOf(el, "general");
+    const form = formOf(el, "entity");
     expect(form).not.toBeNull();
     expect(form.data).toBe(el._config);
-    expect(form.data.show_venue).toBe(false);
+    expect(switchOf(el, "show_venue").checked).toBe(false);
+    expect(switchOf(el, "show_match_card").checked).toBe(true);
   });
 
   it("switches tabs on click and via keyboard (ArrowRight, ArrowLeft, End, Home) while ignoring unrelated keys", async () => {
@@ -115,6 +132,11 @@ describe("card-editor.js live team preview banner & one-click repair", () => {
     const banner = el.shadowRoot.querySelector(".editor-banner-empty");
     expect(banner).not.toBeNull();
     expect(banner.textContent).toContain("Sélectionnez un capteur");
+
+    const entityHeader = el.shadowRoot.querySelector('[data-section="entity"] .editor-section-header');
+    expect(entityHeader.textContent.trim()).toBe("Équipe FFBB");
+    expect(entityHeader.querySelector("ha-icon")?.getAttribute("icon")).toBe("mdi:basketball");
+    expect(entityHeader.querySelector(".section-team-logo")).toBeNull();
   });
 
   it("displays team crest, official or custom name badge, competition • poule, rank pill, and logo @error fallback", async () => {
@@ -148,6 +170,14 @@ describe("card-editor.js live team preview banner & one-click repair", () => {
     expect(img.getAttribute("src")).toBe("https://api.ffbb.app/assets/landes.avif");
     img.dispatchEvent(new Event("error"));
     expect(img.src).toContain(DEFAULT_FALLBACK_LOGO);
+
+    const entityHeader = el.shadowRoot.querySelector('[data-section="entity"] .editor-section-header');
+    expect(entityHeader.textContent.trim()).toBe("Équipe FFBB");
+    const miniLogo = entityHeader.querySelector(".section-team-logo");
+    expect(miniLogo).not.toBeNull();
+    expect(miniLogo.getAttribute("src")).toBe("https://api.ffbb.app/assets/landes.avif");
+    miniLogo.dispatchEvent(new Event("error"));
+    expect(miniLogo.src).toContain(DEFAULT_FALLBACK_LOGO);
   });
 
   it("falls back to standings logo, friendly_name, and hides rank pill when unranked", async () => {
@@ -216,66 +246,123 @@ describe("card-editor.js live team preview banner & one-click repair", () => {
   });
 });
 
-describe("card-editor.js Tab 1 (General) & smart field hiding", () => {
-  it("lists entity, display_mode, default_match_view, show_title, title, icon, show_header, show_form, show_venue by default", async () => {
+describe("card-editor.js Tab 1 (General), 3-card switches & smart hiding", () => {
+  it("renders entity + 3 card visibility switches and match options cleanly with compact switches", async () => {
     const el = await mountEditor();
-    expect(fieldNames(el, "general")).toEqual([
-      "entity",
-      "display_mode",
-      "default_match_view",
+    expect(fieldNames(el, "entity")).toEqual(["entity"]);
+    expect(fieldNames(el, "match_view")).toEqual(["default_match_view"]);
+    expect(fieldNames(el, "match_title")).toEqual(["title", "icon"]);
+    expect(switchKeys(el)).toEqual([
+      "show_match_card",
+      "show_stats_card",
+      "show_standings_card",
       "show_title",
-      "title",
-      "icon",
       "show_header",
       "show_form",
       "show_venue",
     ]);
 
-    const titleField = schemaOf(el, "general").find((f) => f.name === "title");
+    expect(switchOf(el, "show_match_card").disabled).toBe(true);
+    expect(switchOf(el, "show_stats_card").disabled).toBe(false);
+    expect(switchOf(el, "show_standings_card").disabled).toBe(false);
+
+    const titleField = schemaOf(el, "match_title").find((f) => f.name === "title");
     expect(titleField.helper.toLowerCase()).toContain("prochain match");
+  });
+
+  it("prevents disabling the last active sub-card via switch change and toggles sub-cards", async () => {
+    const el = await mountEditor();
+    const listener = vi.fn();
+    el.addEventListener("config-changed", listener);
+
+    // Attempting to turn off the only active card is ignored and restores checked state
+    triggerSwitch(el, "show_match_card", false);
+    expect(listener).not.toHaveBeenCalled();
+    expect(switchOf(el, "show_match_card").checked).toBe(true);
+
+    // Turning on stats card emits show_stats_card: true
+    triggerSwitch(el, "show_stats_card", true);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener.mock.calls[0][0].detail.config.show_stats_card).toBe(true);
+
+    // Migrated legacy display_mode is stripped from emitted minimal config on change
+    const legacyEl = await mountEditor({ display_mode: "standings" });
+    const legacyListener = vi.fn();
+    legacyEl.addEventListener("config-changed", legacyListener);
+    triggerSwitch(legacyEl, "show_stats_card", true);
+    expect(legacyListener.mock.calls[0][0].detail.config.display_mode).toBeUndefined();
+    expect(legacyListener.mock.calls[0][0].detail.config.show_match_card).toBe(false);
+    expect(legacyListener.mock.calls[0][0].detail.config.show_standings_card).toBe(true);
+    expect(legacyListener.mock.calls[0][0].detail.config.show_stats_card).toBe(true);
   });
 
   it("hides title and icon when show_title is false", async () => {
     const el = await mountEditor({ show_title: false });
-    const names = fieldNames(el, "general");
-    expect(names).toContain("show_title");
-    expect(names).not.toContain("title");
-    expect(names).not.toContain("icon");
+    expect(formOf(el, "match_title")).toBeNull();
+    expect(switchOf(el, "show_title").checked).toBe(false);
   });
 
-  it("hides all match-card-only options across all 3 tabs and shows a mode hint when display_mode is 'standings'", async () => {
+  it("migrates legacy display_mode: 'standings' and hides match-only options across all 3 tabs", async () => {
     const el = await mountEditor({ display_mode: "standings" });
-    expect(fieldNames(el, "general")).toEqual(["entity", "display_mode"]);
+    expect(switchKeys(el)).toEqual(["show_match_card", "show_stats_card", "show_standings_card"]);
+    expect(switchOf(el, "show_match_card").checked).toBe(false);
+    expect(switchOf(el, "show_standings_card").checked).toBe(true);
+    expect(switchOf(el, "show_standings_card").disabled).toBe(true);
+    expect(formOf(el, "match_view")).toBeNull();
     expect(el.shadowRoot.querySelector(".editor-mode-hint")).not.toBeNull();
 
     await switchTab(el, "appearance");
-    expect(fieldNames(el, "logo")).toEqual(["show_standings_logos"]);
+    expect(switchKeys(el)).toEqual(["show_standings_logos"]);
     expect(el.shadowRoot.querySelector(".editor-mode-hint")).not.toBeNull();
 
     await switchTab(el, "ranking_links");
-    expect(formOf(el, "ranking")).toBeNull();
-    expect(formOf(el, "interactions")).toBeNull();
-    expect(fieldNames(el, "standings_card")).toEqual([
-      "standings_title",
-      "standings_icon",
-      "show_standings_logos",
-    ]);
+    expect(el.shadowRoot.querySelector('[data-section="ranking"]')).toBeNull();
+    expect(el.shadowRoot.querySelector('[data-section="interactions"]')).toBeNull();
+    expect(fieldNames(el, "standings_card")).toEqual(["standings_title", "standings_icon"]);
+    expect(switchKeys(el)).toEqual(["show_standings_logos"]);
+  });
+
+  it("hides Logo section completely when only Datas card is enabled", async () => {
+    const el = await mountEditor({ show_match_card: false, show_stats_card: true, show_standings_card: false });
+    expect(switchOf(el, "show_stats_card").disabled).toBe(true);
+
+    await switchTab(el, "appearance");
+    expect(el.shadowRoot.querySelector('[data-section="logo"]')).toBeNull();
+    expect(switchOf(el, "colored_form")).toBeNull();
+    expect(switchOf(el, "colored_stats")).not.toBeNull();
   });
 });
 
-describe("card-editor.js Tab 2 (Appearance & Logos) & visual color picker", () => {
-  it("shows Identity & Colors + Logos sections, omitting custom_accent_color and color picker unless accent_color is 'custom'", async () => {
+describe("card-editor.js Tab 2 (Appearance & Logos), colored_form, colored_stats & color picker", () => {
+  it("shows Identity & Colors (with colored_form/colored_stats and no helper text) + Logos sections", async () => {
     const el = await mountEditor({ accent_color: "default" });
     await switchTab(el, "appearance");
 
     expect(fieldNames(el, "color")).toEqual(["custom_team_name", "accent_color"]);
     expect(el.shadowRoot.querySelector(".color-picker-row")).toBeNull();
-    expect(fieldNames(el, "logo")).toEqual([
-      "logo_size",
+    expect(fieldNames(el, "logo")).toEqual(["logo_size"]);
+    expect(switchKeys(el)).toEqual([
+      "colored_form",
       "show_watermark",
       "show_calendar_logos",
       "show_standings_logos",
     ]);
+    expect(switchOf(el, "colored_stats")).toBeNull();
+    const coloredRow = switchOf(el, "colored_form").closest(".editor-switch-row");
+    expect(coloredRow.querySelector(".editor-switch-helper")).toBeNull();
+    expect(switchOf(el, "colored_form").checked).toBe(false);
+
+    // Enables colored_stats switch when show_stats_card is true (without helper text)
+    el.setConfig({ entity: "sensor.x", show_stats_card: true });
+    await el.updateComplete;
+    expect(switchOf(el, "colored_stats")).not.toBeNull();
+    expect(switchOf(el, "colored_stats").checked).toBe(false);
+    expect(switchOf(el, "colored_stats").closest(".editor-switch-row").querySelector(".editor-switch-helper")).toBeNull();
+
+    // Hides colored_form when show_form is false
+    el.setConfig({ entity: "sensor.x", show_form: false });
+    await el.updateComplete;
+    expect(switchOf(el, "colored_form")).toBeNull();
   });
 
   it("renders custom_accent_color, native color input (normalizing 3-digit & 6-digit hex), and preset swatches when accent_color is 'custom'", async () => {
@@ -318,27 +405,34 @@ describe("card-editor.js Tab 2 (Appearance & Logos) & visual color picker", () =
   });
 });
 
-describe("card-editor.js Tab 3 (Ranking & Links) & grouped interactions", () => {
-  it("renders Ranking and Interactions sections in 'match' mode, hiding Standings card section until display_mode !== 'match'", async () => {
-    const el = await mountEditor({ display_mode: "match" });
+describe("card-editor.js Tab 3 (Cards & Links) & grouped interactions", () => {
+  it("renders Ranking and Interactions sections by default, and reveals Datas/Standings sections when enabled", async () => {
+    const el = await mountEditor();
     await switchTab(el, "ranking_links");
 
-    expect(fieldNames(el, "ranking")).toEqual(["show_rank", "rank_badge_style", "standings_popup_detailed"]);
+    expect(fieldNames(el, "ranking")).toEqual(["rank_badge_style"]);
+    expect(formOf(el, "stats_card")).toBeNull();
     expect(formOf(el, "standings_card")).toBeNull();
-    expect(fieldNames(el, "interactions")).toEqual(["logo_click_action", "disable_external_links"]);
+    expect(fieldNames(el, "interactions")).toEqual(["logo_click_action"]);
+    expect(switchKeys(el)).toEqual(["show_rank", "standings_popup_detailed", "disable_external_links"]);
 
     // show_rank: false hides rank_badge_style and standings_popup_detailed
     el.setConfig({ entity: "sensor.x", show_rank: false });
     await el.updateComplete;
-    expect(fieldNames(el, "ranking")).toEqual(["show_rank"]);
+    expect(formOf(el, "ranking")).toBeNull();
+    expect(switchKeys(el)).toEqual(["show_rank", "disable_external_links"]);
 
-    // display_mode: "both" shows all 3 sections
-    el.setConfig({ entity: "sensor.x", display_mode: "both" });
+    // show_stats_card + show_standings_card reveals all sections
+    el.setConfig({ entity: "sensor.x", show_stats_card: true, show_standings_card: true });
     await el.updateComplete;
-    expect(fieldNames(el, "standings_card")).toEqual([
-      "standings_title",
-      "standings_icon",
+    expect(fieldNames(el, "stats_card")).toEqual(["stats_title", "stats_icon"]);
+    expect(fieldNames(el, "standings_card")).toEqual(["standings_title", "standings_icon"]);
+    expect(switchKeys(el)).toEqual([
+      "show_rank",
+      "standings_popup_detailed",
+      "show_stats_details",
       "show_standings_logos",
+      "disable_external_links",
     ]);
   });
 
@@ -346,23 +440,15 @@ describe("card-editor.js Tab 3 (Ranking & Links) & grouped interactions", () => 
     const el = await mountEditor({ logo_click_action: "more-info", disable_external_links: false });
     await switchTab(el, "ranking_links");
 
-    const interactionsForm = formOf(el, "interactions");
-    const schema = interactionsForm.schema;
-    const disableField = schema.find((f) => f.name === "disable_external_links");
-    expect(disableField.default).toBe(false);
-    expect(disableField.selector).toEqual({ boolean: {} });
-    expect(disableField.label).toBe("Désactiver les liens externes");
-    expect(disableField.helper).toContain("Google Maps");
+    const disableRow = switchOf(el, "disable_external_links").closest(".editor-switch-row");
+    expect(disableRow.querySelector(".editor-switch-label").textContent).toBe("Désactiver les liens externes");
+    expect(disableRow.querySelector(".editor-switch-helper").textContent).toContain("Google Maps");
 
     const listener = vi.fn();
     el.addEventListener("config-changed", listener);
 
     // Turning disable_external_links ON forces logo_click_action to 'none'
-    interactionsForm.dispatchEvent(
-      new CustomEvent("value-changed", {
-        detail: { value: { ...el._config, disable_external_links: true } },
-      }),
-    );
+    triggerSwitch(el, "disable_external_links", true);
     expect(listener).toHaveBeenCalledTimes(1);
     expect(listener.mock.calls[0][0].detail.config.logo_click_action).toBe("none");
     expect(listener.mock.calls[0][0].detail.config.disable_external_links).toBe(true);
@@ -467,7 +553,7 @@ describe("card-editor.js _valueChanged() & multi-form isolation", () => {
   });
 
   it("supports direct legacy _valueChanged(ev) calls without activeSchema", async () => {
-    const el = await mountEditor({ display_mode: "both", standings_icon: "mdi:trophy" });
+    const el = await mountEditor({ show_standings_card: true, standings_icon: "mdi:trophy" });
     let receivedConfig = null;
     el.addEventListener("config-changed", (ev) => {
       receivedConfig = ev.detail.config;
@@ -480,13 +566,17 @@ describe("card-editor.js _valueChanged() & multi-form isolation", () => {
     el._valueChanged({ detail: { value: { entity: "sensor.other", title: "Titre" } } });
     expect(receivedConfig.entity).toBe("sensor.other");
     expect(receivedConfig.title).toBe("Titre");
+
+    el._valueChanged({ detail: { value: { entity: "sensor.other", disable_external_links: true } } });
+    expect(receivedConfig.disable_external_links).toBe(true);
+    expect(receivedConfig.logo_click_action).toBe("none");
   });
 });
 
 describe("targeted coverage: computeLabel, computeHelper, willUpdate, _customColorHelper", () => {
   it("ha-form's computeLabel and computeHelper work as expected", async () => {
     const el = await mountEditor();
-    const form = formOf(el, "general");
+    const form = formOf(el, "entity");
     expect(form.computeLabel({ label: "Explicit label", title: "Title" })).toBe("Explicit label");
     expect(form.computeLabel({ title: "Title only" })).toBe("Title only");
     expect(form.computeHelper({ helper: "Some helper text" })).toBe("Some helper text");

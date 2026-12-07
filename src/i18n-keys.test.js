@@ -25,7 +25,7 @@ const hasKey = (obj, key) => {
 // Matches _t("a.b", ...), this._t("a.b", ...) and t("a.b", ...) with a literal key.
 const KEY_RE = /(?<![\w$])_?t\(\s*["']([a-z_]+\.[a-z_0-9.]+)["']/g;
 
-const SOURCES = ["src/ha-ffbb-tracker-card.js", "src/card-editor.js", "src/pure.js", "src/standings-block.js"];
+const SOURCES = ["src/ha-ffbb-tracker-card.js", "src/card-editor.js", "src/pure.js", "src/standings-block.js", "src/stats-block.js"];
 
 describe("translation keys used in the code exist in en.json and fr.json", () => {
   it.each(SOURCES)("%s", (file) => {

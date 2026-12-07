@@ -597,7 +597,7 @@ export const cardStyles = css`
   .footer-form.clickable:hover {
     color: var(--primary-text-color);
   }
-  .footer-form.clickable:hover .form-sequence {
+  .footer-form.clickable:hover .form-sequence:not(.form-sequence-colored) {
     color: var(--ffbb-accent-color, #ff6b00);
   }
   .form-label {
@@ -606,7 +606,21 @@ export const cardStyles = css`
   .form-sequence {
     font-weight: 700;
     letter-spacing: 3px;
+    color: var(--primary-text-color);
     transition: color 0.15s ease;
+  }
+  .form-char-win {
+    color: var(--success-color, #43a047);
+  }
+  .form-char-loss {
+    color: var(--error-color, #e53935);
+  }
+  .form-char-draw {
+    color: var(--secondary-text-color, #9e9e9e);
+  }
+  .form-sep {
+    color: var(--secondary-text-color);
+    opacity: 0.55;
   }
   .form-streak {
     margin-left: 0.25em;

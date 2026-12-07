@@ -3,6 +3,23 @@
 Toutes les modifications notables du projet sont documentées dans ce fichier.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [1.3.0] — 2026-12-07
+
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+
+### ✨ Nouveautés
+- **Carte « Datas »** : nouvelle carte affichant 3 jauges circulaires (% de victoires, points marqués et encaissés avec moyennes/match), le bilan domicile/extérieur et la différence de points. Titre, icône, ligne de détails et coloration sémantique des jauges personnalisables.
+- **Sélection libre des 3 cartes** : activez librement **Match**, **Datas** et **Classement** grâce à 3 interrupteurs indépendants.
+- **Forme récente colorée (optionnelle)** : colore les victoires en vert et les défaites en rouge sur la carte Match (désactivé par défaut, réglable dans *Apparence & Logos*).
+
+### ✨ Améliorations
+- **Éditeur visuel plus compact** : interrupteurs resserrés sur tous les onglets et mini-logo du club dans l'en-tête *Équipe FFBB*.
+
+### 🙏 Remerciements
+- Merci à [@developpeurbox](https://github.com/developpeurbox) pour l'issue [#1](https://github.com/Adrien40/ha-ffbb-tracker-card/issues/1) et ses suggestions d'améliorations !
+
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+
 ## [1.2.1] — 2026-12-06
 
 # 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀

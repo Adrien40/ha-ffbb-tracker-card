@@ -1106,6 +1106,9 @@ export function computeIsPostMatch({
 // Which card(s) the person wants to see: the match card, the standings
 // card, or both. Falls back to "match" for anything unset or invalid, since
 // that is the card's original, single-card behaviour.
+// DEPRECATED: legacy 2-card `display_mode` support ("match" | "standings" |
+// "both") is scheduled for removal in an upcoming release now that all three
+// cards are toggled independently via `show_*_card`.
 export const DISPLAY_MODES = ["match", "standings", "both"];
 
 /**
@@ -1118,11 +1121,69 @@ export function validStateOrEmpty(value) {
 }
 
 /**
+ * DEPRECATED: legacy 2-card `display_mode` resolver, to be removed in an
+ * upcoming release once dashboards use `show_match_card` / `show_stats_card` /
+ * `show_standings_card`.
  * @param {any} config
  * @returns {string}
  */
 export function resolveDisplayMode(config) {
   return DISPLAY_MODES.includes(config?.display_mode) ? config.display_mode : "match";
+}
+
+/**
+ * DEPRECATED: legacy 2-card `display_mode` migration helper, scheduled for
+ * removal in an upcoming release so legacy handling does not need ongoing
+ * maintenance. Translates `display_mode` ("match" | "standings" | "both")
+ * into `show_*_card` booleans when none of them is explicitly configured.
+ * @param {any} rawConfig
+ * @returns {Record<string, any>}
+ */
+export function applyLegacyDisplayMode(rawConfig) {
+  if (!rawConfig || typeof rawConfig !== "object") {
+    return {};
+  }
+  const hasExplicit =
+    rawConfig.show_match_card !== undefined ||
+    rawConfig.show_stats_card !== undefined ||
+    rawConfig.show_standings_card !== undefined;
+  if (hasExplicit || !rawConfig.display_mode) {
+    return rawConfig;
+  }
+  const mode = resolveDisplayMode(rawConfig);
+  return {
+    ...rawConfig,
+    show_match_card: mode !== "standings",
+    show_stats_card: false,
+    show_standings_card: mode !== "match",
+  };
+}
+
+/**
+ * Resolve which sub-cards are visible: the match card, the team stats ("Datas")
+ * card, and/or the standings card.
+ * @param {any} config
+ * @returns {{ match: boolean, stats: boolean, standings: boolean }}
+ */
+export function resolveVisibleCards(config) {
+  const hasExplicit =
+    config?.show_match_card !== undefined ||
+    config?.show_stats_card !== undefined ||
+    config?.show_standings_card !== undefined;
+  if (hasExplicit) {
+    return {
+      match: config?.show_match_card !== false,
+      stats: Boolean(config?.show_stats_card),
+      standings: Boolean(config?.show_standings_card),
+    };
+  }
+  // DEPRECATED: legacy 2-card `display_mode` fallback, to be removed soon.
+  const mode = resolveDisplayMode(config);
+  return {
+    match: mode !== "standings",
+    stats: false,
+    standings: mode !== "match",
+  };
 }
 
 // getCardSize() units for Home Assistant's masonry view, where 1 unit is
@@ -1137,6 +1198,7 @@ export function resolveDisplayMode(config) {
 // one, so a single flat constant left it badly undersized in masonry view
 // once display_mode could show it (alone, or under the match card).
 const MATCH_CARD_SIZE = 3;
+const STATS_CARD_SIZE = 3;
 // Card header + optional subtitle + the two-row FFBB column group header.
 const STANDINGS_HEADER_SIZE = 3;
 // A body row is roughly half a size unit tall, so every 2 teams add 1 unit.
@@ -1153,19 +1215,21 @@ export function estimateStandingsCardSize(teamCount) {
 
 
 /**
- * Estimates getCardSize() for the whole card, given the config (for
- * display_mode) and the standings array the standings card would render
+ * Estimates getCardSize() for the whole card, given the config (for visible
+ * sub-cards) and the standings array the standings card would render
  * (entities.rank?.attributes?.standings) -- the exact same source of truth
  * render() uses, so the estimate never drifts from what is actually shown.
  * @param {{ config?: any, standings?: any }} [opts]
  * @returns {number}
  */
 export function estimateCardSize({ config, standings } = {}) {
-  const mode = resolveDisplayMode(config);
+  const visible = resolveVisibleCards(config);
   const teamCount = Array.isArray(standings) ? standings.length : 0;
-  if (mode === "match") return MATCH_CARD_SIZE;
-  if (mode === "standings") return estimateStandingsCardSize(teamCount);
-  return MATCH_CARD_SIZE + estimateStandingsCardSize(teamCount);
+  let total = 0;
+  if (visible.match) total += MATCH_CARD_SIZE;
+  if (visible.stats) total += STATS_CARD_SIZE;
+  if (visible.standings) total += estimateStandingsCardSize(teamCount);
+  return total || 1;
 }
 
 /**
@@ -1934,10 +1998,20 @@ export function computeViewModel({
   const displayFormSequence = hasValidForm
     ? formSequence
     : (isPreview ? localizeFormSequence("V-V-D-V-N", "fr", cardFormLetters) : "");
+  const displayFormSource = hasValidForm ? String(rawFormSequence) : (isPreview ? "V-V-D-V-N" : "");
+  const displayFormLang = hasValidForm ? instanceLanguage : "fr";
+  const displayFormTokens = displayFormSource
+    .split("-")
+    .filter(Boolean)
+    .map((rawChar) => ({
+      result: formResultOf(rawChar, displayFormLang),
+      label: localizeFormSequence(rawChar, displayFormLang, cardFormLetters),
+    }));
   const displayFormStreak = hasValidForm
     ? formStreak
     : (isPreview ? localizeFormStreak("2V", "fr", cardFormLetters) : "");
   const showFormBlock = config.show_form && (hasValidForm || isPreview);
+  const coloredForm = Boolean(config.colored_form);
 
   // The venue row exists only for matches whose gym is known, which made the
   // card grow and shrink as the matches changed. When the calendar knows a gym
@@ -1974,10 +2048,16 @@ export function computeViewModel({
   const titleIcon = config.icon !== undefined ? config.icon : "mdi:basketball";
   const logoSizeClass = `logo-box-${config.logo_size || "medium"}`;
 
-  // Which card(s) the person wants to see: the match card, the standings
-  // card, or both (default). Each card keeps its own title/icon below --
-  // this only decides whether it is rendered at all.
+  // Which card(s) the person wants to see: match, stats ("Datas"), and/or
+  // standings. Each card keeps its own title/icon below -- this only decides
+  // whether each sub-card is rendered.
   const displayMode = resolveDisplayMode(config);
+  const visibleCards = resolveVisibleCards(config);
+  const configuredStatsTitle = asText(config.stats_title).trim();
+  const statsTitle = configuredStatsTitle || t("card.stats_title", "Team stats");
+  const statsIcon = config.stats_icon !== undefined ? config.stats_icon : "mdi:chart-donut";
+  const showStatsDetails = config.show_stats_details !== false;
+  const coloredStats = Boolean(config.colored_stats);
   const configuredStandingsTitle = asText(config.standings_title).trim();
   const standingsTitle = configuredStandingsTitle || t("card.standings_title", "Standings");
   const standingsIcon = config.standings_icon !== undefined ? config.standings_icon : "mdi:format-list-numbered";
@@ -2103,14 +2183,21 @@ export function computeViewModel({
     hasValidForm,
     isPreview,
     displayFormSequence,
+    displayFormTokens,
     displayFormStreak,
     showFormBlock,
+    coloredForm,
     reserveVenueRow,
     showTitle,
     configuredTitle,
     titleText,
     titleIcon,
     displayMode,
+    visibleCards,
+    statsTitle,
+    statsIcon,
+    showStatsDetails,
+    coloredStats,
     standingsTitle,
     standingsIcon,
     logoSizeClass,

@@ -43,14 +43,14 @@ Si ce projet vous est utile, vous pouvez soutenir son développement 🙏
   * **Calendrier de la saison :** un clic sur l'en-tête « Journée » ouvre la liste ordonnée de tous les matchs de la poule avec les scores passés et les matchs à venir.
   * **Détail de la forme :** un clic sur la série (ex. `V-V-D-V-N`) affiche le récapitulatif détaillé et la série active.
 * 🖼️ **Logos en filigrane :** logos des clubs affichés en arrière-plan avec masque radial elliptique adouci pour donner du relief sans arête brute.
-* ⚙️ **Éditeur visuel complet en 3 onglets (`ha-form`) :** organisé en 3 onglets compacts (*Général*, *Apparence & Logos*, *Classement & Liens*) avec bandeau d'aperçu d'équipe en direct, réparation d'entité renommée en 1 clic et sélecteur de couleur visuel — sans YAML obligatoire.
+* ⚙️ **Éditeur visuel complet en 3 onglets (`ha-form`) :** organisé en 3 onglets compacts (*Général*, *Apparence & Logos*, *Cartes & Liens*) avec bandeau d'aperçu d'équipe en direct, réparation d'entité renommée en 1 clic et sélecteur de couleur visuel — sans YAML obligatoire.
 * 🔒 **100 % local & sécurisé :** aucune dépendance CDN distante - Lit est une dépendance npm suivie, intégrée au build.
 
 > [!NOTE]
 > **Logos et liens d'équipe dans le carrousel.** Pour chaque match, la carte utilise le logo et le lien portés par la ligne correspondante de l'attribut `calendar` du capteur poule (`home_logo`, `away_logo`, `home_url`, `away_url`). Quand une ligne ne les fournit pas, elle se rabat sur les capteurs du prochain et du dernier adversaire si leur `opponent_engagement_id` est celui de l'équipe, puis sur la ligne de classement de l'équipe (logos comme liens). Les équipes sont toujours identifiées par leur identifiant d'engagement FFBB, jamais en comparant des noms. Sans aucune donnée, le logo par défaut s'affiche plutôt que celui d'un autre club.
 
 > [!NOTE]
-> **Fuseau horaire.** Les dates et heures (y compris le badge « Jour de match » et les règles veille / lendemain) suivent le réglage de fuseau horaire de votre profil Home Assistant, comme le reste de l'interface : **Local** (par défaut) utilise le fuseau du navigateur, **Serveur** utilise celui de l'instance Home Assistant, et un fuseau nommé utilise ce fuseau. Pour que tous les appareils affichent le match à l'heure du club (par exemple 13h30 à Paris), réglez le fuseau du profil sur **Serveur** (Paramètres > profil > Fuseau horaire), à condition que votre instance Home Assistant soit réglée sur ce fuseau.
+> **Fuseau horaire.** Les dates et heures (y compris le badge « Jour de match » et les règles veille / lendemain) suivent le réglage de fuseau horaire de votre profil Home Assistant, comme le reste de l'interface : **Local** (par défaut) utilise le fuseau du navigateur, **Serveur** utilise celui de l'instance Home Assistant, et un fuseau nommé utilise ce fuseau. Pour que tous les appareils affichent le match à l'heure du club (par exemple 13h30 à Paris), réglez le fuseau du profil sur **Serveur** (Paramètres > Profil > Fuseau horaire), à condition que votre instance Home Assistant soit réglée sur ce fuseau.
 
 ---
 
@@ -137,7 +137,12 @@ icon: mdi:basketball
 show_header: true
 show_rank: true
 rank_badge_style: outline
-display_mode: match
+show_match_card: true
+show_stats_card: false
+show_standings_card: false
+stats_title: ''
+stats_icon: mdi:chart-donut
+show_stats_details: true
 standings_title: ''
 standings_icon: mdi:format-list-numbered
 show_form: true
@@ -165,16 +170,24 @@ disable_external_links: false
 | `show_header` | `boolean` | `true` | Affiche l'en-tête avec la compétition, la poule et la journée interactive. |
 | `show_rank` | `boolean` | `true` | Affiche la pastille interactive du classement de chaque équipe. |
 | `rank_badge_style` | `string` | `outline` | Style visuel des badges de classement : `outline` (bordure or/argent/bronze par défaut), `solid` (plein métallique) ou `none` (neutre sans podium). |
-| `standings_popup_detailed` | `boolean` | `false` | Affiche le tableau détaillé complet (mêmes colonnes que la carte classement) dans la popup ouverte depuis les pastilles de classement, à la place du tableau simple (#, équipe, Pts, J G P N). |
-| `display_mode` | `string` | `match` | Carte(s) à afficher : `match` (uniquement la carte de match, comme aujourd'hui), `standings` (uniquement la carte classement), ou `both` (les deux). La carte classement reprend les colonnes du site officiel FFBB : Pts, Rencontres (J G P N), I, Pén., For., Déf., Pénalités (Arb / Ent) et Points (M / E / D) — seule votre équipe est surlignée ; sur petit écran, le tableau défile horizontalement, les colonnes rang et équipe restant épinglées. S'il n'y a pas encore de classement disponible, la carte reste affichée avec un message "aucun classement disponible" au lieu de disparaître. Avec `both`, le tableau garde une police compacte alignée sur la popup, et le titre de la carte reprend cette même taille réduite ; seule (`standings`), le tableau et le titre s'affichent tous deux à la taille normale de la carte de match. Le classement simple reste dans la popup ouverte depuis les pastilles de classement, sauf si `standings_popup_detailed` est activé. |
-| `standings_title` | `string` | `""` | Titre personnalisé de la carte classement (par défaut, "Classement" traduit si laissé vide). Utilisé seulement si `display_mode` vaut `standings` ou `both`. |
-| `standings_icon` | `string` | `mdi:format-list-numbered` | Icône affichée à côté du titre de la carte classement. |
+| `standings_popup_detailed` | `boolean` | `false` | Affiche le tableau détaillé complet (mêmes colonnes que la carte Classement) dans la popup ouverte depuis les pastilles de classement, à la place du tableau simple (#, équipe, Pts, J G P N). |
+| `show_match_card` | `boolean` | `true` | Affiche la carte Match principale. |
+| `show_stats_card` | `boolean` | `false` | Affiche la carte Datas (statistiques d'équipe) avec les 3 jauges circulaires (% de victoires, points marqués, points encaissés) et la ligne de détails optionnelle (moyennes par match, différence, bilan dom./ext.). |
+| `show_standings_card` | `boolean` | `false` | Affiche la carte Classement complète reprenant les colonnes FFBB (Pts, Rencontres J G P N, I, Pén., For., Déf., Pénalités Arb / Ent et Points M / E / D). Seule votre équipe est surlignée ; sur petit écran le tableau défile horizontalement avec rang et équipe épinglés. |
+| `stats_title` | `string` | `""` | Titre personnalisé de la carte Datas (par défaut, « Datas de l'équipe » traduit si laissé vide). |
+| `stats_icon` | `string` | `mdi:chart-donut` | Icône affichée à côté du titre de la carte Datas. |
+| `show_stats_details` | `boolean` | `true` | Affiche les moyennes par match, la différence de points et le bilan domicile/extérieur sous les jauges de la carte Datas. |
+| `colored_stats` | `boolean` | `false` | Applique des couleurs sémantiques aux jauges de la carte Datas (% de victoires en vert au-dessus de 50 %, couleur d'accent à 50 %, rouge en dessous de 50 % ; points encaissés en gris neutre). Par défaut, les 3 jauges utilisent la couleur d'accentuation. |
+| `standings_title` | `string` | `""` | Titre personnalisé de la carte Classement (par défaut, « Classement » traduit si laissé vide). |
+| `standings_icon` | `string` | `mdi:format-list-numbered` | Icône affichée à côté du titre de la carte Classement. |
 | `show_form` | `boolean` | `true` | Affiche la pastille de forme récente (5 derniers matchs joués). |
+| `colored_form` | `boolean` | `false` | Colore les victoires en vert et les défaites en rouge sur la ligne de forme récente de la carte Match. |
 | `show_venue` | `boolean` | `true` | Affiche l'adresse de la salle avec le lien de navigation GPS en pied de carte. |
 | `show_watermark` | `boolean` | `true` | Affiche les logos des clubs en filigrane en arrière-plan. |
 | `show_calendar_logos` | `boolean` | `true` | Affiche un petit logo par ligne dans la modale du calendrier de la saison. |
-| `show_standings_logos` | `boolean` | `true` | Affiche un petit logo par ligne dans les tableaux de classement (popup et carte classement autonome). |
+| `show_standings_logos` | `boolean` | `true` | Affiche un petit logo par ligne dans les tableaux de classement (popup et carte Classement autonome). |
 | `disable_external_links` | `boolean` | `false` | Empêche l'ouverture d'onglets externes (Google Maps, Google Agenda, pages officielles FFBB) au clic sur la salle, la date/heure ou les logos du match. Son activation bascule automatiquement `logo_click_action` sur `none` dans l'éditeur visuel, et re-sélectionner `team_url` désactive `disable_external_links`. Les modales internes et `more-info` restent actifs. |
+| `display_mode` | `string` | — | **Déprécié** (sera retiré prochainement) : ancienne option (`match`, `standings`, `both`) encore convertie automatiquement lorsque les options `show_*_card` ne sont pas définies. |
 
 ---
 
@@ -193,7 +206,7 @@ Cette carte ne crée aucun identifiant, jeton ou compte externe : il n'y a donc 
 
 ## 🌐 Langues supportées
 
-La carte est entièrement disponible en **Français** <img src="https://hatscripts.github.io/circle-flags/flags/fr.svg" width="16" valign="middle"> et en **Anglais** <img src="https://hatscripts.github.io/circle-flags/flags/gb.svg" width="16" valign="middle"> (tous les libellés, modales et l'éditeur visuel).
+La carte est entièrement disponible en **français** <img src="https://hatscripts.github.io/circle-flags/flags/fr.svg" width="16" valign="middle"> et en **anglais** <img src="https://hatscripts.github.io/circle-flags/flags/gb.svg" width="16" valign="middle"> (tous les libellés, modales et l'éditeur visuel).
 
 Si vous souhaitez voir la carte traduite dans une autre langue ou contribuer à une traduction, vous pouvez ouvrir une [issue](https://github.com/Adrien40/ha-ffbb-tracker-card/issues) ou me contacter directement sur GitHub.
 
@@ -217,7 +230,7 @@ npm run watch    # Rebuild automatique pendant le développement
 ---
 
 ## 🤝 Contributions et support
-Pour tout bug ou demande d'amélioration, merci d'ouvrir une [Issue](https://github.com/Adrien40/ha-ffbb-tracker-card/issues) sur ce dépôt.
+Pour tout bug ou demande d'amélioration, merci d'ouvrir une [issue](https://github.com/Adrien40/ha-ffbb-tracker-card/issues) sur ce dépôt.
 
 ---
 

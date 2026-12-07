@@ -255,6 +255,7 @@ describe("100% coverage edge cases (card, editor, standings-block)", () => {
     await editor.updateComplete;
 
     editor._valueChanged({ detail: { value: { title: null } } }, [{ name: "title" }]);
+    editor._onSwitchChange("show_venue", false);
     const bannerImg = editor.shadowRoot.querySelector(".banner-logo");
     if (bannerImg) {
       bannerImg.src = DEFAULT_FALLBACK_LOGO;

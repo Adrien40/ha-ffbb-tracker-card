@@ -3,6 +3,23 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.0] — 2026-12-07
+
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+
+### ✨ New features
+- **Team stats ("Datas") card**: new card displaying 3 circular gauges (win percentage, points scored, and points conceded with per-game averages), home/away record, and points difference. Customizable title, icon, details strip, and semantic gauge coloring.
+- **Independent 3-card selection**: freely enable **Match**, **Datas**, and **Standings** via 3 independent toggles.
+- **Opt-in colored recent form**: color wins in green and losses in red on the Match card (off by default, configurable under *Appearance & Logos*).
+
+### ✨ Improvements
+- **More compact visual editor**: streamlined switch rows across all tabs and club mini-logo in the *FFBB Team* header.
+
+### 🙏 Thanks
+- Thanks to [@developpeurbox](https://github.com/developpeurbox) for issue [#1](https://github.com/Adrien40/ha-ffbb-tracker-card/issues/1) and the improvement suggestions!
+
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+
 ## [1.2.1] — 2026-12-06
 
 # 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀

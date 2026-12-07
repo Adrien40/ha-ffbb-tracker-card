@@ -281,7 +281,10 @@ describe("styles.js -- v0.7.0 theme, CSS fallback, and layout hardening", () => 
     expect(declarationsFor(".form-sequence")["letter-spacing"]).toBe("3px");
     expect(declarationsFor(".form-streak")["margin-left"]).toBe("0.25em");
     expect(declarationsFor(".form-char")).toEqual({});
-    expect(declarationsFor(".form-char-win")).toEqual({});
+    expect(declarationsFor(".form-char-win").color).toBe("var(--success-color, #43a047)");
+    expect(declarationsFor(".form-char-loss").color).toBe("var(--error-color, #e53935)");
+    expect(declarationsFor(".form-char-draw").color).toBe("var(--secondary-text-color, #9e9e9e)");
+    expect(declarationsFor(".form-sep").opacity).toBe("0.55");
   });
 });
 

@@ -26,11 +26,18 @@ describe("DEFAULT_CONFIG", () => {
       show_header: true,
       show_rank: true,
       rank_badge_style: "outline",
-      display_mode: "match",
+      show_match_card: true,
+      show_stats_card: false,
+      show_standings_card: false,
+      stats_title: "",
+      stats_icon: "mdi:chart-donut",
+      show_stats_details: true,
+      colored_stats: false,
       standings_title: "",
       standings_icon: "mdi:format-list-numbered",
       standings_popup_detailed: false,
       show_form: true,
+      colored_form: false,
       show_venue: true,
       show_watermark: true,
       show_calendar_logos: true,
@@ -39,15 +46,17 @@ describe("DEFAULT_CONFIG", () => {
     });
   });
 
-  // display_mode adds a whole second card (or replaces the match card
-  // entirely), so it defaults to "match": existing dashboards must look
-  // exactly the same after an upgrade.
-  it('display_mode defaults to "match" (opt-in, so existing dashboards are unchanged)', () => {
-    expect(DEFAULT_CONFIG.display_mode).toBe("match");
+  // Extra sub-cards (Datas and Standings) are opt-in (false) so existing
+  // dashboards show only the match card after an upgrade.
+  it("card visibility defaults to match card only (stats and standings opt-in)", () => {
+    expect(DEFAULT_CONFIG.show_match_card).toBe(true);
+    expect(DEFAULT_CONFIG.show_stats_card).toBe(false);
+    expect(DEFAULT_CONFIG.show_standings_card).toBe(false);
   });
 
-  it("every show_* toggle defaults to true", () => {
-    const showKeys = Object.keys(DEFAULT_CONFIG).filter((k) => k.startsWith("show_"));
+  it("every element/detail show_* toggle defaults to true", () => {
+    const subCardKeys = new Set(["show_stats_card", "show_standings_card"]);
+    const showKeys = Object.keys(DEFAULT_CONFIG).filter((k) => k.startsWith("show_") && !subCardKeys.has(k));
     expect(showKeys.length).toBeGreaterThan(0);
     for (const key of showKeys) {
       expect(DEFAULT_CONFIG[key]).toBe(true);

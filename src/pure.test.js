@@ -30,7 +30,9 @@ import {
   isValidCssColor,
   resolveCalendarTeamLogo,
   DEFAULT_FALLBACK_LOGO,
+  applyLegacyDisplayMode,
   resolveDisplayMode,
+  resolveVisibleCards,
   estimateCardSize,
   splitScore,
   sensorScoreToHomeAway,
@@ -1299,6 +1301,49 @@ describe("estimateCardSize() -- getCardSize() units for the masonry view (1 unit
   it("an invalid display_mode is estimated exactly like \"match\"", () => {
     expect(estimateCardSize({ config: { display_mode: "nope" }, standings: Array(20).fill({}) })).toBe(3);
   });
+
+  it("adds stats card height and falls back to 1 when all cards are disabled", () => {
+    const standings = Array(8).fill({});
+    expect(estimateCardSize({ config: { show_match_card: false, show_stats_card: true, show_standings_card: false }, standings })).toBe(3);
+    expect(estimateCardSize({ config: { show_match_card: true, show_stats_card: true, show_standings_card: true }, standings })).toBe(13);
+    expect(estimateCardSize({ config: { show_match_card: false, show_stats_card: false, show_standings_card: false }, standings })).toBe(1);
+  });
+});
+
+describe("resolveVisibleCards() & applyLegacyDisplayMode()", () => {
+  it("resolves explicit show_*_card booleans when present", () => {
+    expect(resolveVisibleCards({ show_match_card: false, show_stats_card: true })).toEqual({
+      match: false,
+      stats: true,
+      standings: false,
+    });
+    expect(resolveVisibleCards({ show_stats_card: true, show_standings_card: true })).toEqual({
+      match: true,
+      stats: true,
+      standings: true,
+    });
+  });
+
+  it("migrates legacy display_mode via applyLegacyDisplayMode() only when explicit toggles are absent", () => {
+    expect(applyLegacyDisplayMode(null)).toEqual({});
+    expect(applyLegacyDisplayMode({ entity: "sensor.x" })).toEqual({ entity: "sensor.x" });
+    expect(applyLegacyDisplayMode({ entity: "sensor.x", display_mode: "standings" })).toEqual({
+      entity: "sensor.x",
+      display_mode: "standings",
+      show_match_card: false,
+      show_stats_card: false,
+      show_standings_card: true,
+    });
+    expect(applyLegacyDisplayMode({ entity: "sensor.x", display_mode: "both" })).toEqual({
+      entity: "sensor.x",
+      display_mode: "both",
+      show_match_card: true,
+      show_stats_card: false,
+      show_standings_card: true,
+    });
+    const explicit = { entity: "sensor.x", display_mode: "standings", show_match_card: true };
+    expect(applyLegacyDisplayMode(explicit)).toBe(explicit);
+  });
 });
 
 describe("targeted coverage: rare branches", () => {
@@ -2256,5 +2301,63 @@ describe("disable_external_links (kiosk mode) in buildCardViewModel", () => {
     expect(vm.isCalendarClickable).toBe(false);
     expect(vm.isVenueClickable).toBe(false);
     expect(vm.isLogoClickable).toBe(true);
+  });
+});
+
+describe("colored_form & displayFormTokens in computeViewModel", () => {
+  const tFr = (key, fallback) => translate(getTranslations("fr"), key, fallback);
+  const tEn = (key, fallback) => translate(getTranslations("en"), key, fallback);
+
+  it("resolves displayFormTokens using instance language (so French D = loss while English D = draw) and respects colored_form flag", () => {
+    const vmFr = computeViewModel({
+      entities: {
+        poule: { state: "Poule A", attributes: { team: "ANGERS" } },
+        form: { state: "V-D-N", attributes: { current_streak: "1V" } },
+      },
+      config: { entity: "sensor.x", show_form: true, colored_form: true },
+      lang: "en",
+      instanceLanguage: "fr",
+      t: tEn,
+    });
+    expect(vmFr.coloredForm).toBe(true);
+    expect(vmFr.displayFormTokens).toEqual([
+      { result: "win", label: "W" },
+      { result: "loss", label: "L" },
+      { result: "draw", label: "D" },
+    ]);
+
+    const vmEn = computeViewModel({
+      entities: {
+        poule: { state: "Poule A", attributes: { team: "ANGERS" } },
+        form: { state: "W-L-D", attributes: {} },
+      },
+      config: { entity: "sensor.x", show_form: true, colored_form: false },
+      lang: "fr",
+      instanceLanguage: "en",
+      t: tFr,
+    });
+    expect(vmEn.coloredForm).toBe(false);
+    expect(vmEn.displayFormTokens).toEqual([
+      { result: "win", label: "V" },
+      { result: "loss", label: "D" },
+      { result: "draw", label: "N" },
+    ]);
+  });
+
+  it("uses French preview tokens when in preview mode without form sensor", () => {
+    const vm = computeViewModel({
+      entities: { poule: { state: "Poule A", attributes: { team: "ANGERS" } } },
+      config: { entity: "sensor.x", show_form: true, colored_form: true },
+      isPreview: true,
+      lang: "fr",
+      t: tFr,
+    });
+    expect(vm.displayFormTokens).toEqual([
+      { result: "win", label: "V" },
+      { result: "win", label: "V" },
+      { result: "loss", label: "D" },
+      { result: "win", label: "V" },
+      { result: "draw", label: "N" },
+    ]);
   });
 });

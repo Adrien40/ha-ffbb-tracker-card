@@ -3,11 +3,12 @@ import { CARD_VERSION } from "./version.js";
 import { DEFAULT_CONFIG } from "./config-defaults.js";
 import {
   DEFAULT_FALLBACK_LOGO,
+  applyLegacyDisplayMode,
   computeViewModel,
   calendarRowSides,
   engagementId,
   validStateOrEmpty,
-  resolveDisplayMode,
+  resolveVisibleCards,
   formResultOf,
   localizeFormSequence,
   localizeFormStreak,
@@ -30,6 +31,7 @@ import {
 import { resolveLang, getTranslations, translate } from "./translations.js";
 import { cardStyles } from "./styles.js";
 import { renderStandingsBlock, standingsBlockStyles, renderDetailedTable, renderStandingsLogo, standingsRowLabel, isByeStanding } from "./standings-block.js";
+import { renderStatsBlock, statsBlockStyles } from "./stats-block.js";
 import "./card-editor.js";
 
 class FFBBCard extends LitElement {
@@ -106,10 +108,13 @@ class FFBBCard extends LitElement {
     if (!config || !config.entity) {
       throw new Error("Please define an entity from the FFBB Tracker integration.");
     }
+    // DEPRECATED: legacy 2-card `display_mode` migration, scheduled for removal
+    // in an upcoming release so old configs do not need ongoing maintenance.
+    const normalized = applyLegacyDisplayMode(config);
     /** @type {Record<string, any>} */
     const next = {
       ...DEFAULT_CONFIG,
-      ...config,
+      ...normalized,
     };
     // The visual editor calls setConfig again on the SAME card element for every
     // change: what the person had navigated to (a match, the "next"/"last"
@@ -120,7 +125,7 @@ class FFBBCard extends LitElement {
         this._matchIndex = null;
         this._manualView = null;
       }
-      if (previous.entity !== next.entity || resolveDisplayMode(next) === "standings") {
+      if (previous.entity !== next.entity || !resolveVisibleCards(next).match) {
         this._activeModal = null;
       }
     }
@@ -915,9 +920,20 @@ class FFBBCard extends LitElement {
     }
 
     const vm = this._computeViewModel(entities);
+    const { match: showMatch, stats: showStats, standings: showStandings } = vm.visibleCards;
+
+    if (!showMatch && !showStats && !showStandings) {
+      return html`
+        <ha-card class="card-warning">
+          ${this._t("card.no_card_selected", "No card selected. Enable at least one card in the configuration.")}
+        </ha-card>
+      `;
+    }
+
+    const visibleCount = Number(showMatch) + Number(showStats) + Number(showStandings);
 
     return html`
-      ${vm.displayMode !== "standings"
+      ${showMatch
         ? html`
             <ha-card style="--ffbb-accent-color: ${vm.accentColor};">
               ${this._renderHeader(vm)}
@@ -934,7 +950,27 @@ class FFBBCard extends LitElement {
           `
         : nothing}
 
-      ${vm.displayMode !== "match"
+      ${showStats
+        ? renderStatsBlock({
+            standings: entities.rank?.attributes?.standings,
+            rankAttributes: entities.rank?.attributes,
+            calendarMatches: vm.calendarMatches,
+            poule: entities.poule?.state,
+            competition: entities.poule?.attributes?.competition,
+            teamId: vm.teamId,
+            accentColor: vm.accentColor,
+            title: vm.statsTitle,
+            icon: vm.statsIcon,
+            compact: visibleCount > 1,
+            spaced: showMatch,
+            showDetails: vm.showStatsDetails,
+            coloredStats: vm.coloredStats,
+            lang: this._translationsLang,
+            t: (key, fallback) => this._t(key, fallback),
+          })
+        : nothing}
+
+      ${showStandings
         ? renderStandingsBlock({
             standings: entities.rank?.attributes?.standings,
             poule: entities.poule?.state,
@@ -944,7 +980,7 @@ class FFBBCard extends LitElement {
             accentColor: vm.accentColor,
             title: vm.standingsTitle,
             icon: vm.standingsIcon,
-            compact: vm.displayMode === "both",
+            compact: visibleCount > 1,
             showLogos: this._config.show_standings_logos !== false,
             t: (key, fallback) => this._t(key, fallback),
           })
@@ -1294,8 +1330,10 @@ class FFBBCard extends LitElement {
       hasValidForm,
       isPreview,
       displayFormSequence,
+      displayFormTokens,
       displayFormStreak,
       showFormBlock,
+      coloredForm,
       reserveVenueRow,
       isVenueClickable,
     } = vm;
@@ -1313,7 +1351,12 @@ class FFBBCard extends LitElement {
               title=${this._t("card.view_form_details", "View form details")}
             >
               <span class="form-label">${this._t("card.form", "Form")}${this._colon()}</span>
-              <span class="form-sequence">${displayFormSequence}</span>${displayFormStreak ? html`<span class="form-streak">(${displayFormStreak})</span>` : ""}
+              ${coloredForm
+                ? html`<span class="form-sequence form-sequence-colored">${displayFormTokens.map(
+                    (/** @type {{ result: string, label: string }} */ tok, /** @type {number} */ i) =>
+                      html`${i > 0 ? html`<span class="form-sep">-</span>` : nothing}<span class="form-char form-char-${tok.result}">${tok.label}</span>`,
+                  )}</span>`
+                : html`<span class="form-sequence">${displayFormSequence}</span>`}${displayFormStreak ? html`<span class="form-streak">(${displayFormStreak})</span>` : ""}
               ${!hasValidForm && isPreview
                 ? html`<span class="form-preview-tag">(${this._t("card.preview_example", "example")})</span>`
                 : ""}
@@ -1356,7 +1399,7 @@ class FFBBCard extends LitElement {
   }
 
   static get styles() {
-    return [cardStyles, standingsBlockStyles];
+    return [cardStyles, standingsBlockStyles, statsBlockStyles];
   }
 }
 
