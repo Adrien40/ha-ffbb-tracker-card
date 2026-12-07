@@ -2,29 +2,73 @@
 
 # 📸 Captures d'écran
 
-Un aperçu rapide du rendu de la carte selon différentes configurations. Retour au [README principal](../README.fr.md).
+Un aperçu visuel de **FFBB Tracker Card v1.3.0** généré avec de vraies équipes FFBB (**Basket Landes SASP** en Wonderligue, **Paris Basketball** et **Élan Béarnais Pau-Lacq-Orthez** en U18 Élite). Retour au [README principal](../README.fr.md).
 
-## Exemples actuels
+---
+
+## 1. Les 3 cartes ensemble (`show_*_card`)
+
+Activez librement la **carte Match**, la **carte Datas** (statistiques d'équipe) et la **carte Classement** — affichées ici avec **Match** + **Datas** empilées à gauche et la **carte Classement** autonome à droite.
 
 <p align="center">
-  <img src="screenshots/gallery-overview.png" alt="FFBB Tracker Card -- cartes dernier match, match joué et prochain match, classement, calendrier de la saison et détail de la forme">
+  <img src="screenshots/fr/01-all-cards.png" alt="FFBB Tracker Card — carte Match, carte Datas et carte Classement côte à côte">
 </p>
 
-De gauche à droite, de haut en bas :
+---
 
-* **Dernier match** (en haut à gauche) -- une fois le match joué, la carte affiche le score final, le badge rouge « Défaite » (ou vert « Victoire »), les logos d'équipes, le badge de classement de chaque équipe, la forme récente et le lieu de la rencontre. Ici, elle est placée au-dessus de la carte classement (`display_mode: both`).
-* **Match joué** (en haut au centre) -- en remontant la saison avec les flèches, n'importe quel match précédent s'affiche de la même façon, avec son score et son badge de résultat. De nouveau empilé avec la carte classement (`display_mode: both`).
-* **Prochain match** (en haut à droite, `display_mode: match`, par défaut) -- logos d'équipes, badge journée/poule cliquable, badges de classement, forme récente et lieu de la rencontre.
-* **Carte classement** (sous les deux premières cartes de match) -- le tableau complet de la poule, avec votre équipe mise en évidence en orange, un petit logo par ligne, et un défilement horizontal sur petit écran.
-* **Calendrier de la saison** (en bas à gauche) -- ouvert depuis le badge de journée : tous les matchs de la saison avec domicile/extérieur (`DOM` / `EXT`), date, score et un petit logo par ligne (`show_calendar_logos`). Votre équipe est mise en évidence.
-* **Détail de la forme récente** (en bas au centre) -- ouvert en touchant la forme : les cinq derniers résultats sous forme de tuiles Victoire / Défaite / Nul, avec la série en cours.
+## 2. Les états d'un match (Prochain, En direct, Dernier)
 
-## À venir
+* **Prochain match** (à gauche) — date et horaire, journée interactive, badges de classement podium, forme récente colorée (`colored_form: true`) et salle avec guidage GPS.
+* **Match en direct** (au centre) — badge **EN DIRECT** pulsant et heure du coup d'envoi lorsqu'une rencontre est en cours.
+* **Dernier match** (à droite) — score final (votre score en gras et couleur d'accent), badge **VICTOIRE / DÉFAITE**, série en cours et lieu.
 
-Certaines configurations ne sont pas encore illustrées ici :
+<p align="center">
+  <img src="screenshots/fr/02-match-states.png" alt="États Prochain match, Match en direct et Dernier match">
+</p>
 
-* L'état **match en direct** (le badge rouge « En direct » et l'heure du coup d'envoi à la place du compte à rebours)
-* `display_mode: standings` (carte classement seule)
-* `logo_size: extra_large`
-* Les variantes de `rank_badge_style` (`solid` / `none`)
-* L'interface en anglais (toutes les captures actuelles sont en français)
+---
+
+## 3. Carte « Datas » (statistiques d'équipe)
+
+3 jauges circulaires dynamiques (**% de victoires** avec bilan V-D, **points marqués** et **points encaissés** avec moyennes/match), accompagnées du bilan **Dom. / Ext.** et de la **Différence** :
+
+* **À gauche — Par défaut (`colored_stats: false`)** : les 3 jauges utilisent la couleur d'accentuation, avec le chiffre des points encaissés en couleur texte principale pour garder la distinction.
+* **Au centre et à droite — Couleurs sémantiques (`colored_stats: true`)** : le % passe au vert au-dessus de 50 % (80 % pour Paris Basketball) et au rouge en dessous de 50 % (30 % pour l'Élan Béarnais), tandis que les points encaissés passent en gris neutre.
+
+<p align="center">
+  <img src="screenshots/fr/03-datas-card.png" alt="Carte Datas par défaut vs colored_stats vert et rouge">
+</p>
+
+---
+
+## 4. Modales interactives
+
+* **Calendrier de la saison** (à gauche, clic sur la journée) — tous les matchs de la poule avec pastilles `DOM` / `EXT`, dates, scores et mini-logos (`show_calendar_logos: true`).
+* **Classement détaillé en popup** (au centre, clic sur un badge de rang) — présenté ici avec `standings_popup_detailed: true` et les logos d'équipes (`show_standings_logos: true`).
+* **Détail de la forme récente** (à droite, clic sur la forme) — les 5 derniers matchs sous forme de tuiles **Victoire / Défaite / Nul**, avec la série en cours.
+
+<p align="center">
+  <img src="screenshots/fr/04-modals.png" alt="Popups calendrier de la saison, classement détaillé et détail de la forme récente">
+</p>
+
+---
+
+## 5. Personnalisation & thème clair
+
+* **À gauche** — couleur de club bleue (`#1e88e5`), `logo_size: extra_large`, `rank_badge_style: solid`, `colored_form: true`.
+* **Au centre** — couleur de club verte (`#2e7d32`), badges neutres (`rank_badge_style: none`) et filigrane désactivé (`show_watermark: false`).
+* **À droite** — **thème clair Home Assistant** avec `rank_badge_style: solid` (badge Or `1er`) et `colored_form: true`.
+
+<p align="center">
+  <img src="screenshots/fr/05-customization.png" alt="Couleurs personnalisées, logos très grands, badges pleins ou neutres et thème clair Home Assistant">
+</p>
+
+---
+
+## 6. Éditeur visuel en 3 onglets
+
+Éditeur complet sans YAML obligatoire (*Général*, *Apparence & Logos*, *Cartes & Liens*) avec bandeau d'aperçu en direct, sélecteur de couleur visuel, pastilles rapides et interrupteurs compacts.
+
+<p align="center">
+  <img src="screenshots/fr/06-visual-editor.png" alt="Éditeur visuel de configuration en 3 onglets">
+</p>
