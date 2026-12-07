@@ -14,7 +14,7 @@ A **modern and interactive Lovelace card** for Home Assistant designed specifica
 *Inspired by official sports broadcast layouts and optimized for fast glanceability on mobile devices as well as wall-mounted dashboard tablets.*
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Adrien40/ha-ffbb-tracker-card/refs/heads/main/docs/screenshots/card_preview.gif" width="485" alt="FFBB Tracker Card preview">
+  <img src="https://raw.githubusercontent.com/Adrien40/ha-ffbb-tracker-card/refs/heads/main/docs/screenshots/en/card_preview.gif" width="485" alt="FFBB Tracker Card preview">
 </p>
 
 <p align="center">📸 <a href="docs/SCREENSHOTS.md">More screenshots</a></p>
