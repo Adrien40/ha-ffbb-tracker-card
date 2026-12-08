@@ -21,15 +21,19 @@
     "test:dist": "vitest run --config vitest.dist.config.js",
     "lint": "eslint src/ scripts/",
     "typecheck": "tsc -p tsconfig.json",
-    "check": "npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run test:dist"
+    "check": "npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run test:dist",
+    "screenshots": "node scripts/generate-screenshots.mjs",
+    "preview-gif": "node scripts/generate-preview-gif.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@vitest/coverage-v8": "^5.1.2",
     "esbuild": "^0.28.0",
     "eslint": "^10.10.0",
+    "gifenc": "^1.0.3",
     "globals": "^17.12.0",
     "happy-dom": "^21.0.4",
+    "pngjs": "^7.0.0",
     "typescript": "^7.0.2",
     "vitest": "^5.0.1"
   },
