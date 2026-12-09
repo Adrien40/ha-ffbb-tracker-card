@@ -41,7 +41,8 @@ Si ce projet vous est utile, vous pouvez soutenir son développement 🙏
 * 📊 **Modales interactives intégrées :**
   * **Classement complet :** un clic sur la pastille de position (`1er`, `4e`...) ouvre le tableau complet de la poule (points, joués, victoires, défaites, nuls) avec surlignage de votre équipe et de l'adversaire. Chaque ligne affiche le logo de l'équipe quand le capteur source en fournit un (voir le changelog de l'intégration FFBB Tracker).
   * **Calendrier de la saison :** un clic sur l'en-tête « Journée » ouvre la liste ordonnée de tous les matchs de la poule avec les scores passés et les matchs à venir.
-  * **Détail de la forme :** un clic sur la série (ex. `V-V-D-V-N`) affiche le récapitulatif détaillé et la série active.
+  * **Détail de la forme :** un clic sur les badges de forme récente (ex. V, V, D, V, N) affiche le récapitulatif détaillé et la série active.
+* 📱 **Formats compacts pour mobile :** deux formats de carte Match à hauteur fixe (*Face à face* et *Empilée*) pensés pour les tableaux de bord mobiles et le suivi multi-équipes, avec une barre d'infos optionnelle (classement, forme récente, salle).
 * 🖼️ **Logos en filigrane :** logos des clubs affichés en arrière-plan avec masque radial elliptique adouci pour donner du relief sans arête brute.
 * ⚙️ **Éditeur visuel complet en 3 onglets (`ha-form`) :** organisé en 3 onglets compacts (*Général*, *Apparence & Logos*, *Cartes & Liens*) avec bandeau d'aperçu d'équipe en direct, réparation d'entité renommée en 1 clic et sélecteur de couleur visuel — sans YAML obligatoire.
 * 🔒 **100 % local & sécurisé :** aucune dépendance CDN distante - Lit est une dépendance npm suivie, intégrée au build.
@@ -131,6 +132,8 @@ logo_size: medium
 logo_click_action: team_url
 accent_color: default
 default_match_view: auto
+match_card_layout: full
+compact_info_bar: false
 show_title: true
 title: ''
 icon: mdi:basketball
@@ -162,6 +165,8 @@ disable_external_links: false
 | `logo_size` | `string` | `medium` | Taille des logos d'équipes : `small`, `medium`, `large` ou `extra_large`. |
 | `logo_click_action` | `string` | `team_url` | Action au clic sur les logos du match : `team_url` (page officielle FFBB), `more-info` (fiche détaillée HA) ou `none`. |
 | `default_match_view` | `string` | `auto` | Vue affichée initialement : `auto` (dernier match jusqu'à J+1), `next` (toujours le prochain) ou `last` (dernier match). |
+| `match_card_layout` | `string` | `full` | Format de la carte Match : `full` (par défaut), `compact_symmetric` (*Face à face* : logos côte à côte, date/heure/score et statut centrés) ou `compact_aligned` (*Empilée* : liseré de statut, une ligne par équipe avec scores alignés). Les deux formats compacts ont une hauteur fixe d'une ligne Home Assistant (`64 px`) et conservent la navigation `<` / `>` entre les matchs. |
+| `compact_info_bar` | `boolean` | `false` | Formats compacts uniquement : ajoute une barre inférieure de `30 px` avec votre classement, les badges de forme récente et la salle cliquable. La barre suit `show_rank`, `show_form` et `show_venue`. |
 | `accent_color` | `string` | `default` | Style de la couleur d'accentuation : `default` (orange basket), `theme` (couleur primaire HA) ou `custom`. |
 | `custom_accent_color` | `string` | `""` | Code couleur HEX si `accent_color: custom` (ex. : `#1e88e5`). |
 | `show_title` | `boolean` | `true` | Affiche ou masque la barre de titre supérieure. |
@@ -180,8 +185,8 @@ disable_external_links: false
 | `colored_stats` | `boolean` | `false` | Applique des couleurs sémantiques aux jauges de la carte Datas (% de victoires en vert au-dessus de 50 %, couleur d'accent à 50 %, rouge en dessous de 50 % ; points encaissés en gris neutre). Par défaut, les 3 jauges utilisent la couleur d'accentuation. |
 | `standings_title` | `string` | `""` | Titre personnalisé de la carte Classement (par défaut, « Classement » traduit si laissé vide). |
 | `standings_icon` | `string` | `mdi:format-list-numbered` | Icône affichée à côté du titre de la carte Classement. |
-| `show_form` | `boolean` | `true` | Affiche la pastille de forme récente (5 derniers matchs joués). |
-| `colored_form` | `boolean` | `false` | Colore les victoires en vert et les défaites en rouge sur la ligne de forme récente de la carte Match. |
+| `show_form` | `boolean` | `true` | Affiche la forme récente (5 derniers matchs joués) sous forme de badges carrés, suivie de la série en cours (ex. `2V`). |
+| `colored_form` | `boolean` | `false` | Colore les badges de forme récente : victoires en vert, défaites en rouge (les nuls gardent leur propre couleur). Par défaut, les badges sont neutres à lettres blanches. |
 | `show_venue` | `boolean` | `true` | Affiche l'adresse de la salle avec le lien de navigation GPS en pied de carte. |
 | `show_watermark` | `boolean` | `true` | Affiche les logos des clubs en filigrane en arrière-plan. |
 | `show_calendar_logos` | `boolean` | `true` | Affiche un petit logo par ligne dans la modale du calendrier de la saison. |

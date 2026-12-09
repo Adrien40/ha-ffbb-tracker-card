@@ -3,6 +3,26 @@
 Toutes les modifications notables du projet sont documentées dans ce fichier.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [1.4.0] — 2026-12-09
+
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+
+### ✨ Nouveautés
+- **Mini-carte Match mobile (`match_card_layout`)** : 2 formats compacts à hauteur fixe (`64 px` / `1 ligne HA`) pensés pour mobile et le suivi multi-équipes :
+  - **Face à face (`compact_symmetric`)** : logos côte à côte (`48 px`), noms sur 3 lignes, date/heure/score + pilule de statut centrés et chevrons `<` `>`.
+  - **Empilée (`compact_aligned`)** : liseré de statut, logos par ligne (`24 px`), scores/horaire alignés + pilule de statut et chevrons `<` `>`.
+- **Barre d'infos optionnelle (`compact_info_bar`)** : barre inférieure de `30 px` activable sur tous les formats compacts affichant classement, badges de forme récente et salle cliquable.
+
+### ✨ Améliorations
+- **Éditeur visuel** : sélecteur de format compact (`Compacte — Face à face` / `Compacte — Empilée`), interrupteur barre d'infos et texte d'aide du nom personnalisé clarifié pour renvoyer vers l'intégration.
+- **Logos en filigrane** : opacité relevée de `8 %` à `12 %` sur la carte Match principale.
+
+### 🔄 Modifications
+- **Forme récente en badges (pour tous)** : la forme récente s'affiche désormais sous forme de petits badges carrés sur la carte complète et les cartes compactes, à la place de la séquence texte `V-V-D-V-N`. Badges neutres à lettres blanches par défaut, ou colorés (vert/rouge) avec `colored_form`. La série en cours (ex. `2V`) s'affiche à droite des badges, après un séparateur `•`, dans une petite étiquette grise. Ce changement s'applique même si vous n'aviez jamais activé `colored_form`.
+- **Version minimale Home Assistant** : relevée à `2026.7.0` dans `hacs.json`.
+
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+
 ## [1.3.0] — 2026-12-07
 
 # 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
@@ -11,9 +31,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - **Carte « Datas »** : nouvelle carte affichant 3 jauges circulaires (% de victoires, points marqués et encaissés avec moyennes/match), le bilan domicile/extérieur et la différence de points. Titre, icône, ligne de détails et coloration sémantique des jauges personnalisables.
 - **Sélection libre des 3 cartes** : activez librement **Match**, **Datas** et **Classement** grâce à 3 interrupteurs indépendants.
 - **Forme récente colorée (optionnelle)** : colore les victoires en vert et les défaites en rouge sur la carte Match (désactivé par défaut, réglable dans *Apparence & Logos*).
+- **Jauges colorées (optionnelles, `colored_stats`)** : sur la carte Datas, le % de victoires passe au vert au-dessus de 50 % et au rouge en dessous, et les points encaissés utilisent un gris neutre (désactivé par défaut, également dans *Apparence & Logos*).
 
 ### ✨ Améliorations
 - **Éditeur visuel plus compact** : interrupteurs resserrés sur tous les onglets et mini-logo du club dans l'en-tête *Équipe FFBB*.
+- **Onglet renommé** : *Classement & Liens* devient *Cartes & Liens*, car il regroupe désormais le choix des cartes et leurs options.
+
+### ⚠️ Déprécié
+- **`display_mode`** : l'ancienne option à 2 cartes (`match`, `standings`, `both`) est dépréciée et sera retirée prochainement. Elle reste convertie automatiquement tant qu'aucune des options `show_match_card`, `show_stats_card` ou `show_standings_card` n'est définie ; l'éditeur visuel ne l'enregistre plus. Pensez à passer aux trois options `show_*_card`.
 
 ### 🙏 Remerciements
 - Merci à [@developpeurbox](https://github.com/developpeurbox) pour l'issue [#1](https://github.com/Adrien40/ha-ffbb-tracker-card/issues/1) et ses suggestions d'améliorations !

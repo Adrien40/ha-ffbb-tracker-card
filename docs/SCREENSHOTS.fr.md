@@ -2,7 +2,7 @@
 
 # 📸 Captures d'écran
 
-Un aperçu visuel de **FFBB Tracker Card v1.3.0** généré avec de vraies équipes FFBB (**Basket Landes SASP** en Wonderligue, **Paris Basketball** et **Élan Béarnais Pau-Lacq-Orthez** en U18 Élite). Retour au [README principal](../README.fr.md).
+Un aperçu visuel de **FFBB Tracker Card v1.4.0** généré avec de vraies équipes FFBB (**Basket Landes SASP** en Wonderligue, **Paris Basketball** et **Élan Béarnais Pau-Lacq-Orthez** en U18 Élite). Retour au [README principal](../README.fr.md).
 
 ---
 
@@ -72,3 +72,39 @@ Activez librement la **carte Match**, la **carte Datas** (statistiques d'équipe
 <p align="center">
   <img src="screenshots/fr/06-visual-editor.png" alt="Éditeur visuel de configuration en 3 onglets">
 </p>
+
+---
+
+## 7. Mini-cartes Match mobiles (`match_card_layout`)
+
+2 formats compacts à hauteur fixe (`64 px` / `1 ligne HA`) pensés pour mobile et le suivi multi-équipes empilé, avec barre d'infos optionnelle de `30 px` (`compact_info_bar: true`) :
+
+* **Compacte — Face à face (`compact_symmetric`)** — logos côte à côte (`48 px`), noms sur 3 lignes, date/heure/score + pilule de statut centrés et chevrons `<` `>`.
+* **Compacte — Empilée (`compact_aligned`)** — liseré de statut, équipes empilées (`24 px`), scores/horaire alignés, pilule de statut et chevrons `<` `>`.
+
+Les quatre cartes de la capture, de gauche à droite et de haut en bas :
+
+* **Haut gauche** — *Face à face*, **prochain match** (`default_match_view: next`) avec la barre d'infos : classement, forme récente, salle et classement de l'adversaire. Les badges de forme sont colorés (`colored_form: true`).
+* **Bas gauche** — *Empilée*, `default_match_view: last` avec la barre d'infos, la forme colorée et un badge de classement métallique plein (`rank_badge_style: solid`). Avec `last`, la carte bascule sur le prochain match à partir de la veille du coup d'envoi, d'où le badge **Jour de match** visible ici.
+* **Haut droite** — *Face à face*, **dernier match** sans barre d'infos (`compact_info_bar: false`, valeur par défaut) : uniquement le match, le score final et le badge **VICTOIRE**.
+* **Bas droite** — *Empilée*, **dernier match** (score final et badge **DÉFAITE**) avec barre d'infos, sur le **thème clair de Home Assistant**. La forme récente utilise les **badges neutres** par défaut (lettres sombres sur fond clair ici, blanches sur fond sombre en thème sombre) ; activez `colored_form: true` pour obtenir des victoires vertes et des défaites rouges, comme sur les deux cartes de gauche.
+
+La barre d'infos (classement, forme, salle) suit `show_rank`, `show_form` et `show_venue` : une barre sans rien à afficher est masquée. Dans l'éditeur visuel, choisissez le format sous *Format de la carte Match* dans l'onglet *Général* et activez *Afficher la barre d'infos*.
+
+<p align="center">
+  <img src="screenshots/fr/07-compact-cards.png" alt="Mini-cartes Match mobiles : Face à face et Empilée">
+</p>
+
+---
+
+## 8. Aperçu animé
+
+Le GIF animé en haut du [README principal](../README.fr.md) est une visite guidée des interactions de la carte, enregistrée en boucle avec de vraies données FFBB :
+
+1. **Dernier match** — forme récente par défaut (non colorée), puis survol d'un logo d'équipe.
+2. **Prochain match** — le chevron `>` bascule vers le match à venir ; le survol de l'heure du coup d'envoi affiche l'info-bulle Google Agenda, celui de la salle l'info-bulle Google Maps.
+3. **Calendrier de la saison** — un clic sur l'en-tête de journée ouvre le calendrier complet de la poule ; il défile, ouvre une journée passée et enchaîne les journées avec `<` / `>`.
+4. **Classement** — un clic sur la pastille de classement ouvre le classement de la poule, défile, puis se ferme.
+5. **Forme récente** — un clic sur la forme ouvre les 5 derniers matchs avec la série active, puis se ferme ; le chevron `<` ramène à la première vue pour une boucle sans à-coup.
+
+Le GIF est généré avec les réglages par défaut (format complet, badges de forme neutres). Les formats compacts sont présentés dans les captures statiques ci-dessus.

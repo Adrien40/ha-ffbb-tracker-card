@@ -18,6 +18,7 @@ import {
   findNextMatchIndex,
   formatDate,
   isByeTeamName,
+  isCompactMatchLayout,
   isPendingResult,
   isValidCssColor,
   resolveCalendarTeamLogo,
@@ -96,6 +97,14 @@ class FFBBCard extends LitElement {
   // turned out to be outdated -- chasing an exact content-height estimate
   // here solves the wrong problem anyway.
   getGridOptions() {
+    const visible = resolveVisibleCards(this._config);
+    if (visible.match && !visible.stats && !visible.standings && isCompactMatchLayout(this._config)) {
+      return {
+        columns: 12,
+        min_columns: 6,
+        min_rows: 1,
+      };
+    }
     return {
       columns: 12,
       min_columns: 9,
@@ -934,20 +943,33 @@ class FFBBCard extends LitElement {
 
     return html`
       ${showMatch
-        ? html`
-            <ha-card style="--ffbb-accent-color: ${vm.accentColor};">
-              ${this._renderHeader(vm)}
+        ? vm.isCompactMatch
+          ? html`
+              <ha-card class="compact-match-card" style="--ffbb-accent-color: ${vm.accentColor};">
+                ${this._renderCompactMatchCard(vm)}
+              </ha-card>
+              ${this._activeModal
+                ? html`
+                    <div class="compact-modal-root" style="--ffbb-accent-color: ${vm.accentColor};">
+                      ${this._renderModal(entities, vm.teamId, vm.opponentId, vm.configuredTeamName)}
+                    </div>
+                  `
+                : nothing}
+            `
+          : html`
+              <ha-card style="--ffbb-accent-color: ${vm.accentColor};">
+                ${this._renderHeader(vm)}
 
-              <div class="container">
-                ${this._renderWatermark(vm)}
-                ${this._renderMatchHeader(vm)}
-                ${this._renderMatchArea(vm)}
-                ${this._renderFooter(vm)}
-              </div>
+                <div class="container">
+                  ${this._renderWatermark(vm)}
+                  ${this._renderMatchHeader(vm)}
+                  ${this._renderMatchArea(vm)}
+                  ${this._renderFooter(vm)}
+                </div>
 
-              ${this._renderModal(entities, vm.teamId, vm.opponentId, vm.configuredTeamName)}
-            </ha-card>
-          `
+                ${this._renderModal(entities, vm.teamId, vm.opponentId, vm.configuredTeamName)}
+              </ha-card>
+            `
         : nothing}
 
       ${showStats
@@ -1329,7 +1351,6 @@ class FFBBCard extends LitElement {
       gymAddress,
       hasValidForm,
       isPreview,
-      displayFormSequence,
       displayFormTokens,
       displayFormStreak,
       showFormBlock,
@@ -1350,13 +1371,10 @@ class FFBBCard extends LitElement {
               aria-label=${this._t("card.view_form_details", "View form details")}
               title=${this._t("card.view_form_details", "View form details")}
             >
-              <span class="form-label">${this._t("card.form", "Form")}${this._colon()}</span>
-              ${coloredForm
-                ? html`<span class="form-sequence form-sequence-colored">${displayFormTokens.map(
-                    (/** @type {{ result: string, label: string }} */ tok, /** @type {number} */ i) =>
-                      html`${i > 0 ? html`<span class="form-sep">-</span>` : nothing}<span class="form-char form-char-${tok.result}">${tok.label}</span>`,
-                  )}</span>`
-                : html`<span class="form-sequence">${displayFormSequence}</span>`}${displayFormStreak ? html`<span class="form-streak">(${displayFormStreak})</span>` : ""}
+              <span class="form-sequence form-sequence-badges">${displayFormTokens.map(
+                (/** @type {{ result: string, label: string }} */ tok) =>
+                  html`<span class="form-badge-chip ${coloredForm ? `form-char-${tok.result}` : "form-char-plain"}">${tok.label}</span>`,
+              )}</span>${displayFormStreak ? html`<span class="form-streak-sep" aria-hidden="true">•</span><span class="form-streak">${displayFormStreak}</span>` : ""}
               ${!hasValidForm && isPreview
                 ? html`<span class="form-preview-tag">(${this._t("card.preview_example", "example")})</span>`
                 : ""}
@@ -1395,6 +1413,387 @@ class FFBBCard extends LitElement {
               </div>
             `
           : ""}
+    `;
+  }
+
+  /** @param {Event} e */
+  _onLogoError(e) {
+    const img = /** @type {HTMLImageElement} */ (e.target);
+    if (!img.src.endsWith(DEFAULT_FALLBACK_LOGO)) {
+      img.src = DEFAULT_FALLBACK_LOGO;
+    }
+  }
+
+  /**
+   * @param {Record<string, any>} vm
+   * @param {Event} e
+   */
+  _handleCompactMetaClick(vm, e) {
+    e.stopPropagation();
+    if (vm.hasCalendar) {
+      this._openModal("calendar");
+    } else if (vm.isCalendarClickable) {
+      this._openCalendar(vm.targetDateStr, vm.leftName, vm.rightName, vm.gymName, vm.gymCity, vm.gymAddress);
+    }
+  }
+
+  /**
+   * @param {{ logo: string, name: string, entityId: any, url: any, clickable: boolean }} opts
+   */
+  _renderCompactLogo({ logo, name, entityId, url, clickable }) {
+    return html`
+      <div
+        class="compact-logo-box ${clickable ? "clickable" : ""}"
+        @click=${(/** @type {Event} */ e) => {
+          if (clickable) {
+            e.stopPropagation();
+            this._handleLogoClick(entityId, url, name);
+          }
+        }}
+        @keydown=${clickable ? this._onKeyActivate(() => this._handleLogoClick(entityId, url, name)) : nothing}
+        role=${clickable ? "button" : nothing}
+        tabindex=${clickable ? "0" : nothing}
+        aria-label=${clickable ? this._t("card.view_team", "View {team}").replace("{team}", name) : nothing}
+      >
+        <img class="logo" src=${logo} alt="" @error=${this._onLogoError} />
+      </div>
+    `;
+  }
+
+  /**
+   * @param {Record<string, any>} vm
+   */
+  _compactUpcomingStatus(vm) {
+    if (vm.isExempt) return { label: this._t("card.exempt", "Bye"), badgeCls: "badge-postponed" };
+    if (vm.isStale) return { label: this._t("card.postponed", "Postponed"), badgeCls: "badge-postponed" };
+    if (vm.isResultPending) return { label: this._t("card.result_pending_short", "Pending"), badgeCls: "badge-pending" };
+    if (vm.isGameDay) return { label: this._t("card.gameday", "Game day"), badgeCls: "badge-gameday" };
+    return { label: "", badgeCls: "" };
+  }
+
+  /**
+   * @param {Record<string, any>} vm
+   * @param {string} roundShort
+   * @param {string} shortDate
+   * @param {string} timeText
+   */
+  _renderCompactCenter(vm, roundShort, shortDate, timeText) {
+    const clickable = vm.hasCalendar || vm.isCalendarClickable;
+    const roundPrefix = roundShort ? `${roundShort} · ` : "";
+    let topContent;
+    let mainContent;
+    let bottomContent;
+
+    if (vm.isLive) {
+      topContent = html`<span class="compact-meta-top">${roundPrefix}${shortDate || "\u00a0"}</span>`;
+      mainContent = html`<span class="compact-meta-main">${timeText}</span>`;
+      bottomContent = html`<span class="badge badge-live compact-res-badge"><span class="live-dot"></span><span>${this._t("card.live", "Live")}</span></span>`;
+    } else if (vm.isPostMatch) {
+      const resBadge = vm.displayedResult
+        ? html`<span class="badge badge-${vm.displayedResult} compact-res-badge">${this._t(`card.${vm.displayedResult}`)}</span>`
+        : html`<span class="compact-meta-bottom">${this._t("card.played_title", "Played match")}</span>`;
+      topContent = html`<span class="compact-meta-top">${roundPrefix}${shortDate || "\u00a0"}</span>`;
+      mainContent = html`<span class="compact-meta-main">${vm.scoreParts ? this._renderScoreParts(vm.scoreParts) : vm.displayedScore}</span>`;
+      bottomContent = resBadge;
+    } else {
+      const st = this._compactUpcomingStatus(vm);
+      const topText = [roundShort, shortDate].filter(Boolean).join(" · ") || "\u00a0";
+      topContent = html`<span class="compact-meta-top compact-date-accent">${topText}</span>`;
+      mainContent = html`<span class="compact-meta-main">${vm.isExempt ? "-" : timeText}</span>`;
+      bottomContent = st.label
+        ? html`<span class="badge ${st.badgeCls} compact-res-badge">${st.label}</span>`
+        : nothing;
+    }
+
+    return html`
+      <div
+        class="compact-center-meta ${clickable ? "clickable" : ""}"
+        @click=${(/** @type {Event} */ e) => this._handleCompactMetaClick(vm, e)}
+        @keydown=${clickable ? this._onKeyActivate(() => this._handleCompactMetaClick(vm, new Event("keydown"))) : nothing}
+        role=${clickable ? "button" : nothing}
+        tabindex=${clickable ? "0" : nothing}
+        aria-label=${clickable ? this._t("card.view_calendar", "View full season schedule") : nothing}
+      >
+        ${topContent}${mainContent}${bottomContent}
+      </div>
+    `;
+  }
+
+  /**
+   * @param {Record<string, any>} vm
+   * @param {string} roundShort
+   * @param {string} shortDate
+   * @param {string} timeText
+   */
+  _renderCompactAlignedRight(vm, roundShort, shortDate, timeText) {
+    const clickable = vm.hasCalendar || vm.isCalendarClickable;
+    const roundPrefix = roundShort ? `${roundShort} · ` : "";
+
+    if (vm.isPostMatch) {
+      const leftScore = vm.scoreParts
+        ? (vm.scoreParts.mineFirst === false ? vm.scoreParts.opponent : vm.scoreParts.my)
+        : "-";
+      const rightScore = vm.scoreParts
+        ? (vm.scoreParts.mineFirst === false ? vm.scoreParts.my : vm.scoreParts.opponent)
+        : "-";
+
+      return html`
+        <div
+          class="compact-aligned-right ${clickable ? "clickable" : ""}"
+          @click=${(/** @type {Event} */ e) => this._handleCompactMetaClick(vm, e)}
+          @keydown=${clickable ? this._onKeyActivate(() => this._handleCompactMetaClick(vm, new Event("keydown"))) : nothing}
+          role=${clickable ? "button" : nothing}
+          tabindex=${clickable ? "0" : nothing}
+          aria-label=${clickable ? this._t("card.view_calendar", "View full season schedule") : nothing}
+        >
+          <div class="compact-aligned-meta is-post">
+            <span class="compact-meta-top">${roundPrefix}${shortDate || "\u00a0"}</span>
+            ${vm.displayedResult
+              ? html`<span class="badge badge-${vm.displayedResult} compact-res-badge">${this._t(`card.${vm.displayedResult}`)}</span>`
+              : html`<span class="compact-meta-bottom">${this._t("card.played_title", "Played match")}</span>`}
+          </div>
+          <div class="compact-aligned-scores">
+            <span class="compact-score-num ${vm.isHome ? "score-mine" : ""}">${leftScore}</span>
+            <span class="compact-score-num ${!vm.isHome ? "score-mine" : ""}">${rightScore}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    const st = this._compactUpcomingStatus(vm);
+    const topEl = html`<span class="compact-meta-top ${vm.isLive ? "" : "compact-date-accent"}">${[roundShort, shortDate].filter(Boolean).join(" · ") || "\u00a0"}</span>`;
+    const middleEl = html`<span class="compact-meta-main">${vm.isExempt && !vm.isLive ? "-" : timeText}</span>`;
+    const bottomEl = vm.isLive
+      ? html`<span class="badge badge-live compact-res-badge"><span class="live-dot"></span><span>${this._t("card.live", "Live")}</span></span>`
+      : st.label
+        ? html`<span class="badge ${st.badgeCls} compact-res-badge">${st.label}</span>`
+        : nothing;
+
+    return html`
+      <div
+        class="compact-aligned-right ${clickable ? "clickable" : ""}"
+        @click=${(/** @type {Event} */ e) => this._handleCompactMetaClick(vm, e)}
+        @keydown=${clickable ? this._onKeyActivate(() => this._handleCompactMetaClick(vm, new Event("keydown"))) : nothing}
+        role=${clickable ? "button" : nothing}
+        tabindex=${clickable ? "0" : nothing}
+        aria-label=${clickable ? this._t("card.view_calendar", "View full season schedule") : nothing}
+      >
+        <div class="compact-aligned-meta">${topEl}${middleEl}${bottomEl}</div>
+      </div>
+    `;
+  }
+
+  /**
+   * @param {string} rankText
+   * @param {Record<string, any>} vm
+   * @param {boolean} isSolid
+   */
+  _renderCompactRankBadge(rankText, vm, isSolid) {
+    return html`
+      <span
+        class="rank-badge ${this._getRankClass(rankText)} ${isSolid ? "rank-solid" : ""} ${vm.hasStandingsData ? "clickable-badge" : ""}"
+        @click=${(/** @type {Event} */ e) => {
+          if (vm.hasStandingsData) {
+            e.stopPropagation();
+            this._openModal("standings");
+          }
+        }}
+        @keydown=${vm.hasStandingsData ? this._onKeyActivate(() => this._openModal("standings")) : nothing}
+        role=${vm.hasStandingsData ? "button" : nothing}
+        tabindex=${vm.hasStandingsData ? "0" : nothing}
+        aria-label=${vm.hasStandingsData ? this._t("card.view_standings", "View league standings") : nothing}
+      >${rankText}</span>
+    `;
+  }
+
+  /** @param {Record<string, any>} vm */
+  _renderCompactFooter(vm) {
+    if (!vm.showCompactFooter) {
+      return nothing;
+    }
+    const leftRankText = vm.showRank ? vm.leftRank : "";
+    const rightRankText = vm.showRank ? vm.rightRank : "";
+    const showForm = Boolean(vm.showFormBlock);
+    const hasVenue = Boolean(this._config.show_venue && (vm.gymCity || vm.gymName));
+    if (!leftRankText && !rightRankText && !showForm && !hasVenue) {
+      return nothing;
+    }
+    const isSolid = this._config?.rank_badge_style === "solid";
+    const venueLabel = vm.gymCity || vm.gymName;
+
+    return html`
+      <div class="compact-footer">
+        <div class="compact-footer-left">
+          ${leftRankText ? this._renderCompactRankBadge(leftRankText, vm, isSolid) : nothing}
+          ${showForm
+            ? html`
+                <div
+                  class="compact-form-pill is-badges"
+                  @click=${(/** @type {Event} */ e) => {
+                    e.stopPropagation();
+                    this._openModal("form");
+                  }}
+                  @keydown=${this._onKeyActivate(() => this._openModal("form"))}
+                  role="button"
+                  tabindex="0"
+                  aria-label=${this._t("card.view_form_details", "View form details")}
+                >
+                  ${vm.displayFormTokens.map(
+                    (/** @type {{ result: string, label: string }} */ tok) =>
+                      html`<span class="compact-form-chip ${vm.coloredForm ? `form-char-${tok.result}` : "form-char-plain"}">${tok.label}</span>`,
+                  )}
+                </div>
+              `
+            : nothing}
+        </div>
+        ${hasVenue
+          ? html`
+              <div
+                class="compact-venue ${vm.isVenueClickable ? "clickable" : ""}"
+                @click=${(/** @type {Event} */ e) => {
+                  if (vm.isVenueClickable) {
+                    e.stopPropagation();
+                    this._openMaps(vm.gymName, vm.gymCity, vm.gymAddress);
+                  }
+                }}
+                @keydown=${vm.isVenueClickable ? this._onKeyActivate(() => this._openMaps(vm.gymName, vm.gymCity, vm.gymAddress)) : nothing}
+                role=${vm.isVenueClickable ? "button" : nothing}
+                tabindex=${vm.isVenueClickable ? "0" : nothing}
+                aria-label=${vm.isVenueClickable ? this._t("card.open_maps", "Open in Google Maps") : nothing}
+              >
+                <ha-icon icon="mdi:map-marker-radius"></ha-icon>
+                <span class="compact-venue-text">${venueLabel}</span>
+              </div>
+            `
+          : html`<span></span>`}
+        <div class="compact-footer-right">
+          ${rightRankText ? this._renderCompactRankBadge(rightRankText, vm, isSolid) : nothing}
+        </div>
+      </div>
+    `;
+  }
+
+  /** @param {Record<string, any>} vm */
+  _renderCompactMatchCard(vm) {
+    const byeLabel = this._t("card.exempt", "Bye");
+    const leftIsBye = (vm.isExempt && !vm.isHome) || isByeTeamName(vm.leftName) || vm.leftName === byeLabel;
+    const rightIsBye = (vm.isExempt && vm.isHome) || isByeTeamName(vm.rightName) || vm.rightName === byeLabel;
+    const leftLogoClickable = Boolean(vm.isLogoClickable && !leftIsBye);
+    const rightLogoClickable = Boolean(vm.isLogoClickable && !rightIsBye);
+    const roundShort = vm.roundNumber ? `${this._t("card.round_short", "R")}${vm.roundNumber}` : "";
+    const weekdayCap = vm.dateFormatted?.weekday
+      ? vm.dateFormatted.weekday.charAt(0).toUpperCase() + vm.dateFormatted.weekday.slice(1)
+      : "";
+    const dayCap = vm.dateFormatted?.day
+      ? vm.dateFormatted.day.replace(
+          /(\s+)([a-z\u00e0-\u00ff])/i,
+          (/** @type {string} */ _, /** @type {string} */ sp, /** @type {string} */ ch) => sp + ch.toUpperCase(),
+        )
+      : "";
+    const shortDate = vm.dateFormatted ? `${weekdayCap} ${dayCap}` : "";
+    const timeText = vm.isExempt ? "-" : (vm.dateFormatted?.time || "-");
+    const prevLabel = this._t("card.view_previous_match", "Show previous match");
+    const nextLabel = this._t("card.view_next_match", "Show next match");
+    const prevChevron = vm.canToggleView
+      ? html`
+          <ha-icon
+            icon="mdi:chevron-left"
+            class="compact-chevron ${!vm.canGoPrev ? "disabled" : ""}"
+            @click=${() => this._handleChevronClick("prev", vm)}
+            @keydown=${this._onKeyActivate(() => this._handleChevronClick("prev", vm))}
+            role="button"
+            tabindex=${vm.canGoPrev ? "0" : "-1"}
+            aria-disabled=${!vm.canGoPrev ? "true" : nothing}
+            aria-label=${prevLabel}
+            title=${prevLabel}
+          ></ha-icon>
+        `
+      : nothing;
+    const nextChevron = vm.canToggleView
+      ? html`
+          <ha-icon
+            icon="mdi:chevron-right"
+            class="compact-chevron ${!vm.canGoNext ? "disabled" : ""}"
+            @click=${() => this._handleChevronClick("next", vm)}
+            @keydown=${this._onKeyActivate(() => this._handleChevronClick("next", vm))}
+            role="button"
+            tabindex=${vm.canGoNext ? "0" : "-1"}
+            aria-disabled=${!vm.canGoNext ? "true" : nothing}
+            aria-label=${nextLabel}
+            title=${nextLabel}
+          ></ha-icon>
+        `
+      : nothing;
+
+    if (vm.matchCardLayout === "compact_aligned") {
+      let stripeClass = "";
+      if (vm.isLive) stripeClass = "stripe-live";
+      else if (vm.isPostMatch && vm.displayedResult === "win") stripeClass = "stripe-win";
+      else if (vm.isPostMatch && vm.displayedResult === "loss") stripeClass = "stripe-loss";
+      else if (vm.isExempt || vm.isStale) stripeClass = "stripe-muted";
+
+      return html`
+        <div class="compact-main compact-aligned">
+          <span class="compact-status-stripe ${stripeClass}"></span>
+          ${prevChevron}
+          <div class="compact-aligned-teams">
+            <div class="compact-aligned-row">
+              ${this._renderCompactLogo({
+                logo: vm.leftLogo,
+                name: vm.leftName,
+                entityId: vm.leftEntityId,
+                url: vm.leftUrl,
+                clickable: leftLogoClickable,
+              })}
+              <span class="compact-team-name">${vm.leftName}</span>
+            </div>
+            <div class="compact-aligned-row">
+              ${this._renderCompactLogo({
+                logo: vm.rightLogo,
+                name: vm.rightName,
+                entityId: vm.rightEntityId,
+                url: vm.rightUrl,
+                clickable: rightLogoClickable,
+              })}
+              <span class="compact-team-name">${vm.rightName}</span>
+            </div>
+          </div>
+          ${this._renderCompactAlignedRight(vm, roundShort, shortDate, timeText)}
+          ${nextChevron}
+        </div>
+        ${this._renderCompactFooter(vm)}
+      `;
+    }
+
+    return html`
+      <div class="compact-main compact-symmetric">
+        ${prevChevron}
+        <div class="compact-vs-grid">
+          <div class="compact-side">
+            ${this._renderCompactLogo({
+              logo: vm.leftLogo,
+              name: vm.leftName,
+              entityId: vm.leftEntityId,
+              url: vm.leftUrl,
+              clickable: leftLogoClickable,
+            })}
+            <span class="compact-team-name">${vm.leftName}</span>
+          </div>
+          ${this._renderCompactCenter(vm, roundShort, shortDate, timeText)}
+          <div class="compact-side compact-side-right">
+            <span class="compact-team-name">${vm.rightName}</span>
+            ${this._renderCompactLogo({
+              logo: vm.rightLogo,
+              name: vm.rightName,
+              entityId: vm.rightEntityId,
+              url: vm.rightUrl,
+              clickable: rightLogoClickable,
+            })}
+          </div>
+        </div>
+        ${nextChevron}
+      </div>
+      ${this._renderCompactFooter(vm)}
     `;
   }
 

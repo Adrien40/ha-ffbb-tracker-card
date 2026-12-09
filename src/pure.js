@@ -1198,7 +1198,30 @@ export function resolveVisibleCards(config) {
 // one, so a single flat constant left it badly undersized in masonry view
 // once display_mode could show it (alone, or under the match card).
 const MATCH_CARD_SIZE = 3;
+const COMPACT_MATCH_CARD_SIZE = 1;
+const COMPACT_MATCH_FOOTER_SIZE = 2;
 const STATS_CARD_SIZE = 3;
+
+export const COMPACT_MATCH_LAYOUTS = ["compact_symmetric", "compact_aligned"];
+
+/**
+ * Resolve the normalized match-card layout ("full" or one of COMPACT_MATCH_LAYOUTS).
+ * @param {any} config
+ * @returns {string}
+ */
+export function resolveMatchCardLayout(config) {
+  const layout = config?.match_card_layout;
+  return COMPACT_MATCH_LAYOUTS.includes(layout) ? layout : "full";
+}
+
+/**
+ * True when the match card uses one of the compact mobile layouts.
+ * @param {any} config
+ * @returns {boolean}
+ */
+export function isCompactMatchLayout(config) {
+  return resolveMatchCardLayout(config) !== "full";
+}
 // Card header + optional subtitle + the two-row FFBB column group header.
 const STANDINGS_HEADER_SIZE = 3;
 // A body row is roughly half a size unit tall, so every 2 teams add 1 unit.
@@ -1226,7 +1249,11 @@ export function estimateCardSize({ config, standings } = {}) {
   const visible = resolveVisibleCards(config);
   const teamCount = Array.isArray(standings) ? standings.length : 0;
   let total = 0;
-  if (visible.match) total += MATCH_CARD_SIZE;
+  if (visible.match) {
+    total += isCompactMatchLayout(config)
+      ? (config?.compact_info_bar ? COMPACT_MATCH_FOOTER_SIZE : COMPACT_MATCH_CARD_SIZE)
+      : MATCH_CARD_SIZE;
+  }
   if (visible.stats) total += STATS_CARD_SIZE;
   if (visible.standings) total += estimateStandingsCardSize(teamCount);
   return total || 1;
@@ -2053,6 +2080,9 @@ export function computeViewModel({
   // whether each sub-card is rendered.
   const displayMode = resolveDisplayMode(config);
   const visibleCards = resolveVisibleCards(config);
+  const matchCardLayout = resolveMatchCardLayout(config);
+  const isCompactMatch = matchCardLayout !== "full";
+  const showCompactFooter = Boolean(config.compact_info_bar);
   const configuredStatsTitle = asText(config.stats_title).trim();
   const statsTitle = configuredStatsTitle || t("card.stats_title", "Team stats");
   const statsIcon = config.stats_icon !== undefined ? config.stats_icon : "mdi:chart-donut";
@@ -2194,6 +2224,9 @@ export function computeViewModel({
     titleIcon,
     displayMode,
     visibleCards,
+    matchCardLayout,
+    isCompactMatch,
+    showCompactFooter,
     statsTitle,
     statsIcon,
     showStatsDetails,

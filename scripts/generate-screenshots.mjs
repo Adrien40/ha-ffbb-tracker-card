@@ -1158,6 +1158,49 @@ function buildHtml(mdiPaths, allPayloads) {
           if (tabs && tabs[idx]) tabs[idx].click();
         });
         await Promise.all(editors.map((e) => e.updateComplete));
+      } else if (sceneId === "07-compact-cards") {
+        const grid = document.createElement("div");
+        grid.className = "grid-2-all";
+
+        const col1 = document.createElement("div");
+        col1.style.cssText = "display:flex;flex-direction:column;gap:14px;";
+        const s1 = createCard("basketLandes", lang, {
+          match_card_layout: "compact_symmetric",
+          default_match_view: "next",
+          compact_info_bar: true,
+          colored_form: true,
+        });
+        const s2 = createCard("basketLandes", lang, {
+          match_card_layout: "compact_aligned",
+          default_match_view: "last",
+          compact_info_bar: true,
+          colored_form: true,
+          rank_badge_style: "solid",
+        });
+        col1.append(s1, s2);
+
+        const col2 = document.createElement("div");
+        col2.style.cssText = "display:flex;flex-direction:column;gap:14px;";
+        const s3 = createCard("paris", lang, {
+          match_card_layout: "compact_symmetric",
+          default_match_view: "last",
+          compact_info_bar: false,
+        });
+        const lightWrap = document.createElement("div");
+        lightWrap.className = "light-theme-wrap";
+        const s4 = createCard("elanBearnais", lang, {
+          match_card_layout: "compact_aligned",
+          default_match_view: "last",
+          compact_info_bar: true,
+          colored_form: false,
+        });
+        lightWrap.appendChild(s4);
+        col2.append(s3, lightWrap);
+
+        grid.append(col1, col2);
+        stage.appendChild(grid);
+        cards.push(s1, s2, s3, s4);
+        await Promise.all(cards.map((c) => c.updateComplete));
       }
 
       await waitImages(cards);
@@ -1357,6 +1400,7 @@ async function main() {
     { id: "04-modals", dpr: 1.5 },
     { id: "05-customization", dpr: 1.5 },
     { id: "06-visual-editor", dpr: 1.5 },
+    { id: "07-compact-cards", dpr: 1.5 },
   ];
 
   const results = [];

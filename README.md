@@ -41,7 +41,8 @@ If you find this project useful, you can support its development 🙏
 * 📊 **Built-in Interactive Modals:**
   * **Full Standings:** Tap rank badges (`1st`, `4th`...) to inspect the complete pool standings table (points, played, wins, losses, draws) with team and opponent highlights. Each row shows the team's logo when the source sensor provides one (see the FFBB Tracker integration changelog).
   * **Season Schedule:** Tap the "Round" header to browse the ordered schedule of all pool matches with past scores and upcoming fixtures.
-  * **Form Details:** Tap the recent form sequence (e.g. `W-W-L-W-D`) for match details and active streak counts.
+  * **Form Details:** Tap the recent form badges (e.g. W, W, L, W, D) for match details and active streak counts.
+* 📱 **Compact Mobile Layouts:** Two fixed-height Match card layouts (*Face to face* and *Stacked*) built for mobile dashboards and multi-team views, with an optional info bar (rank, recent form, venue).
 * 🖼️ **Watermark Logos:** Background club logos rendered with a smooth elliptical radial mask to eliminate visible straight edges.
 * ⚙️ **Complete 3-Tab Visual Editor (`ha-form`):** Organized into 3 compact tabs (*General*, *Appearance & Logos*, *Cards & Links*) with a live team preview banner, one-click renamed-entity repair, and a visual color picker — no mandatory YAML editing.
 * 🔒 **100% Local & Secure:** Zero external CDN calls - Lit is a tracked npm dependency, bundled in at build time.
@@ -131,6 +132,8 @@ logo_size: medium
 logo_click_action: team_url
 accent_color: default
 default_match_view: auto
+match_card_layout: full
+compact_info_bar: false
 show_title: true
 title: ''
 icon: mdi:basketball
@@ -162,6 +165,8 @@ disable_external_links: false
 | `logo_size` | `string` | `medium` | Team logo size: `small`, `medium`, `large`, or `extra_large`. |
 | `logo_click_action` | `string` | `team_url` | Action on match logos click: `team_url` (official FFBB page), `more-info` (HA dialog), or `none`. |
 | `default_match_view` | `string` | `auto` | Initial match view: `auto` (last match until D+1), `next` (always upcoming), or `last` (last match). |
+| `match_card_layout` | `string` | `full` | Match card layout: `full` (default), `compact_symmetric` (*Face to face*: side-by-side logos, centered date/time/score and status) or `compact_aligned` (*Stacked*: status stripe, one row per team with aligned scores). Both compact layouts have a fixed height of one Home Assistant row (`64 px`) and keep the `<` / `>` match navigation. |
+| `compact_info_bar` | `boolean` | `false` | Compact layouts only: adds a `30 px` bottom bar with your rank, recent form badges and the clickable venue. The bar follows `show_rank`, `show_form` and `show_venue`. |
 | `accent_color` | `string` | `default` | Accent color source: `default` (basketball orange), `theme` (HA primary color), or `custom`. |
 | `custom_accent_color` | `string` | `""` | Custom HEX color code when `accent_color: custom` (e.g., `#1e88e5`). |
 | `show_title` | `boolean` | `true` | Toggles the card title header. |
@@ -180,8 +185,8 @@ disable_external_links: false
 | `colored_stats` | `boolean` | `false` | Applies semantic colors to the Datas card gauges (win % green above 50%, accent at 50%, red below 50%; points conceded in neutral gray). By default, all 3 gauges use the accent color. |
 | `standings_title` | `string` | `""` | Custom title for the Standings card (defaults to translated "Standings" if left blank). |
 | `standings_icon` | `string` | `mdi:format-list-numbered` | Icon displayed beside the Standings card title. |
-| `show_form` | `boolean` | `true` | Displays recent form streak indicator (last 5 games). |
-| `colored_form` | `boolean` | `false` | Colors wins in green and losses in red on the Match card's recent form line. |
+| `show_form` | `boolean` | `true` | Displays the recent form (last 5 games) as square badges, followed by the current streak (e.g. `2W`). |
+| `colored_form` | `boolean` | `false` | Colors the recent form badges: wins in green, losses in red (draws keep their own color). By default, badges are neutral with white letters. |
 | `show_venue` | `boolean` | `true` | Displays venue details with GPS navigation link in footer. |
 | `show_watermark` | `boolean` | `true` | Shows faded team logo watermarks in background. |
 | `show_calendar_logos` | `boolean` | `true` | Shows a small team logo per row in the season calendar modal. |

@@ -7,6 +7,7 @@ import {
   applyLegacyDisplayMode,
   engagementId,
   findStandingById,
+  isCompactMatchLayout,
   isValidCssColor,
   resolveAccentColor,
   resolveEntities,
@@ -950,6 +951,27 @@ class FFBBCardEditor extends LitElement {
   _buildMatchViewSchema() {
     return [
       {
+        name: "match_card_layout",
+        label: this._t("editor.match_card_layout", "Match card layout"),
+        default: "full",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "full", label: this._t("editor.match_layout_full", "Full (default)") },
+              {
+                value: "compact_symmetric",
+                label: this._t("editor.match_layout_compact_symmetric", "Compact — Face to face"),
+              },
+              {
+                value: "compact_aligned",
+                label: this._t("editor.match_layout_compact_aligned", "Compact — Stacked"),
+              },
+            ],
+          },
+        },
+      },
+      {
         name: "default_match_view",
         label: this._t("editor.default_match_view", "Initial view"),
         default: "auto",
@@ -991,7 +1013,7 @@ class FFBBCardEditor extends LitElement {
       {
         name: "custom_team_name",
         label: this._t("editor.custom_team_name", "Custom name for my team"),
-        helper: this._t("editor.custom_team_name_helper", "Leave blank to keep official FFBB team name"),
+        helper: this._t("editor.custom_team_name_helper", "This card only. To change it everywhere, use the FFBB Tracker integration settings."),
         selector: { text: {} },
       },
       {
@@ -1166,6 +1188,10 @@ class FFBBCardEditor extends LitElement {
   _renderActivePanel(visible) {
     const visibleCount = Number(visible.match) + Number(visible.stats) + Number(visible.standings);
 
+    const compactMatch = isCompactMatchLayout(this._config);
+    const showFormControls = visible.match && (!compactMatch || Boolean(this._config.compact_info_bar));
+    const showVenueControls = visible.match && (!compactMatch || Boolean(this._config.compact_info_bar));
+
     if (this._activeTab === "appearance") {
       return html`
         <div class="editor-panel" role="tabpanel">
@@ -1177,10 +1203,10 @@ class FFBBCardEditor extends LitElement {
             </div>
             ${this._renderForm(this._buildColorSchema(), "color")}
             ${this._renderColorPicker()}
-            ${(visible.match && this._config.show_form !== false) || visible.stats
+            ${(showFormControls && this._config.show_form !== false) || visible.stats
               ? html`
                   <div class="editor-switch-list">
-                    ${visible.match && this._config.show_form !== false
+                    ${showFormControls && this._config.show_form !== false
                       ? this._renderSwitchRow({
                           key: "colored_form",
                           label: this._t("editor.colored_form", "Colorize recent form"),
@@ -1203,7 +1229,7 @@ class FFBBCardEditor extends LitElement {
                     <ha-icon icon="mdi:shield-account"></ha-icon>
                     <span>${this._t("editor.logo_section", "Logos")}</span>
                   </div>
-                  ${visible.match ? this._renderForm(this._buildLogoSizeSchema(), "logo") : nothing}
+                  ${visible.match && !compactMatch ? this._renderForm(this._buildLogoSizeSchema(), "logo") : nothing}
                   <div class="editor-switch-list">
                     ${visible.match
                       ? html`
@@ -1370,29 +1396,40 @@ class FFBBCardEditor extends LitElement {
                 </div>
                 ${this._renderForm(this._buildMatchViewSchema(), "match_view")}
                 <div class="editor-switch-list">
-                  ${this._renderSwitchRow({
-                    key: "show_title",
-                    label: this._t("editor.show_title", "Show title"),
-                  })}
-                  ${this._config.show_title !== false
-                    ? html`
-                        <div class="editor-sub-form">
-                          ${this._renderForm(this._buildMatchTitleSchema(), "match_title")}
-                        </div>
-                      `
+                  ${compactMatch
+                    ? this._renderSwitchRow({
+                        key: "compact_info_bar",
+                        label: this._t("editor.compact_info_bar", "Show info bar (rank, form, venue)"),
+                      })
+                    : html`
+                        ${this._renderSwitchRow({
+                          key: "show_title",
+                          label: this._t("editor.show_title", "Show title"),
+                        })}
+                        ${this._config.show_title !== false
+                          ? html`
+                              <div class="editor-sub-form">
+                                ${this._renderForm(this._buildMatchTitleSchema(), "match_title")}
+                              </div>
+                            `
+                          : nothing}
+                        ${this._renderSwitchRow({
+                          key: "show_header",
+                          label: this._t("editor.show_header", "Show header / Round"),
+                        })}
+                      `}
+                  ${showFormControls
+                    ? this._renderSwitchRow({
+                        key: "show_form",
+                        label: this._t("editor.show_form", "Show recent form"),
+                      })
                     : nothing}
-                  ${this._renderSwitchRow({
-                    key: "show_header",
-                    label: this._t("editor.show_header", "Show header / Round"),
-                  })}
-                  ${this._renderSwitchRow({
-                    key: "show_form",
-                    label: this._t("editor.show_form", "Show recent form"),
-                  })}
-                  ${this._renderSwitchRow({
-                    key: "show_venue",
-                    label: this._t("editor.show_venue", "Show venue"),
-                  })}
+                  ${showVenueControls
+                    ? this._renderSwitchRow({
+                        key: "show_venue",
+                        label: this._t("editor.show_venue", "Show venue"),
+                      })
+                    : nothing}
                 </div>
               </div>
             `

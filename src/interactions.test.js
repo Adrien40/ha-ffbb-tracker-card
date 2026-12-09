@@ -2349,7 +2349,7 @@ describe("form letters: instance language read, card language shown", () => {
     });
 
     expect(footerChars.map((c) => c.text).join("")).toBe("LWWW");
-    expect(header).toContain("(1L)");
+    expect(header).toContain("1L");
     expect(pills.map((p) => `${p.char}:${p.label}:${p.kind}`)).toEqual([
       "L:Loss:badge-loss",
       "W:Win:badge-win",
@@ -2376,8 +2376,8 @@ describe("form letters: instance language read, card language shown", () => {
     document.body.appendChild(el);
     await el.updateComplete;
 
-    expect(el.shadowRoot.querySelectorAll(".footer-form .form-char")).toHaveLength(0);
-    expect(el.shadowRoot.querySelector(".footer-form .form-sequence").textContent.trim()).toBe("D-V-N-V");
+    expect(el.shadowRoot.querySelectorAll(".footer-form .form-badge-chip.form-char-plain")).toHaveLength(4);
+    expect(el.shadowRoot.querySelector(".footer-form .form-sequence").textContent.trim()).toBe("DVNV");
   });
 
   it("an English instance's D is a draw, not a loss (whatever the card's language)", async () => {
@@ -2397,7 +2397,7 @@ describe("form letters: instance language read, card language shown", () => {
     });
 
     expect(footerChars.map((c) => c.text).join("")).toBe("DVVV");
-    expect(header).toContain("(1D)");
+    expect(header).toContain("1D");
     expect(pills.map((p) => p.kind)).toEqual(["badge-loss", "badge-win", "badge-win", "badge-win"]);
   });
 
@@ -2410,7 +2410,7 @@ describe("form letters: instance language read, card language shown", () => {
     });
 
     expect(footerChars.map((c) => c.text).join("")).toBe("DVVV");
-    expect(header).toContain("(1D)");
+    expect(header).toContain("1D");
     expect(pills.map((p) => p.kind)).toEqual(["badge-loss", "badge-win", "badge-win", "badge-win"]);
   });
 });
@@ -3434,26 +3434,25 @@ describe("targeted coverage: rare branches", () => {
       return el;
     }
 
-    it("renders plain .form-sequence by default (colored_form: false)", async () => {
+    it("renders plain .form-badge-chip badges by default (colored_form: false)", async () => {
       const el = await mountWithForm("V-D-N");
-      const seq = el.shadowRoot.querySelector(".form-sequence");
-      expect(seq.classList.contains("form-sequence-colored")).toBe(false);
-      expect(seq.textContent.trim()).toBe("V-D-N");
-      expect(el.shadowRoot.querySelectorAll(".form-char")).toHaveLength(0);
+      const seq = el.shadowRoot.querySelector(".form-sequence.form-sequence-badges");
+      expect(seq).not.toBeNull();
+      expect(seq.textContent.trim()).toBe("VDN");
+      expect(el.shadowRoot.querySelectorAll(".form-badge-chip.form-char-plain")).toHaveLength(3);
     });
 
-    it("renders colored per-letter spans when colored_form: true", async () => {
+    it("renders colored per-letter badges when colored_form: true", async () => {
       const el = await mountWithForm("V-D-N", true);
-      const seq = el.shadowRoot.querySelector(".form-sequence.form-sequence-colored");
+      const seq = el.shadowRoot.querySelector(".form-sequence.form-sequence-badges");
       expect(seq).not.toBeNull();
-      expect(seq.textContent.trim()).toBe("V-D-N");
+      expect(seq.textContent.trim()).toBe("VDN");
 
-      const chars = [...seq.querySelectorAll(".form-char")];
+      const chars = [...seq.querySelectorAll(".form-badge-chip")];
       expect(chars.map((c) => c.textContent.trim())).toEqual(["V", "D", "N"]);
       expect(chars[0].classList.contains("form-char-win")).toBe(true);
       expect(chars[1].classList.contains("form-char-loss")).toBe(true);
       expect(chars[2].classList.contains("form-char-draw")).toBe(true);
-      expect(seq.querySelectorAll(".form-sep")).toHaveLength(2);
     });
   });
 });

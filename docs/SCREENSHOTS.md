@@ -2,7 +2,7 @@
 
 # 📸 Screenshots
 
-A visual tour of **FFBB Tracker Card v1.3.0** rendered with real FFBB teams (**Basket Landes SASP** in Wonderligue, **Paris Basketball** and **Élan Béarnais Pau-Lacq-Orthez** in U18 Élite). Back to the [main README](../README.md).
+A visual tour of **FFBB Tracker Card v1.4.0** rendered with real FFBB teams (**Basket Landes SASP** in Wonderligue, **Paris Basketball** and **Élan Béarnais Pau-Lacq-Orthez** in U18 Élite). Back to the [main README](../README.md).
 
 ---
 
@@ -72,3 +72,39 @@ Compact 3-tab UI editor (*General*, *Appearance & Logos*, *Cards & Links*) with 
 <p align="center">
   <img src="screenshots/en/06-visual-editor.png" alt="3-tab visual configuration editor">
 </p>
+
+---
+
+## 7. Compact Mobile Match Cards (`match_card_layout`)
+
+2 fixed-height (`64 px` / `1 HA row`) compact Match layouts designed for mobile dashboards and stacked multi-team views, with an optional `30 px` info bar (`compact_info_bar: true`):
+
+* **Compact — Face to face (`compact_symmetric`)** — side-by-side logos (`48 px`), 3-line team names, centered date/time/score + status pill, and `<` / `>` chevrons.
+* **Compact — Stacked (`compact_aligned`)** — left status stripe, stacked team rows (`24 px` logos), aligned scores/time, status pill, and `<` / `>` chevrons.
+
+The four cards in the screenshot, from left to right and top to bottom:
+
+* **Top left** — *Face to face*, **next match** (`default_match_view: next`) with the info bar: rank badge, recent form, venue and opponent rank. Form badges are colored (`colored_form: true`).
+* **Bottom left** — *Stacked*, `default_match_view: last` with the info bar, colored form and a solid metallic rank badge (`rank_badge_style: solid`). With `last`, the card switches to the upcoming match from the day before kickoff, which is why a **Game day** badge appears here.
+* **Top right** — *Face to face*, **last match** without the info bar (`compact_info_bar: false`, the default): only the match itself, final score and **WIN** badge.
+* **Bottom right** — *Stacked*, **last match** (final score and **LOSS** badge) with the info bar, on the **Home Assistant light theme**. Recent form uses the default **neutral badges** (white letters on dark in the dark theme, dark letters on light here); turn on `colored_form: true` to get green wins and red losses, as in the two cards on the left.
+
+The info bar (rank, form, venue) follows `show_rank`, `show_form` and `show_venue`, so a bar with nothing to show is hidden. In the visual editor, pick the layout under *Match card layout* in the *General* tab and toggle *Show info bar*.
+
+<p align="center">
+  <img src="screenshots/en/07-compact-cards.png" alt="Compact mobile match card layouts: Face to face and Stacked">
+</p>
+
+---
+
+## 8. Animated Preview
+
+The animated GIF at the top of the [main README](../README.md) is a guided tour of the card's interactions, recorded in a loop with real FFBB data:
+
+1. **Last match** — default (non-colored) recent form, then the cursor hovers a team logo.
+2. **Next match** — the `>` chevron switches to the upcoming match; hovering the kickoff time shows the Google Calendar tooltip, hovering the venue shows the Google Maps tooltip.
+3. **Season schedule** — a tap on the round header opens the full pool calendar; it scrolls, opens a past round and steps through the rounds with `<` / `>`.
+4. **Standings** — a tap on a rank badge opens the pool standings, scrolls, then closes.
+5. **Recent form** — a tap on the form opens the last 5 matches with the active streak, then closes; the `<` chevron brings back the first view for a seamless loop.
+
+The GIF is generated at default settings (full layout, neutral form badges). The compact layouts are shown in the static screenshots above.

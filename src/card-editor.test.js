@@ -250,7 +250,7 @@ describe("card-editor.js Tab 1 (General), 3-card switches & smart hiding", () =>
   it("renders entity + 3 card visibility switches and match options cleanly with compact switches", async () => {
     const el = await mountEditor();
     expect(fieldNames(el, "entity")).toEqual(["entity"]);
-    expect(fieldNames(el, "match_view")).toEqual(["default_match_view"]);
+    expect(fieldNames(el, "match_view")).toEqual(["match_card_layout", "default_match_view"]);
     expect(fieldNames(el, "match_title")).toEqual(["title", "icon"]);
     expect(switchKeys(el)).toEqual([
       "show_match_card",

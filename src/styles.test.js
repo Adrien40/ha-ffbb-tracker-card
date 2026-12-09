@@ -279,7 +279,7 @@ describe("styles.js -- v0.7.0 theme, CSS fallback, and layout hardening", () => 
     expect(declarationsFor(".form-badge-pill")["min-width"]).toBe("0");
     expect(declarationsFor(".footer-form").display).toBeUndefined();
     expect(declarationsFor(".form-sequence")["letter-spacing"]).toBe("3px");
-    expect(declarationsFor(".form-streak")["margin-left"]).toBe("0.25em");
+    expect(declarationsFor(".form-streak")["margin-left"]).toBe("6px");
     expect(declarationsFor(".form-char")).toEqual({});
     expect(declarationsFor(".form-char-win").color).toBe("var(--success-color, #43a047)");
     expect(declarationsFor(".form-char-loss").color).toBe("var(--error-color, #e53935)");

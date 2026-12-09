@@ -26,6 +26,8 @@ export const DEFAULT_CONFIG = {
   show_rank: true,
   rank_badge_style: "outline",
   show_match_card: true,
+  match_card_layout: "full",
+  compact_info_bar: false,
   show_stats_card: false,
   show_standings_card: false,
   stats_title: "",

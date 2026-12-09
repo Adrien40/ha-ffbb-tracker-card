@@ -59,7 +59,7 @@ export const cardStyles = css`
     top: -10%;
     width: 60%;
     max-width: 210px;
-    opacity: 0.08;
+    opacity: 0.12;
     pointer-events: none;
     z-index: 0;
     border-radius: 24%;
@@ -622,9 +622,48 @@ export const cardStyles = css`
     color: var(--secondary-text-color);
     opacity: 0.55;
   }
+  .form-sequence-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    letter-spacing: 0;
+    vertical-align: middle;
+  }
+  .form-badge-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    line-height: 1;
+    letter-spacing: 0;
+    border-radius: 5px;
+    font-weight: 800;
+    font-size: 0.85em;
+  }
+  .form-streak-sep {
+    margin-left: 6px;
+    color: var(--primary-text-color);
+    opacity: 0.9;
+    font-size: 1.15em;
+    line-height: 1;
+    font-weight: 900;
+    vertical-align: middle;
+  }
   .form-streak {
-    margin-left: 0.25em;
-    opacity: 0.85;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 20px;
+    padding: 0 7px;
+    margin-left: 6px;
+    border-radius: 5px;
+    background: var(--secondary-background-color, rgba(127, 127, 127, 0.16));
+    color: var(--primary-text-color);
+    font-weight: 700;
+    font-size: 0.85em;
+    line-height: 1;
+    vertical-align: middle;
   }
   .form-preview-tag {
     margin-left: 4px;
@@ -638,6 +677,7 @@ export const cardStyles = css`
     align-items: center;
     justify-content: center;
     font-size: 0.85em;
+    font-weight: 500;
     position: relative;
     z-index: 1;
     color: var(--secondary-text-color);
@@ -698,8 +738,11 @@ export const cardStyles = css`
     transform: scale(0.97);
   }
   .footer-venue.clickable:hover .venue-text {
-    text-decoration: underline;
     color: var(--primary-text-color);
+  }
+  .footer-venue.clickable:hover ha-icon {
+    color: var(--ffbb-accent-color, #ff6b00);
+    transform: scale(1.08);
   }
   .modal-backdrop {
     position: absolute;
@@ -1043,5 +1086,435 @@ export const cardStyles = css`
   @keyframes fadeIn {
     from { opacity: 0; }
     to { opacity: 1; }
+  }
+
+  /* Compact mobile match card layouts (fixed 64px row + optional 30px footer) */
+  .compact-match-card {
+    overflow: hidden;
+  }
+  .compact-main {
+    height: 64px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+  }
+  .compact-chevron {
+    width: 22px;
+    height: 36px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    color: var(--secondary-text-color);
+    background: transparent;
+    --mdc-icon-size: 20px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .compact-chevron:hover:not(.disabled) {
+    color: var(--ffbb-accent-color, #ff6b00);
+    background: rgba(127, 127, 127, 0.12);
+  }
+  .compact-chevron.disabled {
+    opacity: 0.28;
+    cursor: default;
+    pointer-events: none;
+  }
+  .compact-vs-grid {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+  }
+  .compact-side {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .compact-side-right {
+    justify-content: flex-end;
+    text-align: right;
+  }
+  .compact-logo-box {
+    background: #ffffff;
+    border-radius: 22%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    transition: transform 0.15s ease;
+  }
+  .compact-logo-box.clickable {
+    cursor: pointer;
+  }
+  .compact-logo-box.clickable:hover {
+    transform: scale(1.06);
+  }
+  .compact-symmetric .compact-logo-box {
+    width: 48px;
+    height: 48px;
+    padding: 4px;
+  }
+  .compact-aligned .compact-logo-box {
+    width: 24px;
+    height: 24px;
+    padding: 2px;
+    border-radius: 24%;
+  }
+  .compact-team-name {
+    font-size: 0.88em;
+    font-weight: 600;
+    line-height: 15px;
+    color: var(--primary-text-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .compact-symmetric .compact-team-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    line-height: 13px;
+    max-height: 39px;
+  }
+  .compact-team-name.is-opponent {
+    font-weight: 500;
+    color: var(--secondary-text-color);
+  }
+  .compact-center-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex-shrink: 0;
+    padding: 0 6px;
+    gap: 1px;
+    border-radius: 8px;
+    transition: background-color 0.15s ease;
+  }
+  .compact-center-meta.clickable,
+  .compact-aligned-right.clickable,
+  .compact-aligned.clickable {
+    cursor: pointer;
+  }
+  .compact-center-meta.clickable:hover,
+  .compact-aligned-right.clickable:hover {
+    background: var(--secondary-background-color, rgba(127, 127, 127, 0.1));
+  }
+  .compact-meta-top {
+    height: 13px;
+    line-height: 13px;
+    font-size: 0.76em;
+    font-weight: 700;
+    color: var(--secondary-text-color);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .compact-meta-main {
+    height: 22px;
+    line-height: 22px;
+    font-size: 1.3em;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary-text-color);
+    white-space: nowrap;
+  }
+  .compact-meta-bottom {
+    height: 15px;
+    line-height: 15px;
+    font-size: 0.76em;
+    font-weight: 600;
+    color: var(--secondary-text-color);
+    white-space: nowrap;
+    text-transform: capitalize;
+  }
+  .compact-date-accent {
+    color: var(--ffbb-accent-color, #ff6b00);
+  }
+  .compact-res-win {
+    color: var(--success-color, #43a047);
+  }
+  .compact-res-loss {
+    color: var(--error-color, #db4437);
+  }
+  .compact-res-draw,
+  .compact-status-warn {
+    color: var(--warning-color, #ffa600);
+  }
+  .compact-res-badge,
+  .compact-res-badge.badge-win,
+  .compact-res-badge.badge-loss,
+  .compact-res-badge.badge-draw,
+  .compact-res-badge.badge-gameday,
+  .compact-res-badge.badge-postponed,
+  .compact-res-badge.badge-pending,
+  .compact-res-badge.badge-live {
+    position: static;
+    top: auto;
+    left: auto;
+    transform: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: auto;
+    max-width: none;
+    font-size: 0.64em;
+    padding: 2px 6.5px;
+    margin: 1px 0 0;
+    line-height: 1.15;
+    letter-spacing: 0.42px;
+    white-space: nowrap;
+  }
+  .compact-res-badge.badge-live .live-dot {
+    width: 5px;
+    height: 5px;
+  }
+  .compact-live-label {
+    color: #ef5350;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .compact-live-label .live-dot {
+    width: 6px;
+    height: 6px;
+    background: #ef5350;
+  }
+  .compact-aligned {
+    gap: 4px;
+  }
+  .compact-status-stripe {
+    position: absolute;
+    left: 0;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--ffbb-accent-color, #ff6b00);
+  }
+  .compact-status-stripe.stripe-win {
+    background: var(--success-color, #43a047);
+  }
+  .compact-status-stripe.stripe-loss {
+    background: var(--error-color, #db4437);
+  }
+  .compact-status-stripe.stripe-live {
+    background: #ef5350;
+  }
+  .compact-status-stripe.stripe-muted {
+    background: var(--secondary-text-color, #9b9b9b);
+  }
+  .compact-aligned-teams {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  .compact-aligned-row {
+    height: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .compact-aligned-row .compact-team-name {
+    font-size: 0.94em;
+  }
+  .compact-aligned-right {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 2px 0;
+    border-radius: 8px;
+  }
+  .compact-aligned-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 1px;
+    text-align: right;
+  }
+  .compact-aligned-meta.is-post {
+    gap: 7px;
+  }
+  .compact-aligned-scores {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .compact-score-num {
+    height: 24px;
+    line-height: 24px;
+    font-size: 1.3em;
+    font-weight: 600;
+    color: var(--primary-text-color);
+  }
+  .compact-score-num.score-mine {
+    color: var(--ffbb-accent-color, #ff6b00);
+    font-weight: 900;
+  }
+  .compact-footer {
+    height: 30px;
+    padding: 0 31px;
+    box-sizing: border-box;
+    border-top: 1px solid var(--divider-color, rgba(255, 255, 255, 0.1));
+    display: grid;
+    grid-template-columns: 46.5% minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78em;
+  }
+  .compact-footer-left {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 3vw, 24px);
+    min-width: 0;
+    justify-self: start;
+  }
+  .compact-footer-right {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+  }
+  .compact-footer .rank-badge {
+    height: 20px;
+    line-height: 18px;
+    padding: 0 7px;
+    font-size: 0.92em;
+    margin: 0;
+    box-sizing: border-box;
+  }
+  .compact-form-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    height: 20px;
+    border-radius: 6px;
+    background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
+    color: var(--secondary-text-color);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .compact-form-pill.is-badges {
+    background: transparent;
+    padding: 0;
+    gap: 4px;
+  }
+  .compact-form-pill:hover {
+    filter: brightness(1.12);
+  }
+  .compact-form-sep {
+    opacity: 0.45;
+  }
+  .compact-form-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 4px;
+    font-weight: 800;
+    font-size: 0.88em;
+  }
+  .form-badge-chip.form-char-win,
+  .compact-form-chip.form-char-win {
+    background: rgba(67, 160, 71, 0.22);
+    color: #81c784;
+  }
+  .form-badge-chip.form-char-loss,
+  .compact-form-chip.form-char-loss {
+    background: rgba(219, 68, 55, 0.22);
+    color: #e57373;
+  }
+  .form-badge-chip.form-char-draw,
+  .compact-form-chip.form-char-draw {
+    background: rgba(255, 166, 0, 0.22);
+    color: #ffb74d;
+  }
+  .form-badge-chip.form-char-plain,
+  .compact-form-chip.form-char-plain {
+    background: var(--secondary-background-color, rgba(127, 127, 127, 0.16));
+    color: var(--primary-text-color);
+    transition: color 0.15s ease;
+  }
+  .footer-form.clickable:hover .form-char-plain,
+  .compact-form-pill:hover .form-char-plain {
+    color: var(--ffbb-accent-color, #ff6b00);
+  }
+  .compact-venue {
+    min-width: 0;
+    max-width: 100%;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 500;
+    color: var(--secondary-text-color);
+    height: 20px;
+  }
+  .compact-venue.clickable {
+    cursor: pointer;
+  }
+  .compact-venue.clickable:hover {
+    color: var(--primary-text-color);
+  }
+  .compact-venue ha-icon {
+    --mdc-icon-size: 14px;
+    color: var(--secondary-text-color);
+    flex-shrink: 0;
+    transition: color 0.15s ease, transform 0.15s ease;
+  }
+  .compact-venue.clickable:hover ha-icon {
+    color: var(--ffbb-accent-color, #ff6b00);
+    transform: scale(1.08);
+  }
+  .compact-venue-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .compact-chevron:focus-visible,
+  .compact-logo-box.clickable:focus-visible,
+  .compact-center-meta.clickable:focus-visible,
+  .compact-aligned-right.clickable:focus-visible,
+  .compact-form-pill:focus-visible,
+  .compact-venue.clickable:focus-visible {
+    outline: 2px solid var(--ffbb-accent-color, #ff6b00);
+    outline-offset: 1px;
+  }
+  .compact-modal-root .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    padding: 16px;
+  }
+  .compact-modal-root .modal-card {
+    max-width: 480px;
+    max-height: min(82vh, 540px);
   }
 `;
