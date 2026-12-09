@@ -1,6 +1,6 @@
-var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,It=Symbol(),Fa=new WeakMap,ze=class{constructor(e,t,o){if(this._$cssResult$=!0,o!==It)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o,t=this.t;if(lt&&e===void 0){let o=t!==void 0&&t.length===1;o&&(e=Fa.get(t)),e===void 0&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),o&&Fa.set(t,e))}return e}toString(){return this.cssText}},Pa=a=>new ze(typeof a=="string"?a:a+"",void 0,It),ee=(a,...e)=>{let t=a.length===1?a[0]:e.reduce((o,n,s)=>o+(r=>{if(r._$cssResult$===!0)return r.cssText;if(typeof r=="number")return r;throw Error("Value passed to 'css' function must be a 'css' function result: "+r+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(n)+a[s+1],a[0]);return new ze(t,a,It)},Ba=(a,e)=>{if(lt)a.adoptedStyleSheets=e.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(let t of e){let o=document.createElement("style"),n=it.litNonce;n!==void 0&&o.setAttribute("nonce",n),o.textContent=t.cssText,a.appendChild(o)}},Rt=lt?a=>a:a=>a instanceof CSSStyleSheet?(e=>{let t="";for(let o of e.cssRules)t+=o.cssText;return Pa(t)})(a):a;var{is:$n,defineProperty:kn,getOwnPropertyDescriptor:Sn,getOwnPropertyNames:An,getOwnPropertySymbols:Cn,getPrototypeOf:En}=Object,ne=globalThis,Ua=ne.trustedTypes,Tn=Ua?Ua.emptyScript:"",Ln=ne.reactiveElementPolyfillSupport,Oe=(a,e)=>a,zt={toAttribute(a,e){switch(e){case Boolean:a=a?Tn:null;break;case Object:case Array:a=a==null?a:JSON.stringify(a)}return a},fromAttribute(a,e){let t=a;switch(e){case Boolean:t=a!==null;break;case Number:t=a===null?null:Number(a);break;case Object:case Array:try{t=JSON.parse(a)}catch{t=null}}return t}},Ha=(a,e)=>!$n(a,e),ja={attribute:!0,type:String,converter:zt,reflect:!1,useDefault:!1,hasChanged:Ha};Symbol.metadata??(Symbol.metadata=Symbol("metadata")),ne.litPropertyMetadata??(ne.litPropertyMetadata=new WeakMap);var te=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??(this.l=[])).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=ja){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){let o=Symbol(),n=this.getPropertyDescriptor(e,o,t);n!==void 0&&kn(this.prototype,e,n)}}static getPropertyDescriptor(e,t,o){let{get:n,set:s}=Sn(this.prototype,e)??{get(){return this[t]},set(r){this[t]=r}};return{get:n,set(r){let c=n?.call(this);s?.call(this,r),this.requestUpdate(e,c,o)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??ja}static _$Ei(){if(this.hasOwnProperty(Oe("elementProperties")))return;let e=En(this);e.finalize(),e.l!==void 0&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(Oe("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(Oe("properties"))){let t=this.properties,o=[...An(t),...Cn(t)];for(let n of o)this.createProperty(n,t[n])}let e=this[Symbol.metadata];if(e!==null){let t=litPropertyMetadata.get(e);if(t!==void 0)for(let[o,n]of t)this.elementProperties.set(o,n)}this._$Eh=new Map;for(let[t,o]of this.elementProperties){let n=this._$Eu(t,o);n!==void 0&&this._$Eh.set(n,t)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){let t=[];if(Array.isArray(e)){let o=new Set(e.flat(1/0).reverse());for(let n of o)t.unshift(Rt(n))}else e!==void 0&&t.push(Rt(e));return t}static _$Eu(e,t){let o=t.attribute;return o===!1?void 0:typeof o=="string"?o:typeof e=="string"?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??(this._$EO=new Set)).add(e),this.renderRoot!==void 0&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){let e=new Map,t=this.constructor.elementProperties;for(let o of t.keys())this.hasOwnProperty(o)&&(e.set(o,this[o]),delete this[o]);e.size>0&&(this._$Ep=e)}createRenderRoot(){let e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return Ba(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??(this.renderRoot=this.createRenderRoot()),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,o){this._$AK(e,o)}_$ET(e,t){let o=this.constructor.elementProperties.get(e),n=this.constructor._$Eu(e,o);if(n!==void 0&&o.reflect===!0){let s=(o.converter?.toAttribute!==void 0?o.converter:zt).toAttribute(t,o.type);this._$Em=e,s==null?this.removeAttribute(n):this.setAttribute(n,s),this._$Em=null}}_$AK(e,t){let o=this.constructor,n=o._$Eh.get(e);if(n!==void 0&&this._$Em!==n){let s=o.getPropertyOptions(n),r=typeof s.converter=="function"?{fromAttribute:s.converter}:s.converter?.fromAttribute!==void 0?s.converter:zt;this._$Em=n;let c=r.fromAttribute(t,s.type);this[n]=c??this._$Ej?.get(n)??c,this._$Em=null}}requestUpdate(e,t,o,n=!1,s){if(e!==void 0){let r=this.constructor;if(n===!1&&(s=this[e]),o??(o=r.getPropertyOptions(e)),!((o.hasChanged??Ha)(s,t)||o.useDefault&&o.reflect&&s===this._$Ej?.get(e)&&!this.hasAttribute(r._$Eu(e,o))))return;this.C(e,t,o)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(e,t,{useDefault:o,reflect:n,wrapped:s},r){o&&!(this._$Ej??(this._$Ej=new Map)).has(e)&&(this._$Ej.set(e,r??t??this[e]),s!==!0||r!==void 0)||(this._$AL.has(e)||(this.hasUpdated||o||(t=void 0),this._$AL.set(e,t)),n===!0&&this._$Em!==e&&(this._$Eq??(this._$Eq=new Set)).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(t){Promise.reject(t)}let e=this.scheduleUpdate();return e!=null&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??(this.renderRoot=this.createRenderRoot()),this._$Ep){for(let[n,s]of this._$Ep)this[n]=s;this._$Ep=void 0}let o=this.constructor.elementProperties;if(o.size>0)for(let[n,s]of o){let{wrapped:r}=s,c=this[n];r!==!0||this._$AL.has(n)||c===void 0||this.C(n,void 0,s,c)}}let e=!1,t=this._$AL;try{e=this.shouldUpdate(t),e?(this.willUpdate(t),this._$EO?.forEach(o=>o.hostUpdate?.()),this.update(t)):this._$EM()}catch(o){throw e=!1,this._$EM(),o}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&(this._$Eq=this._$Eq.forEach(t=>this._$ET(t,this[t]))),this._$EM()}updated(e){}firstUpdated(e){}};te.elementStyles=[],te.shadowRootOptions={mode:"open"},te[Oe("elementProperties")]=new Map,te[Oe("finalized")]=new Map,Ln?.({ReactiveElement:te}),(ne.reactiveElementVersions??(ne.reactiveElementVersions=[])).push("2.1.2");var Pe=globalThis,Va=a=>a,ct=Pe.trustedTypes,qa=ct?ct.createPolicy("lit-html",{createHTML:a=>a}):void 0,Xa="$lit$",se=`lit$${Math.random().toFixed(9).slice(2)}$`,Za="?"+se,Dn=`<${Za}>`,de=document,Be=()=>de.createComment(""),Ue=a=>a===null||typeof a!="object"&&typeof a!="function",Ht=Array.isArray,Mn=a=>Ht(a)||typeof a?.[Symbol.iterator]=="function",Ot=`[ 	
-\f\r]`,Fe=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,Ga=/-->/g,Wa=/>/g,le=RegExp(`>|${Ot}(?:([^\\s"'>=/]+)(${Ot}*=${Ot}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`,"g"),Ka=/'/g,Ya=/"/g,Qa=/^(?:script|style|textarea|title)$/i,Vt=a=>(e,...t)=>({_$litType$:a,strings:e,values:t}),l=Vt(1),ys=Vt(2),vs=Vt(3),pe=Symbol.for("lit-noChange"),h=Symbol.for("lit-nothing"),Ja=new WeakMap,ce=de.createTreeWalker(de,129);function eo(a,e){if(!Ht(a)||!a.hasOwnProperty("raw"))throw Error("invalid template strings array");return qa!==void 0?qa.createHTML(e):e}var Nn=(a,e)=>{let t=a.length-1,o=[],n,s=e===2?"<svg>":e===3?"<math>":"",r=Fe;for(let c=0;c<t;c++){let i=a[c],u,g,p=-1,m=0;for(;m<i.length&&(r.lastIndex=m,g=r.exec(i),g!==null);)m=r.lastIndex,r===Fe?g[1]==="!--"?r=Ga:g[1]!==void 0?r=Wa:g[2]!==void 0?(Qa.test(g[2])&&(n=RegExp("</"+g[2],"g")),r=le):g[3]!==void 0&&(r=le):r===le?g[0]===">"?(r=n??Fe,p=-1):g[1]===void 0?p=-2:(p=r.lastIndex-g[2].length,u=g[1],r=g[3]===void 0?le:g[3]==='"'?Ya:Ka):r===Ya||r===Ka?r=le:r===Ga||r===Wa?r=Fe:(r=le,n=void 0);let d=r===le&&a[c+1].startsWith("/>")?" ":"";s+=r===Fe?i+Dn:p>=0?(o.push(u),i.slice(0,p)+Xa+i.slice(p)+se+d):i+se+(p===-2?c:d)}return[eo(a,s+(a[t]||"<?>")+(e===2?"</svg>":e===3?"</math>":"")),o]},je=class a{constructor({strings:e,_$litType$:t},o){let n;this.parts=[];let s=0,r=0,c=e.length-1,i=this.parts,[u,g]=Nn(e,t);if(this.el=a.createElement(u,o),ce.currentNode=this.el.content,t===2||t===3){let p=this.el.content.firstChild;p.replaceWith(...p.childNodes)}for(;(n=ce.nextNode())!==null&&i.length<c;){if(n.nodeType===1){if(n.hasAttributes())for(let p of n.getAttributeNames())if(p.endsWith(Xa)){let m=g[r++],d=n.getAttribute(p).split(se),_=/([.?@])?(.*)/.exec(m);i.push({type:1,index:s,name:_[2],strings:d,ctor:_[1]==="."?Pt:_[1]==="?"?Bt:_[1]==="@"?Ut:we}),n.removeAttribute(p)}else p.startsWith(se)&&(i.push({type:6,index:s}),n.removeAttribute(p));if(Qa.test(n.tagName)){let p=n.textContent.split(se),m=p.length-1;if(m>0){n.textContent=ct?ct.emptyScript:"";for(let d=0;d<m;d++)n.append(p[d],Be()),ce.nextNode(),i.push({type:2,index:++s});n.append(p[m],Be())}}}else if(n.nodeType===8)if(n.data===Za)i.push({type:2,index:s});else{let p=-1;for(;(p=n.data.indexOf(se,p+1))!==-1;)i.push({type:7,index:s}),p+=se.length-1}s++}}static createElement(e,t){let o=de.createElement("template");return o.innerHTML=e,o}};function xe(a,e,t=a,o){if(e===pe)return e;let n=o!==void 0?t._$Co?.[o]:t._$Cl,s=Ue(e)?void 0:e._$litDirective$;return n?.constructor!==s&&(n?._$AO?.(!1),s===void 0?n=void 0:(n=new s(a),n._$AT(a,t,o)),o!==void 0?(t._$Co??(t._$Co=[]))[o]=n:t._$Cl=n),n!==void 0&&(e=xe(a,n._$AS(a,e.values),n,o)),e}var Ft=class{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){let{el:{content:t},parts:o}=this._$AD,n=(e?.creationScope??de).importNode(t,!0);ce.currentNode=n;let s=ce.nextNode(),r=0,c=0,i=o[0];for(;i!==void 0;){if(r===i.index){let u;i.type===2?u=new He(s,s.nextSibling,this,e):i.type===1?u=new i.ctor(s,i.name,i.strings,this,e):i.type===6&&(u=new jt(s,this,e)),this._$AV.push(u),i=o[++c]}r!==i?.index&&(s=ce.nextNode(),r++)}return ce.currentNode=de,n}p(e){let t=0;for(let o of this._$AV)o!==void 0&&(o.strings!==void 0?(o._$AI(e,o,t),t+=o.strings.length-2):o._$AI(e[t])),t++}},He=class a{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,o,n){this.type=2,this._$AH=h,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=o,this.options=n,this._$Cv=n?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode,t=this._$AM;return t!==void 0&&e?.nodeType===11&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=xe(this,e,t),Ue(e)?e===h||e==null||e===""?(this._$AH!==h&&this._$AR(),this._$AH=h):e!==this._$AH&&e!==pe&&this._(e):e._$litType$!==void 0?this.$(e):e.nodeType!==void 0?this.T(e):Mn(e)?this.k(e):this._(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==h&&Ue(this._$AH)?this._$AA.nextSibling.data=e:this.T(de.createTextNode(e)),this._$AH=e}$(e){let{values:t,_$litType$:o}=e,n=typeof o=="number"?this._$AC(e):(o.el===void 0&&(o.el=je.createElement(eo(o.h,o.h[0]),this.options)),o);if(this._$AH?._$AD===n)this._$AH.p(t);else{let s=new Ft(n,this),r=s.u(this.options);s.p(t),this.T(r),this._$AH=s}}_$AC(e){let t=Ja.get(e.strings);return t===void 0&&Ja.set(e.strings,t=new je(e)),t}k(e){Ht(this._$AH)||(this._$AH=[],this._$AR());let t=this._$AH,o,n=0;for(let s of e)n===t.length?t.push(o=new a(this.O(Be()),this.O(Be()),this,this.options)):o=t[n],o._$AI(s),n++;n<t.length&&(this._$AR(o&&o._$AB.nextSibling,n),t.length=n)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){let o=Va(e).nextSibling;Va(e).remove(),e=o}}setConnected(e){this._$AM===void 0&&(this._$Cv=e,this._$AP?.(e))}},we=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,o,n,s){this.type=1,this._$AH=h,this._$AN=void 0,this.element=e,this.name=t,this._$AM=n,this.options=s,o.length>2||o[0]!==""||o[1]!==""?(this._$AH=Array(o.length-1).fill(new String),this.strings=o):this._$AH=h}_$AI(e,t=this,o,n){let s=this.strings,r=!1;if(s===void 0)e=xe(this,e,t,0),r=!Ue(e)||e!==this._$AH&&e!==pe,r&&(this._$AH=e);else{let c=e,i,u;for(e=s[0],i=0;i<s.length-1;i++)u=xe(this,c[o+i],t,i),u===pe&&(u=this._$AH[i]),r||(r=!Ue(u)||u!==this._$AH[i]),u===h?e=h:e!==h&&(e+=(u??"")+s[i+1]),this._$AH[i]=u}r&&!n&&this.j(e)}j(e){e===h?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??"")}},Pt=class extends we{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===h?void 0:e}},Bt=class extends we{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==h)}},Ut=class extends we{constructor(e,t,o,n,s){super(e,t,o,n,s),this.type=5}_$AI(e,t=this){if((e=xe(this,e,t,0)??h)===pe)return;let o=this._$AH,n=e===h&&o!==h||e.capture!==o.capture||e.once!==o.once||e.passive!==o.passive,s=e!==h&&(o===h||n);n&&this.element.removeEventListener(this.name,this,o),s&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}},jt=class{constructor(e,t,o){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=o}get _$AU(){return this._$AM._$AU}_$AI(e){xe(this,e)}};var In=Pe.litHtmlPolyfillSupport;In?.(je,He),(Pe.litHtmlVersions??(Pe.litHtmlVersions=[])).push("3.3.3");var to=(a,e,t)=>{let o=t?.renderBefore??e,n=o._$litPart$;if(n===void 0){let s=t?.renderBefore??null;o._$litPart$=n=new He(e.insertBefore(Be(),s),s,void 0,t??{})}return n._$AI(a),n};var Ve=globalThis,J=class extends te{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){var t;let e=super.createRenderRoot();return(t=this.renderOptions).renderBefore??(t.renderBefore=e.firstChild),e}update(e){let t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=to(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return pe}};J._$litElement$=!0,J.finalized=!0,Ve.litElementHydrateSupport?.({LitElement:J});var Rn=Ve.litElementPolyfillSupport;Rn?.({LitElement:J});(Ve.litElementVersions??(Ve.litElementVersions=[])).push("4.2.2");var ao={name:"ha-ffbb-tracker-card",version:"1.3.0",private:!0,type:"module",description:"Tooling for ha-ffbb-tracker-card.js: unit tests for the pure helper functions, a linter for all card JS, and the esbuild bundle that produces dist/ha-ffbb-tracker-card.js.",license:"GPL-3.0-only",repository:{type:"git",url:"git+https://github.com/Adrien40/ha-ffbb-tracker-card.git"},homepage:"https://github.com/Adrien40/ha-ffbb-tracker-card#readme",bugs:{url:"https://github.com/Adrien40/ha-ffbb-tracker-card/issues"},scripts:{build:"node build.mjs",watch:"node build.mjs --watch",test:"vitest run","test:coverage":"vitest run --coverage","test:dist":"vitest run --config vitest.dist.config.js",lint:"eslint src/ scripts/",typecheck:"tsc -p tsconfig.json",check:"npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run test:dist",screenshots:"node scripts/generate-screenshots.mjs","preview-gif":"node scripts/generate-preview-gif.mjs"},devDependencies:{"@eslint/js":"^10.0.1","@vitest/coverage-v8":"^5.1.2",esbuild:"^0.28.0",eslint:"^10.10.0",gifenc:"^1.0.3",globals:"^17.12.0","happy-dom":"^21.0.4",pngjs:"^7.0.0",typescript:"^7.0.2",vitest:"^5.0.1"},dependencies:{lit:"^3.3.3"}};var qe=ao.version;var he={custom_team_name:"",logo_size:"medium",logo_click_action:"team_url",default_match_view:"auto",accent_color:"default",custom_accent_color:"",show_title:!0,title:"",icon:"mdi:basketball",show_header:!0,show_rank:!0,rank_badge_style:"outline",show_match_card:!0,show_stats_card:!1,show_standings_card:!1,stats_title:"",stats_icon:"mdi:chart-donut",show_stats_details:!0,colored_stats:!1,standings_title:"",standings_icon:"mdi:format-list-numbered",standings_popup_detailed:!1,show_form:!0,colored_form:!1,show_venue:!0,show_watermark:!0,show_calendar_logos:!0,show_standings_logos:!0,disable_external_links:!1};var oo={nextOpponent:["prochain_match_adversaire","next_match_opponent"],nextDate:["prochain_match_date","next_match_date"],nextLocation:["prochain_match_lieu","next_match_location"],nextVenue:["prochain_match_terrain","next_match_venue","next_match_venue_type"],lastScore:["dernier_match_score","last_match_score"],lastOpponent:["dernier_match_adversaire","last_match_opponent"],lastResult:["dernier_match_resultat","last_match_result"],lastDate:["dernier_match_date","last_match_date"],poule:["poule","pool"],rank:["classement","rank"],rankEvolution:["classement_evolution","rank_evolution"],form:["forme_recente","recent_form","form"]},no={matchInProgress:["match_en_cours","match_in_progress"]},qt=["prochain_match","next_match","dernier_match","last_match","classement","rank","poule","pool","forme_recente","recent_form","form","game_day","jour_de_match","match_en_cours","match_in_progress","changement_de_phase_probable","phase_change_suspected"],Ps=new RegExp(`^(sensor|binary_sensor)\\.([a-z0-9_]+?)_(${qt.join("|")})`),dt="ffbb_tracker",On={nextOpponent:"next_match_opponent",nextDate:"next_match_date",nextLocation:"next_match_location",nextVenue:"next_match_venue_type",lastScore:"last_match_score",lastOpponent:"last_match_opponent",lastResult:"last_match_result",lastDate:"last_match_date",poule:"poule",rank:"rank",rankEvolution:"rank_evolution",form:"form",matchInProgress:"match_in_progress"},so=new Map(Object.entries(On).map(([a,e])=>[e,a]));var Fn=["win","loss","draw"],C="/local/community/ha-ffbb-tracker-card/brand/icon.png";function pt(a){return typeof a=="string"?a:typeof a=="number"?String(a):""}function L(a){return typeof a=="number"&&Number.isFinite(a)?String(a):typeof a=="string"?a.trim():""}function ke(a,e){let t=L(e);return!t||!Array.isArray(a)?null:a.find(o=>o&&L(o.engagement_id)===t)||null}var ro={fr:{win:"V",loss:"D",draw:"N"},en:{win:"W",loss:"L",draw:"D"}};function Wt(a){let e=String(a??"").trim().toLowerCase();return e?e.replace(/_/g,"-").split("-")[0]:""}function Kt(a,e){let t=String(a??"").trim().toUpperCase();if(!t)return null;let o=Wt(e);if(o){let n=ro[o]||ro.en,s=Object.keys(n).find(r=>n[r]===t);if(s)return s}return t==="V"||t==="W"?"win":t==="L"?"loss":t==="N"?"draw":t==="D"?o?null:"loss":null}function Yt(a,e){return Kt(a,e)??"draw"}function Ge(a,e,t){let o=Wt(e);return!o||typeof a!="string"||!t?a:a.split("-").map(n=>{let s=Kt(n,o);return s&&t[s]||n}).join("-")}function ht(a,e,t){let o=Wt(e);if(!o||typeof a!="string"||!t)return a;let n=/^(\d+)\s*([A-Za-z])$/.exec(a.trim());if(!n)return a;let s=Kt(n[2],o);return s?`${n[1]}${t[s]||n[2]}`:a}function We(a,e=""){if(typeof a?.is_home=="boolean")return{isHomeMyTeam:a.is_home,isAwayMyTeam:!a.is_home};let t=L(e),o=L(a?.home_engagement_id),n=L(a?.away_engagement_id);return{isHomeMyTeam:!!t&&o===t,isAwayMyTeam:!!t&&n===t}}function Se(a,e,t=null){if(!a||!e)return null;let o=Un(a,e),n=Pn(a,e,t);if(!n||!o)return o;let s={};for(let r of Object.keys(o))s[r]=n[r]??o[r];return s}function po(a){let e=a?.entities;if(!e||typeof e!="object")return"";let t=a?.states??{};return Object.keys(e).filter(o=>o.startsWith("sensor.")&&e[o]?.platform===dt&&!!t[o]).sort()[0]??""}function Pn(a,e,t){let o=t?.[a];if(!t||!o?.device_id||o.platform&&o.platform!==dt)return null;let n={},s=!1;for(let[r,c]of Object.entries(t)){if(c?.device_id!==o.device_id||c.platform&&c.platform!==dt)continue;let i=so.get(c.translation_key);i&&e[r]&&(n[i]=e[r],s=!0)}return s?n:null}function Bn(a,e,t){let o=s=>{for(let r of s)if(t[r])return t[r];return null},n={};for(let[s,r]of Object.entries(oo))n[s]=o(r.map(c=>`${a}${c}`));for(let[s,r]of Object.entries(no))n[s]=o(r.map(c=>`${e}${c}`));return n}function Un(a,e){let t=a.slice(a.indexOf(".")+1),o=[];for(let r=1;r<t.length;r++)if(t[r]==="_"&&qt.some(c=>t.startsWith(c,r+1))){let c=t.slice(0,r);o.push([`sensor.${c}_`,`binary_sensor.${c}_`])}if(o.length===0){let r=t.lastIndexOf("_"),c=r>0?t.slice(0,r):t;o.push([`sensor.${c}_`,`binary_sensor.${c}_`])}let n=null,s=-1;for(let[r,c]of o){let i=Bn(r,c,e),u=Object.values(i).filter(Boolean).length;u>s&&(n=i,s=u)}return n}function U(a){return/^exempt(?:[\s-]+\d+)?$/.test(String(a??"").trim().toLowerCase())}function jn(a,e){let t=ke(e,a);return t?t.position??t.rank??null:null}function ye(a,e){if(a==null||a===""||typeof a=="boolean"||isNaN(Number(a)))return null;let t=parseInt(a,10);if(!Number.isFinite(t)||t<=0)return null;if(e==="fr")return t===1?"1er":`${t}e`;let o=t%10,n=t%100;return o===1&&n!==11?`${t}st`:o===2&&n!==12?`${t}nd`:o===3&&n!==13?`${t}rd`:`${t}th`}function Ke(a,e){if(typeof a!="string")return null;let t=a.match(/^\s*(\d+)\s*-\s*(\d+)\s*$/);if(!t)return null;let[,o,n]=t;return e?{my:o,opponent:n,mineFirst:!0}:{my:n,opponent:o,mineFirst:!1}}function Hn(a,e,t){let o=r=>/^\d+$/.test(String(r??"").trim())?Number(r):null,n=o(e?.team_score),s=o(e?.opponent_score);if(n===null||s===null){let r=typeof a=="string"?a.match(/^\s*(\d+)\s*-\s*(\d+)\s*$/):null;if(!r)return a;n=Number(r[1]),s=Number(r[2])}return t?`${n} - ${s}`:`${s} - ${n}`}function ut(a,e,t){let o=ke(e,a);if(!o)return null;for(let n of t)if(o[n]){let s=B(o[n]);if(s)return s}return null}function Vn(a){if(!Array.isArray(a)||a.length<2)return a;let e=a.map(t=>{let o=parseInt(String(t?.round??"").trim(),10);return Number.isFinite(o)?o:null});return e.some(t=>t===null)||new Set(e).size!==e.length?a:a.map((t,o)=>({m:t,r:e[o]})).sort((t,o)=>t.r-o.r).map(t=>t.m)}function Jt(a,e){return Vn(qn(a,e))}function qn(a,e){let t=a?.poule?.attributes?.calendar||a?.poule?.attributes?.matches||a?.poule?.attributes?.schedule;if(Array.isArray(t)&&t.length>0)return t;let o=a?.nextDate?.attributes?.calendar||a?.nextDate?.attributes?.matches;if(Array.isArray(o)&&o.length>0)return o;let n=a?.rank?.attributes?.calendar||a?.rank?.attributes?.matches;if(Array.isArray(n)&&n.length>0)return n;let s=e?.attributes?.calendar||e?.attributes?.matches;return Array.isArray(s)&&s.length>0?s:[]}function B(a){if(!a||typeof a!="string")return null;let e=a.trim();return e.startsWith("http://")||e.startsWith("https://")||e.startsWith("/local/")||e.startsWith("/api/")?e:e.startsWith("/")?`https://competitions.ffbb.com${e}`:null}function Xt(a){let e=o=>{if(typeof o!="string"||!o.trim())return!1;try{return new Intl.DateTimeFormat("en-US",{timeZone:o.trim()}),!0}catch{return!1}},t=a?.locale?.time_zone;if(t==="server"){let o=a?.config?.time_zone;return e(o)?o.trim():void 0}if(t!=="local"&&e(t))return t.trim()}function ve(a,e){let t=new Intl.DateTimeFormat("en-US",{timeZone:e,year:"numeric",month:"numeric",day:"numeric"}).formatToParts(a),o=n=>Number(t.find(s=>s.type===n)?.value);return Math.round(Date.UTC(o("year"),o("month")-1,o("day"))/864e5)}function Zt(a){if(!a||a==="unknown"||a==="unavailable")return null;let e=new Date(a);return isNaN(e.getTime())?null:e}function io(a,e=new Date,t=void 0){let o=Zt(a);return o?ve(o,t)===ve(e,t):!1}function ho(a,e=new Date,t=void 0){let o=Zt(a);return o?e.getTime()>=o.getTime()&&ve(e,t)<=ve(o,t)+1:!1}function Gn(a,e=new Date,t=void 0){let o=Zt(a);return o?ve(e,t)>=ve(o,t)-1:!1}var Qt=3;function ea(a){let e=Number(a?.nextDate?.attributes?.result_grace_hours);return Number.isFinite(e)&&e>0?e:Qt}var uo=a=>a?a.score?String(a.score):a.home_score!=null&&a.away_score!=null?`${a.home_score} - ${a.away_score}`:"":"",$e=a=>!!(a&&(a.is_played||uo(a))),ae=a=>Date.parse(a?.date??a?.datetime);function ft(a,e=new Date,t=Qt){if(!a||a.is_exempt||$e(a))return!1;let o=ae(a);return Number.isNaN(o)?!1:e.getTime()-o>t*36e5}function lo(a,e=new Date,t=void 0){if(!Array.isArray(a))return-1;let o=-1,n=-1/0;for(let s=0;s<a.length;s++){let r=a[s],c=r?.date??r?.datetime;if(r&&!$e(r)&&c&&ho(c,e,t)){let i=ae(r),u=Number.isFinite(i)?i:-1/0;(o===-1||u>=n)&&(o=s,n=u)}}return o}function Wn(a){let e=-1,t=-1/0;for(let o=0;o<a.length;o++){let n=ae(a[o]);Number.isFinite(n)&&(e===-1||n>=t)&&(e=o,t=n)}return e!==-1?e:a.length-1}function Kn(a){if(!Array.isArray(a))return-1;let e=-1,t=-1/0;for(let o=0;o<a.length;o++){if(!$e(a[o]))continue;let n=ae(a[o]),s=Number.isFinite(n)?n:-1/0;(e===-1||s>=t)&&(e=o,t=s)}return e}function ta(a,e=new Date,t=Qt){if(!Array.isArray(a))return-1;let o=r=>!!r?.is_exempt,n=r=>{let c=-1,i=1/0;return a.forEach((u,g)=>{if(!r(u))return;let p=ae(u),m=Number.isFinite(p)?p:1/0;(c===-1||m<i)&&(c=g,i=m)}),c},s=n(r=>!o(r)&&!$e(r)&&!ft(r,e,t));return s!==-1?s:n(r=>!o(r)&&!$e(r))}function co(a,e,t){if(!Array.isArray(a)||!Number.isInteger(e)||e<0||e>=a.length)return-1;let o=a.map((c,i)=>i),n=o.filter(c=>Number.isFinite(ae(a[c]))),s=[...n].sort((c,i)=>ae(a[c])-ae(a[i])||c-i);n.forEach((c,i)=>{o[c]=s[i]});let r=o.indexOf(e)+(t==="prev"?-1:1);return r>=0&&r<o.length?o[r]:-1}function Yn(a,{matchNumber:e,dateStr:t}={}){if(!Array.isArray(a))return-1;let o=String(e??"").trim();if(o){let s=a.findIndex(r=>String(r?.match_number??"").trim()===o);if(s!==-1)return s}let n=Date.parse(t);return Number.isNaN(n)?-1:a.findIndex(s=>ae(s)===n)}function Jn({defaultView:a="auto",manualView:e=null,isLive:t=!1,lastDate:o=null,hasLastScore:n=!1,hasLastMatch:s=!0,nextDate:r=null,hasNextMatch:c=!1,nextIsStale:i=!1,now:u=new Date,timeZone:g=void 0}={}){return t||!s?!1:e!==null?e==="last":a==="next"?!1:a==="last"?!(!n||c&&!i&&Gn(r,u,g)):!!(n&&(i||ho(o,u,g)))}var Xn=["match","standings","both"];function K(a){return a&&a!=="unknown"&&a!=="unavailable"?a:""}function aa(a){return Xn.includes(a?.display_mode)?a.display_mode:"match"}function gt(a){if(!a||typeof a!="object")return{};if(a.show_match_card!==void 0||a.show_stats_card!==void 0||a.show_standings_card!==void 0||!a.display_mode)return a;let t=aa(a);return{...a,show_match_card:t!=="standings",show_stats_card:!1,show_standings_card:t!=="match"}}function ue(a){if(a?.show_match_card!==void 0||a?.show_stats_card!==void 0||a?.show_standings_card!==void 0)return{match:a?.show_match_card!==!1,stats:!!a?.show_stats_card,standings:!!a?.show_standings_card};let t=aa(a);return{match:t!=="standings",stats:!1,standings:t!=="match"}}var Zn=3,Qn=3,es=3,ts=2;function as(a){let e=Number.isFinite(a)&&a>0?a:0;return es+Math.ceil(e/ts)}function fo({config:a,standings:e}={}){let t=ue(a),o=Array.isArray(e)?e.length:0,n=0;return t.match&&(n+=Zn),t.stats&&(n+=Qn),t.standings&&(n+=as(o)),n||1}function mt(a){return Array.isArray(a)?[...a].sort((e,t)=>{let o=n=>{let s=parseInt(n?.position??n?.rank,10);return isNaN(s)?999:s};return o(e)-o(t)}):[]}function os(a,e){return typeof CSS<"u"&&typeof CSS.supports=="function"?CSS.supports(a,e):null}var ns=/^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(rgb|rgba|hsl|hsla)\(\s*[\d.]+%?(deg)?\s*[,\s]\s*[\d.]+%?\s*[,\s]\s*[\d.]+%?(\s*[,/]\s*[\d.]+%?)?\s*\))$/i;function Ye(a,e=os){if(typeof a!="string")return!1;let t=a.trim();if(!t||/[;{}<>\\"']/.test(t))return!1;let o=e("color",t);return typeof o=="boolean"?o:ns.test(t)}function oa(a){let e=a?.accent_color||"default";return e==="theme"?"var(--primary-color)":e==="custom"&&Ye(a?.custom_accent_color)?a.custom_accent_color.trim():"#ff6b00"}function go(a,e){if(a==="12"||a==="am_pm")return!0;if(a==="24"||a==="twenty_four")return!1;let t=a==="system"?void 0:e;try{let o=new Intl.DateTimeFormat(t,{hour:"numeric"}).resolvedOptions();return typeof o.hour12=="boolean"?o.hour12:o.hourCycle==="h12"||o.hourCycle==="h11"}catch{return!1}}function na(a,e="en-US",{hour12:t,timeZone:o}={}){if(!a||a==="unknown"||a==="unavailable")return null;let n=new Date(a);if(isNaN(n.getTime()))return null;let s=typeof t=="boolean"?{hour:t?"numeric":"2-digit",minute:"2-digit",hourCycle:t?"h12":"h23"}:{hour:"2-digit",minute:"2-digit"},r=(c,i)=>({weekday:n.toLocaleDateString(c,{weekday:"short",timeZone:i}),day:n.toLocaleDateString(c,{day:"numeric",month:"short",timeZone:i}),time:n.toLocaleTimeString(c,{...s,timeZone:i})});try{return r(e||"en-US",o)}catch{try{return r(e||"en-US",void 0)}catch{return r("en-US",void 0)}}}function Gt({isHome:a=!0,isMyTeam:e=a,teamId:t="",entities:o={},opponentSensor:n=null,selectedEntity:s=null}={}){let r=(c,i)=>{if(!c||typeof c!="object")return null;for(let u of i)if(c[u]){let g=B(c[u]);if(g)return g}return null};if(e){let c=r(n?.attributes,["team_url","team_link"]);if(c)return c;let i=[s,o?.nextDate,o?.lastDate,o?.rank];for(let p of i){let m=r(p?.attributes,["team_url","team_link"]);if(m)return m}let u=o?.rank?.attributes?.standings||s?.attributes?.standings,g=ut(t,u,["team_url","url","link"]);if(g)return g}else{let c=r(n?.attributes,["opponent_url","opponent_team_url","opponent_link"]);if(c)return c;let i=o?.rank?.attributes?.standings||s?.attributes?.standings,u=ut(t,i,["team_url","url","link"]);if(u)return u}return null}function _t({teamId:a="",matchLogo:e=null,isMyTeam:t=!1,myTeamLogo:o=null,nextOpponentId:n="",nextOpponentLogo:s=null,lastOpponentId:r="",lastOpponentLogo:c=null,standings:i=null}={}){let u=B(e);if(u)return u;let g=B(o);if(t&&g&&g!==C)return g;let p=L(a);if(p){if(L(n)===p){let d=B(s);if(d)return d}if(L(r)===p){let d=B(c);if(d)return d}let m=ut(p,i,["team_logo_url","opponent_logo_url","logo_url","logo","team_logo","club_logo","crest","image","image_url","badge"]);if(m)return m}return t&&g?g:C}function mo({entities:a={},config:e={},manualView:t=null,matchIndex:o=null,states:n={},lang:s="fr",locale:r=null,hour12:c=void 0,t:i=(d,_="")=>_,isPreview:u=!1,now:g=new Date,instanceLanguage:p="",timeZone:m=void 0}={}){let d=E=>!!(E&&E!=="unknown"&&E!=="unavailable"),_=!!(a.matchInProgress&&a.matchInProgress.state==="on"),f=a.lastScore?.state,S=d(f),v=a.nextDate?.state,I=d(v),z=S||d(a.lastOpponent?.state)||d(a.lastDate?.state),A=I||d(a.nextOpponent?.state),k=e.entity&&n?n[e.entity]:null,b=Jt(a,k),T=Array.isArray(b)&&b.length>0,w=T?Kn(b):-1,D=ea(a),N=T?ta(b,g,D):-1,H=T&&N===-1&&lo(b,g,m)===-1&&!I&&S&&!_&&t===null&&e.default_match_view!=="next"||Jn({defaultView:e.default_match_view||"auto",manualView:t,isLive:_,lastDate:a.lastDate?.state,hasLastScore:S,hasLastMatch:z,nextDate:v,hasNextMatch:I,nextIsStale:!!a.nextDate?.attributes?.is_stale&&Date.parse(v)<Date.parse(a.lastDate?.state),now:g,timeZone:m}),V=T&&!_&&!H&&t===null&&e.default_match_view!=="next"&&typeof o!="number"?lo(b,g,m):-1,q=typeof o=="number"&&!_?o:V!==-1?V:null,j=E=>T?Yn(b,{matchNumber:a[E]?.attributes?.match_number,dateStr:a[E]?.state}):-1,F=(E,Me)=>E!==-1?E:Me,O=j("lastDate"),y=j("nextDate"),M=F(O,w),Z=F(y,N),Q=T?Wn(b):0,R;typeof q=="number"&&T?R=Math.max(0,Math.min(q,b.length-1)):t==="last"?R=M!==-1?M:0:t==="next"?R=Z!==-1?Z:Q:H?R=M!==-1?M:0:R=Z!==-1?Z:Q;let x=typeof q=="number"&&T&&!!b[R]?b[R]:null,P=x?$e(x):H,No=!_&&(T&&b.length>1||z&&A),Ze=T&&b.length>1,ha=Ze?co(b,R,"prev"):-1,ua=Ze?co(b,R,"next"):-1,Io=Ze?ha!==-1:!P,Ro=Ze?ua!==-1:P,fa=x?x.date??x.datetime:null,zo=!P&&!_&&(x?!!(fa&&io(fa,g,m)):I&&io(v,g,m)),ga=a.poule?.attributes?.team||"",ma=pt(e.custom_team_name).trim(),yt=ma||ga||i("card.unknown_team","My team"),fe=L(a.poule?.attributes?.engagement_id),$,re,ie,Ee,Te,Qe,et,tt,at,ot,Le,vt,ge,G,W=P?a.lastOpponent:a.nextOpponent,nt=W?.state;if(x){let E=x.home_team||"",Me=x.away_team||"",{isHomeMyTeam:wn}=We(x,fe);$=wn,re=$?Me:E;let Dt=L(x.home_engagement_id),Mt=L(x.away_engagement_id);ie=$?Mt:Dt;let oe=Ne=>a[Ne]?.attributes,Ea=L(oe("nextOpponent")?.opponent_engagement_id),Ta=L(oe("lastOpponent")?.opponent_engagement_id),yn=oe("nextOpponent")?.team_logo_url||oe("lastOpponent")?.team_logo_url||oe("nextDate")?.team_logo_url||oe("lastDate")?.team_logo_url||null,La=a.rank?.attributes?.standings,Da=P?R===M:R===Z,Ma=Da?B(W?.attributes?.opponent_logo_url):null,Na=(Ne,Ie,Nt,be)=>{let Re=_t({teamId:be?fe:Ie,matchLogo:Nt,isMyTeam:be,myTeamLogo:yn,nextOpponentId:Ea,nextOpponentLogo:oe("nextOpponent")?.opponent_logo_url,lastOpponentId:Ta,lastOpponentLogo:oe("lastOpponent")?.opponent_logo_url,standings:La});return Re===C&&!be&&!U(Ne)&&Ma?Ma:Re},Ia=Na(E,Dt,x.home_logo||x.home_team_logo,$),Ra=Na(Me,Mt,x.away_logo||x.away_team_logo,!$);Ee=$?Ia:Ra,Te=$?Ra:Ia;let za=(Ne,Ie,Nt,be)=>{if(!be&&U(Ne))return null;let Re=B(Nt);if(Re)return Re;if(be)return Gt({isHome:!0,teamId:fe,entities:a,opponentSensor:W,selectedEntity:k});if(Da){let rt=B(W?.attributes?.opponent_url);if(rt)return rt}for(let[rt,vn]of[[a.nextOpponent,Ea],[a.lastOpponent,Ta]])if(Ie&&vn===Ie){let Oa=B(rt?.attributes?.opponent_url);if(Oa)return Oa}return ut(Ie,La,["team_url","url","link"])};Qe=za(E,Dt,x.home_url,$),et=za(Me,Mt,x.away_url,!$),tt=x.gym_name||"",at=x.gym_city||"",ot=x.formatted_address||"",Le=x.date??x.datetime??null,vt=String(x.round??""),ge=!!x.is_stale,G=!!x.is_exempt||U(re)}else re=d(nt)?nt:i("card.unknown_opponent","Opponent"),ie=L(W?.attributes?.opponent_engagement_id),$=P?a.lastScore?.attributes?.is_home??a.lastDate?.attributes?.is_home??!0:a.nextVenue?.state==="home"||a.nextOpponent?.attributes?.is_home===!0,Ee=B(W?.attributes?.team_logo_url)||C,Te=B(W?.attributes?.opponent_logo_url)||C,Qe=Gt({isHome:$,teamId:$?fe:ie,entities:a,opponentSensor:W,selectedEntity:k}),et=Gt({isHome:!$,teamId:$?ie:fe,entities:a,opponentSensor:W,selectedEntity:k}),vt=P?a.lastDate?.attributes?.round||"":a.nextDate?.attributes?.round||"",P?(tt=a.lastDate?.attributes?.gym_name||"",at=a.lastDate?.attributes?.gym_city||"",ot=a.lastDate?.attributes?.formatted_address||""):(tt=a.nextLocation?.attributes?.gym_name||a.nextOpponent?.attributes?.gym_name||"",at=a.nextLocation?.attributes?.gym_city||a.nextOpponent?.attributes?.gym_city||"",ot=a.nextLocation?.attributes?.formatted_address||a.nextOpponent?.attributes?.formatted_address||""),Le=P?a.lastDate?.state:a.nextDate?.state,ge=!!a.nextDate?.attributes?.is_stale,G=!P&&(!!a.nextDate?.attributes?.is_exempt||U(nt));G&&(re=i("card.exempt","Bye"),ie="",$?et=null:Qe=null);let Oo=$?yt:re,Fo=$?re:yt,Po=$?Ee:Te,Bo=$?Te:Ee,_a=G?null:W?.entity_id,Uo=$?e.entity:_a,jo=$?_a:e.entity,Ho=K(a.poule?.attributes?.competition),Vo=K(a.poule?.state),qo=na(Le,r||s,{hour12:c,timeZone:m}),De={win:i("card.form_letter_win","W"),loss:i("card.form_letter_loss","L"),draw:i("card.form_letter_draw","D")},ba=ht(a.form?.attributes?.current_streak||"",p,De),st=a.form?.state,$t=d(st)?Ge(st,p,De):st,me=d($t),Go=me?$t:u?Ge("V-V-D-V-N","fr",De):"",Wo=me?String(st):u?"V-V-D-V-N":"",xa=me?p:"fr",Ko=Wo.split("-").filter(Boolean).map(E=>({result:Yt(E,xa),label:Ge(E,xa,De)})),Yo=me?ba:u?ht("2V","fr",De):"",Jo=e.show_form&&(me||u),Xo=!!e.colored_form,Zo=!!e.show_venue&&T&&b.some(E=>E&&(E.gym_name||E.gym_city)),Qo=e.show_title!==!1,kt=pt(e.title).trim(),_e=i("card.default_title","Next match");_?_e=i("card.live_title","Live match"):P?_e=!!x&&w!==-1&&R!==w?i("card.played_title","Played match"):i("card.last_title","Last match"):G?_e=i("card.exempt_title","Bye week"):ge&&(_e=i("card.postponed_title","Postponed match"));let en=kt?`${kt} \u2022 ${_e}`:_e,tn=e.icon!==void 0?e.icon:"mdi:basketball",an=`logo-box-${e.logo_size||"medium"}`,on=aa(e),nn=ue(e),sn=pt(e.stats_title).trim()||i("card.stats_title","Team stats"),rn=e.stats_icon!==void 0?e.stats_icon:"mdi:chart-donut",ln=e.show_stats_details!==!1,cn=!!e.colored_stats,dn=pt(e.standings_title).trim()||i("card.standings_title","Standings"),pn=e.standings_icon!==void 0?e.standings_icon:"mdi:format-list-numbered",wa=e.show_rank!==!1,St=a.rank?.state,ya=d(St)?St:null,va=G?null:jn(ie,a.rank?.attributes?.standings),At=ye(ya,s),Ct=ye(va,s),Et=$?At:Ct,Tt=$?Ct:At;u&&wa&&(!Et&&($||!G)&&(Et=ye($?2:5,s)),!Tt&&(!$||!G)&&(Tt=ye($?5:2,s)));let $a=x||(!P&&y!==-1?b[y]:null),ka=!!$a&&!P&&!_&&!ge&&!G&&ft($a,g,D),Lt=!!e.disable_external_links,hn=!Lt&&!_&&!P&&!ka&&!ge&&!G&&!!Le,un=!!(e.logo_click_action&&e.logo_click_action!=="none"&&!(Lt&&e.logo_click_action==="team_url")),fn=!Lt,gn=Array.isArray(a.rank?.attributes?.standings)&&a.rank.attributes.standings.length>0,mn=oa(e),Sa=!x||P&&R===M,_n=Sa&&d(a.lastScore?.state)?Hn(a.lastScore.state,a.lastScore.attributes,$):null,Aa=uo(x)||_n||"-",Ca=E=>Fn.includes(E)?E:null,bn=Ca(x?.result)||(Sa?Ca(a.lastResult?.state):null),xn=Ke(Aa,$);return{isValidState:d,isLive:_,lastScoreState:f,hasLastScore:S,nextDateState:v,hasNextMatch:I,hasLastMatchData:z,hasNextMatchData:A,canToggleView:No,canGoPrev:Io,canGoNext:Ro,chevronPrevIndex:ha,chevronNextIndex:ua,currentIndex:R,hasCalendar:T,calendarMatches:b,displayedScore:Aa,displayedResult:bn,scoreParts:xn,isPostMatch:P,isGameDay:zo,currentOpponentSensor:W,officialTeamName:ga,configuredTeamName:ma,teamName:yt,rawOpponent:nt,opponentName:re,teamId:fe,opponentId:ie,isHome:$,teamLogoUrl:Ee,opponentLogoUrl:Te,leftName:Oo,rightName:Fo,leftLogo:Po,rightLogo:Bo,leftUrl:Qe,rightUrl:et,leftEntityId:Uo,rightEntityId:jo,competition:Ho,pouleName:Vo,roundNumber:vt,gymName:tt,gymCity:at,gymAddress:ot,targetDateStr:Le,dateFormatted:qo,formStreak:ba,formSequence:$t,hasValidForm:me,isPreview:u,displayFormSequence:Go,displayFormTokens:Ko,displayFormStreak:Yo,showFormBlock:Jo,coloredForm:Xo,reserveVenueRow:Zo,showTitle:Qo,configuredTitle:kt,titleText:en,titleIcon:tn,displayMode:on,visibleCards:nn,statsTitle:sn,statsIcon:rn,showStatsDetails:ln,coloredStats:cn,standingsTitle:dn,standingsIcon:pn,logoSizeClass:an,showRank:wa,rawUserRank:St,userRankNum:ya,opponentRankNum:va,userRankFormatted:At,opponentRankFormatted:Ct,leftRank:Et,rightRank:Tt,isCalendarClickable:hn,isLogoClickable:un,isVenueClickable:fn,hasStandingsData:gn,accentColor:mn,isStale:ge,isExempt:G,isResultPending:ka}}var _o={card:{not_configured:"Carte non configur\xE9e",default_title:"Prochain match",unknown_team:"Mon \xE9quipe",unknown_opponent:"Adversaire",round:"Journ\xE9e",round_short:"J",live:"En direct",gameday:"Jour de match",postponed:"Report\xE9",postponed_title:"Match report\xE9",exempt:"Exempt",exempt_title:"Journ\xE9e d'exempt",result_pending:"R\xE9sultat en attente",result_pending_short:"En attente",win:"Victoire",loss:"D\xE9faite",draw:"Nul",your_score:"Notre score",home_short:"DOM",away_short:"EXT",opponent_score:"Score adversaire",form:"Forme",preview_example:"exemple",open_maps:"Ouvrir dans Google Maps",add_to_calendar:"Ajouter \xE0 Google Agenda",view_standings:"Voir le classement de la poule",view_form_details:"Voir le d\xE9tail de la forme",view_calendar:"Voir le calendrier complet de la saison",view_previous_match:"Afficher le match pr\xE9c\xE9dent",view_next_match:"Afficher le match suivant",close:"Fermer",view_team:"Voir {team}",standings_title:"Classement",calendar_title:"Calendrier de la saison",form_letter_win:"V",form_letter_loss:"D",form_letter_draw:"N",form_title:"D\xE9tail de la forme r\xE9cente",current_streak:"S\xE9rie en cours",table_team:"\xC9quipe",table_pts:"Pts",table_played:"J",table_wins:"G",table_losses:"P",table_draws:"N",table_group_matches:"Rencontres",table_irregularities:"I",table_penalties:"P\xE9n.",table_forfeits:"For.",table_defaults:"D\xE9f.",table_group_penalties:"P\xE9nalit\xE9s",table_referee:"Arb",table_coach:"Ent",table_group_points:"Points",table_scored:"M",table_conceded:"E",table_diff:"D",table_played_full:"Matchs jou\xE9s",table_wins_full:"Victoires",table_losses_full:"D\xE9faites",table_draws_full:"Matchs nuls",table_irregularities_full:"Irr\xE9gularit\xE9s",table_penalties_full:"P\xE9nalit\xE9s (total)",table_forfeits_full:"Forfaits",table_defaults_full:"D\xE9fauts",table_referee_full:"P\xE9nalit\xE9s arbitrage",table_coach_full:"P\xE9nalit\xE9s entra\xEEneur",table_scored_full:"Points marqu\xE9s",table_conceded_full:"Points encaiss\xE9s",table_diff_full:"Diff\xE9rence de points",no_standings:"Aucune donn\xE9e de classement disponible.",no_calendar:"Aucun calendrier de rencontres disponible.",no_form:"Aucune forme r\xE9cente disponible.",live_title:"Match en direct",played_title:"Match jou\xE9",last_title:"Dernier match",kickoff:"Coup d'envoi",calendar_details:"Match FFBB\xA0: {home} vs {away}",no_card_selected:"Aucune carte s\xE9lectionn\xE9e. Activez au moins une carte dans la configuration.",stats_title:"Datas de l'\xE9quipe",no_stats:"Aucune statistique disponible pour le moment.",stats_wins_label:"de victoires",stats_points_scored:"points marqu\xE9s",stats_points_conceded:"points encaiss\xE9s",stats_per_game:"/ Match",stats_points_diff:"Diff\xE9rence",stats_home_away:"Dom. / Ext."},editor:{entity:"\xC9quipe FFBB (capteur)",team_section:"\xC9quipe FFBB",entity_helper:"S\xE9lectionnez n'importe quel capteur de l'\xE9quipe",entity_missing:"\xAB {entity} \xBB n'existe plus (sans doute renomm\xE9e) : s\xE9lectionnez-la \xE0 nouveau.",entity_suggestion:"Suggestion : {entity}",custom_team_name:"Nom personnalis\xE9 de mon \xE9quipe",custom_team_name_helper:"Laissez vide pour conserver le nom officiel FFBB",logo_section:"Logos",logo_size:"Taille des logos",logo_size_small:"Petite",logo_size_medium:"Moyenne (par d\xE9faut)",logo_size_large:"Grande",logo_size_extra_large:"Tr\xE8s grande",logo_click_action:"Action au clic sur les logos du match",logo_click_action_helper:"Choisit ce qui s'ouvre lorsqu'on clique sur un logo d'\xE9quipe de la carte match.",logo_action_none:"Aucune action",logo_action_team_url:"Page officielle FFBB de l'\xE9quipe",logo_action_more_info:"Fiche d\xE9taill\xE9e (plus d'infos)",default_match_view:"Affichage initial",view_auto:"Dernier match jou\xE9 jusqu'\xE0 J+1",view_next:"Toujours le prochain match",view_last:"Dernier match (prochain match \xE0 J-1)",accent_color:"Couleur d'accentuation",accent_color_default:"Orange Basketball (par d\xE9faut)",accent_color_theme:"Th\xE8me Home Assistant",accent_color_custom:"Couleur personnalis\xE9e",custom_accent_color:"Code couleur personnalis\xE9 (HEX)",custom_accent_color_helper:"Exemple : #1e88e5 ou #ff6b00",custom_accent_color_invalid:"Couleur non valide (les noms de couleurs sont en Anglais : blue, red\u2026) : l'orange par d\xE9faut est utilis\xE9.",show_title:"Afficher le Titre",title:"Titre",title_helper:"Laissez vide pour un titre dynamique par d\xE9faut (\xAB Prochain match \xBB / \xAB Match en direct \xBB / \xAB Dernier match \xBB). Si renseign\xE9, il s'affiche en pr\xE9fixe devant ce titre dynamique.",icon:"Ic\xF4ne",show_header:"Afficher l'En-t\xEAte / Journ\xE9e",ranking_section:"Classement",show_rank:"Afficher le Classement des \xE9quipes",rank_badge_style:"Style des badges de classement",rank_badge_none:"Neutre (sans podium)",rank_badge_outline:"Bordure (or, argent, bronze) \u2014 (par d\xE9faut)",rank_badge_solid:"Plein m\xE9tallique (or, argent, bronze)",standings_popup_detailed:"Classement d\xE9taill\xE9 dans la popup",standings_popup_detailed_helper:"Affiche le tableau complet (m\xEAmes colonnes que la carte classement secondaire) \xE0 la place du tableau simple.",display_mode:"Cartes \xE0 afficher",show_match_card:"Carte Match",show_stats_card:"Carte Datas (Statistiques)",show_standings_card:"Carte Classement",match_card_section:"Carte Match",stats_card_section:"Carte Datas",stats_title:"Titre de la Carte Datas",stats_title_helper:"Laissez vide pour utiliser le titre par d\xE9faut",stats_icon:"Ic\xF4ne de la Carte Datas",show_stats_details:"Afficher les Moyennes, la Diff\xE9rence et le bilan Dom./Ext.",standings_card_section:"Carte Classement",standings_title:"Titre de la Carte Classement",standings_title_helper:"Laissez vide pour utiliser le titre par d\xE9faut",standings_icon:"Ic\xF4ne de la Carte Classement",show_form:"Afficher la Forme r\xE9cente",colored_form:"Colorer la Forme r\xE9cente",colored_stats:"Colorer les Jauges (Carte Datas)",show_venue:"Afficher la Salle",show_watermark:"Logos en transparence en arri\xE8re-plan",show_calendar_logos:"Logos d'\xE9quipe dans les lignes du calendrier",show_standings_logos:"Logos d'\xE9quipe dans les lignes de classement (popup et carte classement)",disable_external_links:"D\xE9sactiver les liens externes",disable_external_links_helper:"Emp\xEAche l'ouverture d'onglets externes (Google Maps, Google Agenda, Pages FFBB). Les fen\xEAtres internes restent actives.",tab_general:"G\xE9n\xE9ral",tab_appearance:"Apparence & Logos",tab_ranking_links:"Cartes & Liens",banner_empty:"S\xE9lectionnez un capteur d'\xE9quipe FFBB ci-dessous pour commencer.",banner_use_suggestion:"Utiliser {entity}",banner_custom_name_badge:"Nom personnalis\xE9",color_section:"Identit\xE9 & Couleurs",color_picker_label:"Choisir une couleur",color_presets_label:"Couleurs rapides",interactions_section:"Interactions & Liens",match_hidden_hint:"Carte match d\xE9sactiv\xE9e : les options propres \xE0 la carte de match sont masqu\xE9es."}};var bo={card:{not_configured:"Card not configured",default_title:"Next match",unknown_team:"My team",unknown_opponent:"Opponent",round:"Round",round_short:"R",live:"Live",gameday:"Game day",postponed:"Postponed",postponed_title:"Postponed match",exempt:"Bye",exempt_title:"Bye week",result_pending:"Result pending",result_pending_short:"Pending",win:"Win",loss:"Loss",draw:"Draw",your_score:"Our score",home_short:"HOME",away_short:"AWAY",opponent_score:"Opponent score",form:"Form",preview_example:"example",open_maps:"Open in Google Maps",add_to_calendar:"Add to Google Calendar",view_standings:"View league standings",view_form_details:"View form details",view_calendar:"View full season schedule",view_previous_match:"Show previous match",view_next_match:"Show next match",close:"Close",view_team:"View {team}",standings_title:"Standings",calendar_title:"Season schedule",form_letter_win:"W",form_letter_loss:"L",form_letter_draw:"D",form_title:"Recent form details",current_streak:"Current streak",table_team:"Team",table_pts:"Pts",table_played:"P",table_wins:"W",table_losses:"L",table_draws:"D",table_group_matches:"Games",table_irregularities:"I",table_penalties:"Pen.",table_forfeits:"Forf.",table_defaults:"Def.",table_group_penalties:"Penalties",table_referee:"Ref",table_coach:"Coach",table_group_points:"Points",table_scored:"F",table_conceded:"A",table_diff:"D",table_played_full:"Games played",table_wins_full:"Wins",table_losses_full:"Losses",table_draws_full:"Draws",table_irregularities_full:"Irregularities",table_penalties_full:"Penalties (total)",table_forfeits_full:"Forfeits",table_defaults_full:"Defaults",table_referee_full:"Referee penalties",table_coach_full:"Coach penalties",table_scored_full:"Points scored (for)",table_conceded_full:"Points conceded (against)",table_diff_full:"Points difference",no_standings:"No standings data available.",no_calendar:"No schedule available.",no_form:"No recent form data available.",live_title:"Live match",played_title:"Played match",last_title:"Last match",kickoff:"Kick-off",calendar_details:"FFBB match: {home} vs {away}",no_card_selected:"No card selected. Enable at least one card in the configuration.",stats_title:"Team stats",no_stats:"No statistics available yet.",stats_wins_label:"wins",stats_points_scored:"points scored",stats_points_conceded:"points conceded",stats_per_game:"/ Game",stats_points_diff:"Points diff",stats_home_away:"Home / Away"},editor:{entity:"FFBB team (sensor)",team_section:"FFBB Team",entity_helper:"Select any sensor belonging to the team",entity_missing:'"{entity}" no longer exists (probably renamed): select it again.',entity_suggestion:"Suggestion: {entity}",custom_team_name:"Custom name for my team",custom_team_name_helper:"Leave blank to keep official FFBB team name",logo_section:"Logos",logo_size:"Team logo size",logo_size_small:"Small",logo_size_medium:"Medium (default)",logo_size_large:"Large",logo_size_extra_large:"Extra Large",logo_click_action:"Action on match logos click",logo_click_action_helper:"Choose what opens when clicking a team logo on the match card.",logo_action_none:"No action",logo_action_team_url:"Official FFBB team page",logo_action_more_info:"Detailed view (more-info)",default_match_view:"Initial view",view_auto:"Last match played until D+1",view_next:"Always upcoming match",view_last:"Last match (upcoming match at D-1)",accent_color:"Accent color",accent_color_default:"Basketball orange (default)",accent_color_theme:"Home Assistant theme",accent_color_custom:"Custom color",custom_accent_color:"Custom color code (HEX)",custom_accent_color_helper:"Example: #1e88e5 or #ff6b00",custom_accent_color_invalid:"Not a valid color: the default orange is used.",show_title:"Show title",title:"Title",title_helper:'Leave blank for a dynamic default title ("Next match" / "Live match" / "Last match"). If filled in, it is shown as a prefix in front of that dynamic title.',icon:"Icon",show_header:"Show header / Round",ranking_section:"Ranking",show_rank:"Show team ranking",rank_badge_style:"Rank badge style",rank_badge_none:"Neutral (no podium)",rank_badge_outline:"Outline (gold, silver, bronze) \u2014 (default)",rank_badge_solid:"Solid metallic (gold, silver, bronze)",standings_popup_detailed:"Detailed standings in popup",standings_popup_detailed_helper:"Show the full table (same columns as the secondary standings card) instead of the simple one.",display_mode:"Cards to display",show_match_card:"Match card",show_stats_card:"Datas card (team stats)",show_standings_card:"Standings card",match_card_section:"Match card",stats_card_section:"Datas card",stats_title:"Datas card title",stats_title_helper:"Leave blank for the default title",stats_icon:"Datas card icon",show_stats_details:"Show averages, point diff and home/away record",standings_card_section:"Standings card",standings_title:"Standings card title",standings_title_helper:"Leave blank for the default title",standings_icon:"Standings card icon",show_form:"Show recent form",colored_form:"Colorize recent form",colored_stats:"Colorize gauges (Datas card)",show_venue:"Show venue",show_watermark:"Transparent background logos",show_calendar_logos:"Team logos in the calendar rows",show_standings_logos:"Team logos in standings rows (popup and standings card)",disable_external_links:"Disable external links",disable_external_links_helper:"Prevents opening external tabs (Google Maps, Google Calendar, FFBB pages). Internal popups stay active.",tab_general:"General",tab_appearance:"Appearance & Logos",tab_ranking_links:"Cards & Links",banner_empty:"Select an FFBB team sensor below to get started.",banner_use_suggestion:"Use {entity}",banner_custom_name_badge:"Custom name",color_section:"Identity & Colors",color_picker_label:"Pick a color",color_presets_label:"Quick colors",interactions_section:"Interactions & Links",match_hidden_hint:"Match card is disabled: match-card-only options are hidden."}};var xo={fr:_o,en:bo};function bt(a){return(a?.locale?.language||a?.language||"en").substring(0,2).toLowerCase()}function Ae(a){return xo[a]||xo.en}function xt(a,e,t=""){if(!a||!e)return t;let o=e.split("."),n=a;for(let s of o){if(!n||typeof n!="object"||!(s in n))return t;n=n[s]}return typeof n=="string"?n:t}var wo=ee`
+var lt=globalThis,ct=lt.ShadowRoot&&(lt.ShadyCSS===void 0||lt.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,It=Symbol(),Ba=new WeakMap,ze=class{constructor(e,t,a){if(this._$cssResult$=!0,a!==It)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o,t=this.t;if(ct&&e===void 0){let a=t!==void 0&&t.length===1;a&&(e=Ba.get(t)),e===void 0&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),a&&Ba.set(t,e))}return e}toString(){return this.cssText}},Ua=o=>new ze(typeof o=="string"?o:o+"",void 0,It),ee=(o,...e)=>{let t=o.length===1?o[0]:e.reduce((a,n,s)=>a+(i=>{if(i._$cssResult$===!0)return i.cssText;if(typeof i=="number")return i;throw Error("Value passed to 'css' function must be a 'css' function result: "+i+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(n)+o[s+1],o[0]);return new ze(t,o,It)},ja=(o,e)=>{if(ct)o.adoptedStyleSheets=e.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(let t of e){let a=document.createElement("style"),n=lt.litNonce;n!==void 0&&a.setAttribute("nonce",n),a.textContent=t.cssText,o.appendChild(a)}},zt=ct?o=>o:o=>o instanceof CSSStyleSheet?(e=>{let t="";for(let a of e.cssRules)t+=a.cssText;return Ua(t)})(o):o;var{is:En,defineProperty:Ln,getOwnPropertyDescriptor:Tn,getOwnPropertyNames:Mn,getOwnPropertySymbols:Nn,getPrototypeOf:Rn}=Object,ne=globalThis,Va=ne.trustedTypes,Dn=Va?Va.emptyScript:"",In=ne.reactiveElementPolyfillSupport,Pe=(o,e)=>o,Pt={toAttribute(o,e){switch(e){case Boolean:o=o?Dn:null;break;case Object:case Array:o=o==null?o:JSON.stringify(o)}return o},fromAttribute(o,e){let t=o;switch(e){case Boolean:t=o!==null;break;case Number:t=o===null?null:Number(o);break;case Object:case Array:try{t=JSON.parse(o)}catch{t=null}}return t}},Ga=(o,e)=>!En(o,e),Ha={attribute:!0,type:String,converter:Pt,reflect:!1,useDefault:!1,hasChanged:Ga};Symbol.metadata??(Symbol.metadata=Symbol("metadata")),ne.litPropertyMetadata??(ne.litPropertyMetadata=new WeakMap);var te=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??(this.l=[])).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=Ha){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){let a=Symbol(),n=this.getPropertyDescriptor(e,a,t);n!==void 0&&Ln(this.prototype,e,n)}}static getPropertyDescriptor(e,t,a){let{get:n,set:s}=Tn(this.prototype,e)??{get(){return this[t]},set(i){this[t]=i}};return{get:n,set(i){let c=n?.call(this);s?.call(this,i),this.requestUpdate(e,c,a)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??Ha}static _$Ei(){if(this.hasOwnProperty(Pe("elementProperties")))return;let e=Rn(this);e.finalize(),e.l!==void 0&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(Pe("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(Pe("properties"))){let t=this.properties,a=[...Mn(t),...Nn(t)];for(let n of a)this.createProperty(n,t[n])}let e=this[Symbol.metadata];if(e!==null){let t=litPropertyMetadata.get(e);if(t!==void 0)for(let[a,n]of t)this.elementProperties.set(a,n)}this._$Eh=new Map;for(let[t,a]of this.elementProperties){let n=this._$Eu(t,a);n!==void 0&&this._$Eh.set(n,t)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){let t=[];if(Array.isArray(e)){let a=new Set(e.flat(1/0).reverse());for(let n of a)t.unshift(zt(n))}else e!==void 0&&t.push(zt(e));return t}static _$Eu(e,t){let a=t.attribute;return a===!1?void 0:typeof a=="string"?a:typeof e=="string"?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??(this._$EO=new Set)).add(e),this.renderRoot!==void 0&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){let e=new Map,t=this.constructor.elementProperties;for(let a of t.keys())this.hasOwnProperty(a)&&(e.set(a,this[a]),delete this[a]);e.size>0&&(this._$Ep=e)}createRenderRoot(){let e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return ja(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??(this.renderRoot=this.createRenderRoot()),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,a){this._$AK(e,a)}_$ET(e,t){let a=this.constructor.elementProperties.get(e),n=this.constructor._$Eu(e,a);if(n!==void 0&&a.reflect===!0){let s=(a.converter?.toAttribute!==void 0?a.converter:Pt).toAttribute(t,a.type);this._$Em=e,s==null?this.removeAttribute(n):this.setAttribute(n,s),this._$Em=null}}_$AK(e,t){let a=this.constructor,n=a._$Eh.get(e);if(n!==void 0&&this._$Em!==n){let s=a.getPropertyOptions(n),i=typeof s.converter=="function"?{fromAttribute:s.converter}:s.converter?.fromAttribute!==void 0?s.converter:Pt;this._$Em=n;let c=i.fromAttribute(t,s.type);this[n]=c??this._$Ej?.get(n)??c,this._$Em=null}}requestUpdate(e,t,a,n=!1,s){if(e!==void 0){let i=this.constructor;if(n===!1&&(s=this[e]),a??(a=i.getPropertyOptions(e)),!((a.hasChanged??Ga)(s,t)||a.useDefault&&a.reflect&&s===this._$Ej?.get(e)&&!this.hasAttribute(i._$Eu(e,a))))return;this.C(e,t,a)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(e,t,{useDefault:a,reflect:n,wrapped:s},i){a&&!(this._$Ej??(this._$Ej=new Map)).has(e)&&(this._$Ej.set(e,i??t??this[e]),s!==!0||i!==void 0)||(this._$AL.has(e)||(this.hasUpdated||a||(t=void 0),this._$AL.set(e,t)),n===!0&&this._$Em!==e&&(this._$Eq??(this._$Eq=new Set)).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(t){Promise.reject(t)}let e=this.scheduleUpdate();return e!=null&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??(this.renderRoot=this.createRenderRoot()),this._$Ep){for(let[n,s]of this._$Ep)this[n]=s;this._$Ep=void 0}let a=this.constructor.elementProperties;if(a.size>0)for(let[n,s]of a){let{wrapped:i}=s,c=this[n];i!==!0||this._$AL.has(n)||c===void 0||this.C(n,void 0,s,c)}}let e=!1,t=this._$AL;try{e=this.shouldUpdate(t),e?(this.willUpdate(t),this._$EO?.forEach(a=>a.hostUpdate?.()),this.update(t)):this._$EM()}catch(a){throw e=!1,this._$EM(),a}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&(this._$Eq=this._$Eq.forEach(t=>this._$ET(t,this[t]))),this._$EM()}updated(e){}firstUpdated(e){}};te.elementStyles=[],te.shadowRootOptions={mode:"open"},te[Pe("elementProperties")]=new Map,te[Pe("finalized")]=new Map,In?.({ReactiveElement:te}),(ne.reactiveElementVersions??(ne.reactiveElementVersions=[])).push("2.1.2");var Oe=globalThis,qa=o=>o,dt=Oe.trustedTypes,Ka=dt?dt.createPolicy("lit-html",{createHTML:o=>o}):void 0,Qa="$lit$",se=`lit$${Math.random().toFixed(9).slice(2)}$`,eo="?"+se,zn=`<${eo}>`,pe=document,Be=()=>pe.createComment(""),Ue=o=>o===null||typeof o!="object"&&typeof o!="function",Ht=Array.isArray,Pn=o=>Ht(o)||typeof o?.[Symbol.iterator]=="function",Ft=`[ 	
+\f\r]`,Fe=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,Wa=/-->/g,Ya=/>/g,ce=RegExp(`>|${Ft}(?:([^\\s"'>=/]+)(${Ft}*=${Ft}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,"g"),Ja=/'/g,Xa=/"/g,to=/^(?:script|style|textarea|title)$/i,Gt=o=>(e,...t)=>({_$litType$:o,strings:e,values:t}),r=Gt(1),Ls=Gt(2),Ts=Gt(3),he=Symbol.for("lit-noChange"),d=Symbol.for("lit-nothing"),Za=new WeakMap,de=pe.createTreeWalker(pe,129);function ao(o,e){if(!Ht(o)||!o.hasOwnProperty("raw"))throw Error("invalid template strings array");return Ka!==void 0?Ka.createHTML(e):e}var Fn=(o,e)=>{let t=o.length-1,a=[],n,s=e===2?"<svg>":e===3?"<math>":"",i=Fe;for(let c=0;c<t;c++){let l=o[c],u,g,h=-1,f=0;for(;f<l.length&&(i.lastIndex=f,g=i.exec(l),g!==null);)f=i.lastIndex,i===Fe?g[1]==="!--"?i=Wa:g[1]!==void 0?i=Ya:g[2]!==void 0?(to.test(g[2])&&(n=RegExp("</"+g[2],"g")),i=ce):g[3]!==void 0&&(i=ce):i===ce?g[0]===">"?(i=n??Fe,h=-1):g[1]===void 0?h=-2:(h=i.lastIndex-g[2].length,u=g[1],i=g[3]===void 0?ce:g[3]==='"'?Xa:Ja):i===Xa||i===Ja?i=ce:i===Wa||i===Ya?i=Fe:(i=ce,n=void 0);let p=i===ce&&o[c+1].startsWith("/>")?" ":"";s+=i===Fe?l+zn:h>=0?(a.push(u),l.slice(0,h)+Qa+l.slice(h)+se+p):l+se+(h===-2?c:p)}return[ao(o,s+(o[t]||"<?>")+(e===2?"</svg>":e===3?"</math>":"")),a]},je=class o{constructor({strings:e,_$litType$:t},a){let n;this.parts=[];let s=0,i=0,c=e.length-1,l=this.parts,[u,g]=Fn(e,t);if(this.el=o.createElement(u,a),de.currentNode=this.el.content,t===2||t===3){let h=this.el.content.firstChild;h.replaceWith(...h.childNodes)}for(;(n=de.nextNode())!==null&&l.length<c;){if(n.nodeType===1){if(n.hasAttributes())for(let h of n.getAttributeNames())if(h.endsWith(Qa)){let f=g[i++],p=n.getAttribute(h).split(se),_=/([.?@])?(.*)/.exec(f);l.push({type:1,index:s,name:_[2],strings:p,ctor:_[1]==="."?Bt:_[1]==="?"?Ut:_[1]==="@"?jt:ye}),n.removeAttribute(h)}else h.startsWith(se)&&(l.push({type:6,index:s}),n.removeAttribute(h));if(to.test(n.tagName)){let h=n.textContent.split(se),f=h.length-1;if(f>0){n.textContent=dt?dt.emptyScript:"";for(let p=0;p<f;p++)n.append(h[p],Be()),de.nextNode(),l.push({type:2,index:++s});n.append(h[f],Be())}}}else if(n.nodeType===8)if(n.data===eo)l.push({type:2,index:s});else{let h=-1;for(;(h=n.data.indexOf(se,h+1))!==-1;)l.push({type:7,index:s}),h+=se.length-1}s++}}static createElement(e,t){let a=pe.createElement("template");return a.innerHTML=e,a}};function xe(o,e,t=o,a){if(e===he)return e;let n=a!==void 0?t._$Co?.[a]:t._$Cl,s=Ue(e)?void 0:e._$litDirective$;return n?.constructor!==s&&(n?._$AO?.(!1),s===void 0?n=void 0:(n=new s(o),n._$AT(o,t,a)),a!==void 0?(t._$Co??(t._$Co=[]))[a]=n:t._$Cl=n),n!==void 0&&(e=xe(o,n._$AS(o,e.values),n,a)),e}var Ot=class{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){let{el:{content:t},parts:a}=this._$AD,n=(e?.creationScope??pe).importNode(t,!0);de.currentNode=n;let s=de.nextNode(),i=0,c=0,l=a[0];for(;l!==void 0;){if(i===l.index){let u;l.type===2?u=new Ve(s,s.nextSibling,this,e):l.type===1?u=new l.ctor(s,l.name,l.strings,this,e):l.type===6&&(u=new Vt(s,this,e)),this._$AV.push(u),l=a[++c]}i!==l?.index&&(s=de.nextNode(),i++)}return de.currentNode=pe,n}p(e){let t=0;for(let a of this._$AV)a!==void 0&&(a.strings!==void 0?(a._$AI(e,a,t),t+=a.strings.length-2):a._$AI(e[t])),t++}},Ve=class o{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,a,n){this.type=2,this._$AH=d,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=a,this.options=n,this._$Cv=n?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode,t=this._$AM;return t!==void 0&&e?.nodeType===11&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=xe(this,e,t),Ue(e)?e===d||e==null||e===""?(this._$AH!==d&&this._$AR(),this._$AH=d):e!==this._$AH&&e!==he&&this._(e):e._$litType$!==void 0?this.$(e):e.nodeType!==void 0?this.T(e):Pn(e)?this.k(e):this._(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==d&&Ue(this._$AH)?this._$AA.nextSibling.data=e:this.T(pe.createTextNode(e)),this._$AH=e}$(e){let{values:t,_$litType$:a}=e,n=typeof a=="number"?this._$AC(e):(a.el===void 0&&(a.el=je.createElement(ao(a.h,a.h[0]),this.options)),a);if(this._$AH?._$AD===n)this._$AH.p(t);else{let s=new Ot(n,this),i=s.u(this.options);s.p(t),this.T(i),this._$AH=s}}_$AC(e){let t=Za.get(e.strings);return t===void 0&&Za.set(e.strings,t=new je(e)),t}k(e){Ht(this._$AH)||(this._$AH=[],this._$AR());let t=this._$AH,a,n=0;for(let s of e)n===t.length?t.push(a=new o(this.O(Be()),this.O(Be()),this,this.options)):a=t[n],a._$AI(s),n++;n<t.length&&(this._$AR(a&&a._$AB.nextSibling,n),t.length=n)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){let a=qa(e).nextSibling;qa(e).remove(),e=a}}setConnected(e){this._$AM===void 0&&(this._$Cv=e,this._$AP?.(e))}},ye=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,a,n,s){this.type=1,this._$AH=d,this._$AN=void 0,this.element=e,this.name=t,this._$AM=n,this.options=s,a.length>2||a[0]!==""||a[1]!==""?(this._$AH=Array(a.length-1).fill(new String),this.strings=a):this._$AH=d}_$AI(e,t=this,a,n){let s=this.strings,i=!1;if(s===void 0)e=xe(this,e,t,0),i=!Ue(e)||e!==this._$AH&&e!==he,i&&(this._$AH=e);else{let c=e,l,u;for(e=s[0],l=0;l<s.length-1;l++)u=xe(this,c[a+l],t,l),u===he&&(u=this._$AH[l]),i||(i=!Ue(u)||u!==this._$AH[l]),u===d?e=d:e!==d&&(e+=(u??"")+s[l+1]),this._$AH[l]=u}i&&!n&&this.j(e)}j(e){e===d?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??"")}},Bt=class extends ye{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===d?void 0:e}},Ut=class extends ye{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==d)}},jt=class extends ye{constructor(e,t,a,n,s){super(e,t,a,n,s),this.type=5}_$AI(e,t=this){if((e=xe(this,e,t,0)??d)===he)return;let a=this._$AH,n=e===d&&a!==d||e.capture!==a.capture||e.once!==a.once||e.passive!==a.passive,s=e!==d&&(a===d||n);n&&this.element.removeEventListener(this.name,this,a),s&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}},Vt=class{constructor(e,t,a){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=a}get _$AU(){return this._$AM._$AU}_$AI(e){xe(this,e)}};var On=Oe.litHtmlPolyfillSupport;On?.(je,Ve),(Oe.litHtmlVersions??(Oe.litHtmlVersions=[])).push("3.3.3");var oo=(o,e,t)=>{let a=t?.renderBefore??e,n=a._$litPart$;if(n===void 0){let s=t?.renderBefore??null;a._$litPart$=n=new Ve(e.insertBefore(Be(),s),s,void 0,t??{})}return n._$AI(o),n};var He=globalThis,J=class extends te{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){var t;let e=super.createRenderRoot();return(t=this.renderOptions).renderBefore??(t.renderBefore=e.firstChild),e}update(e){let t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=oo(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return he}};J._$litElement$=!0,J.finalized=!0,He.litElementHydrateSupport?.({LitElement:J});var Bn=He.litElementPolyfillSupport;Bn?.({LitElement:J});(He.litElementVersions??(He.litElementVersions=[])).push("4.2.2");var no={name:"ha-ffbb-tracker-card",version:"1.4.0",private:!0,type:"module",description:"Tooling for ha-ffbb-tracker-card.js: unit tests for the pure helper functions, a linter for all card JS, and the esbuild bundle that produces dist/ha-ffbb-tracker-card.js.",license:"GPL-3.0-only",repository:{type:"git",url:"git+https://github.com/Adrien40/ha-ffbb-tracker-card.git"},homepage:"https://github.com/Adrien40/ha-ffbb-tracker-card#readme",bugs:{url:"https://github.com/Adrien40/ha-ffbb-tracker-card/issues"},scripts:{build:"node build.mjs",watch:"node build.mjs --watch",test:"vitest run","test:coverage":"vitest run --coverage","test:dist":"vitest run --config vitest.dist.config.js",lint:"eslint src/ scripts/",typecheck:"tsc -p tsconfig.json",check:"npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run test:dist",screenshots:"node scripts/generate-screenshots.mjs","preview-gif":"node scripts/generate-preview-gif.mjs"},devDependencies:{"@eslint/js":"^10.0.1","@vitest/coverage-v8":"^5.1.2",esbuild:"^0.28.0",eslint:"^10.10.0",gifenc:"^1.0.3",globals:"^17.12.0","happy-dom":"^21.0.4",pngjs:"^7.0.0",typescript:"^7.0.2",vitest:"^5.0.1"},dependencies:{lit:"^3.3.3"}};var Ge=no.version;var ue={custom_team_name:"",logo_size:"medium",logo_click_action:"team_url",default_match_view:"auto",accent_color:"default",custom_accent_color:"",show_title:!0,title:"",icon:"mdi:basketball",show_header:!0,show_rank:!0,rank_badge_style:"outline",show_match_card:!0,match_card_layout:"full",compact_info_bar:!1,show_stats_card:!1,show_standings_card:!1,stats_title:"",stats_icon:"mdi:chart-donut",show_stats_details:!0,colored_stats:!1,standings_title:"",standings_icon:"mdi:format-list-numbered",standings_popup_detailed:!1,show_form:!0,colored_form:!1,show_venue:!0,show_watermark:!0,show_calendar_logos:!0,show_standings_logos:!0,disable_external_links:!1};var so={nextOpponent:["prochain_match_adversaire","next_match_opponent"],nextDate:["prochain_match_date","next_match_date"],nextLocation:["prochain_match_lieu","next_match_location"],nextVenue:["prochain_match_terrain","next_match_venue","next_match_venue_type"],lastScore:["dernier_match_score","last_match_score"],lastOpponent:["dernier_match_adversaire","last_match_opponent"],lastResult:["dernier_match_resultat","last_match_result"],lastDate:["dernier_match_date","last_match_date"],poule:["poule","pool"],rank:["classement","rank"],rankEvolution:["classement_evolution","rank_evolution"],form:["forme_recente","recent_form","form"]},io={matchInProgress:["match_en_cours","match_in_progress"]},qt=["prochain_match","next_match","dernier_match","last_match","classement","rank","poule","pool","forme_recente","recent_form","form","game_day","jour_de_match","match_en_cours","match_in_progress","changement_de_phase_probable","phase_change_suspected"],Ks=new RegExp(`^(sensor|binary_sensor)\\.([a-z0-9_]+?)_(${qt.join("|")})`),pt="ffbb_tracker",jn={nextOpponent:"next_match_opponent",nextDate:"next_match_date",nextLocation:"next_match_location",nextVenue:"next_match_venue_type",lastScore:"last_match_score",lastOpponent:"last_match_opponent",lastResult:"last_match_result",lastDate:"last_match_date",poule:"poule",rank:"rank",rankEvolution:"rank_evolution",form:"form",matchInProgress:"match_in_progress"},ro=new Map(Object.entries(jn).map(([o,e])=>[e,o]));var Vn=["win","loss","draw"],C="/local/community/ha-ffbb-tracker-card/brand/icon.png";function ht(o){return typeof o=="string"?o:typeof o=="number"?String(o):""}function T(o){return typeof o=="number"&&Number.isFinite(o)?String(o):typeof o=="string"?o.trim():""}function ke(o,e){let t=T(e);return!t||!Array.isArray(o)?null:o.find(a=>a&&T(a.engagement_id)===t)||null}var lo={fr:{win:"V",loss:"D",draw:"N"},en:{win:"W",loss:"L",draw:"D"}};function Wt(o){let e=String(o??"").trim().toLowerCase();return e?e.replace(/_/g,"-").split("-")[0]:""}function Yt(o,e){let t=String(o??"").trim().toUpperCase();if(!t)return null;let a=Wt(e);if(a){let n=lo[a]||lo.en,s=Object.keys(n).find(i=>n[i]===t);if(s)return s}return t==="V"||t==="W"?"win":t==="L"?"loss":t==="N"?"draw":t==="D"?a?null:"loss":null}function Jt(o,e){return Yt(o,e)??"draw"}function qe(o,e,t){let a=Wt(e);return!a||typeof o!="string"||!t?o:o.split("-").map(n=>{let s=Yt(n,a);return s&&t[s]||n}).join("-")}function ut(o,e,t){let a=Wt(e);if(!a||typeof o!="string"||!t)return o;let n=/^(\d+)\s*([A-Za-z])$/.exec(o.trim());if(!n)return o;let s=Yt(n[2],a);return s?`${n[1]}${t[s]||n[2]}`:o}function Ke(o,e=""){if(typeof o?.is_home=="boolean")return{isHomeMyTeam:o.is_home,isAwayMyTeam:!o.is_home};let t=T(e),a=T(o?.home_engagement_id),n=T(o?.away_engagement_id);return{isHomeMyTeam:!!t&&a===t,isAwayMyTeam:!!t&&n===t}}function Se(o,e,t=null){if(!o||!e)return null;let a=qn(o,e),n=Hn(o,e,t);if(!n||!a)return a;let s={};for(let i of Object.keys(a))s[i]=n[i]??a[i];return s}function uo(o){let e=o?.entities;if(!e||typeof e!="object")return"";let t=o?.states??{};return Object.keys(e).filter(a=>a.startsWith("sensor.")&&e[a]?.platform===pt&&!!t[a]).sort()[0]??""}function Hn(o,e,t){let a=t?.[o];if(!t||!a?.device_id||a.platform&&a.platform!==pt)return null;let n={},s=!1;for(let[i,c]of Object.entries(t)){if(c?.device_id!==a.device_id||c.platform&&c.platform!==pt)continue;let l=ro.get(c.translation_key);l&&e[i]&&(n[l]=e[i],s=!0)}return s?n:null}function Gn(o,e,t){let a=s=>{for(let i of s)if(t[i])return t[i];return null},n={};for(let[s,i]of Object.entries(so))n[s]=a(i.map(c=>`${o}${c}`));for(let[s,i]of Object.entries(io))n[s]=a(i.map(c=>`${e}${c}`));return n}function qn(o,e){let t=o.slice(o.indexOf(".")+1),a=[];for(let i=1;i<t.length;i++)if(t[i]==="_"&&qt.some(c=>t.startsWith(c,i+1))){let c=t.slice(0,i);a.push([`sensor.${c}_`,`binary_sensor.${c}_`])}if(a.length===0){let i=t.lastIndexOf("_"),c=i>0?t.slice(0,i):t;a.push([`sensor.${c}_`,`binary_sensor.${c}_`])}let n=null,s=-1;for(let[i,c]of a){let l=Gn(i,c,e),u=Object.values(l).filter(Boolean).length;u>s&&(n=l,s=u)}return n}function F(o){return/^exempt(?:[\s-]+\d+)?$/.test(String(o??"").trim().toLowerCase())}function Kn(o,e){let t=ke(e,o);return t?t.position??t.rank??null:null}function we(o,e){if(o==null||o===""||typeof o=="boolean"||isNaN(Number(o)))return null;let t=parseInt(o,10);if(!Number.isFinite(t)||t<=0)return null;if(e==="fr")return t===1?"1er":`${t}e`;let a=t%10,n=t%100;return a===1&&n!==11?`${t}st`:a===2&&n!==12?`${t}nd`:a===3&&n!==13?`${t}rd`:`${t}th`}function We(o,e){if(typeof o!="string")return null;let t=o.match(/^\s*(\d+)\s*-\s*(\d+)\s*$/);if(!t)return null;let[,a,n]=t;return e?{my:a,opponent:n,mineFirst:!0}:{my:n,opponent:a,mineFirst:!1}}function Wn(o,e,t){let a=i=>/^\d+$/.test(String(i??"").trim())?Number(i):null,n=a(e?.team_score),s=a(e?.opponent_score);if(n===null||s===null){let i=typeof o=="string"?o.match(/^\s*(\d+)\s*-\s*(\d+)\s*$/):null;if(!i)return o;n=Number(i[1]),s=Number(i[2])}return t?`${n} - ${s}`:`${s} - ${n}`}function gt(o,e,t){let a=ke(e,o);if(!a)return null;for(let n of t)if(a[n]){let s=U(a[n]);if(s)return s}return null}function Yn(o){if(!Array.isArray(o)||o.length<2)return o;let e=o.map(t=>{let a=parseInt(String(t?.round??"").trim(),10);return Number.isFinite(a)?a:null});return e.some(t=>t===null)||new Set(e).size!==e.length?o:o.map((t,a)=>({m:t,r:e[a]})).sort((t,a)=>t.r-a.r).map(t=>t.m)}function Xt(o,e){return Yn(Jn(o,e))}function Jn(o,e){let t=o?.poule?.attributes?.calendar||o?.poule?.attributes?.matches||o?.poule?.attributes?.schedule;if(Array.isArray(t)&&t.length>0)return t;let a=o?.nextDate?.attributes?.calendar||o?.nextDate?.attributes?.matches;if(Array.isArray(a)&&a.length>0)return a;let n=o?.rank?.attributes?.calendar||o?.rank?.attributes?.matches;if(Array.isArray(n)&&n.length>0)return n;let s=e?.attributes?.calendar||e?.attributes?.matches;return Array.isArray(s)&&s.length>0?s:[]}function U(o){if(!o||typeof o!="string")return null;let e=o.trim();return e.startsWith("http://")||e.startsWith("https://")||e.startsWith("/local/")||e.startsWith("/api/")?e:e.startsWith("/")?`https://competitions.ffbb.com${e}`:null}function Zt(o){let e=a=>{if(typeof a!="string"||!a.trim())return!1;try{return new Intl.DateTimeFormat("en-US",{timeZone:a.trim()}),!0}catch{return!1}},t=o?.locale?.time_zone;if(t==="server"){let a=o?.config?.time_zone;return e(a)?a.trim():void 0}if(t!=="local"&&e(t))return t.trim()}function ve(o,e){let t=new Intl.DateTimeFormat("en-US",{timeZone:e,year:"numeric",month:"numeric",day:"numeric"}).formatToParts(o),a=n=>Number(t.find(s=>s.type===n)?.value);return Math.round(Date.UTC(a("year"),a("month")-1,a("day"))/864e5)}function Qt(o){if(!o||o==="unknown"||o==="unavailable")return null;let e=new Date(o);return isNaN(e.getTime())?null:e}function co(o,e=new Date,t=void 0){let a=Qt(o);return a?ve(a,t)===ve(e,t):!1}function go(o,e=new Date,t=void 0){let a=Qt(o);return a?e.getTime()>=a.getTime()&&ve(e,t)<=ve(a,t)+1:!1}function Xn(o,e=new Date,t=void 0){let a=Qt(o);return a?ve(e,t)>=ve(a,t)-1:!1}var ea=3;function ta(o){let e=Number(o?.nextDate?.attributes?.result_grace_hours);return Number.isFinite(e)&&e>0?e:ea}var fo=o=>o?o.score?String(o.score):o.home_score!=null&&o.away_score!=null?`${o.home_score} - ${o.away_score}`:"":"",$e=o=>!!(o&&(o.is_played||fo(o))),ae=o=>Date.parse(o?.date??o?.datetime);function ft(o,e=new Date,t=ea){if(!o||o.is_exempt||$e(o))return!1;let a=ae(o);return Number.isNaN(a)?!1:e.getTime()-a>t*36e5}function po(o,e=new Date,t=void 0){if(!Array.isArray(o))return-1;let a=-1,n=-1/0;for(let s=0;s<o.length;s++){let i=o[s],c=i?.date??i?.datetime;if(i&&!$e(i)&&c&&go(c,e,t)){let l=ae(i),u=Number.isFinite(l)?l:-1/0;(a===-1||u>=n)&&(a=s,n=u)}}return a}function Zn(o){let e=-1,t=-1/0;for(let a=0;a<o.length;a++){let n=ae(o[a]);Number.isFinite(n)&&(e===-1||n>=t)&&(e=a,t=n)}return e!==-1?e:o.length-1}function Qn(o){if(!Array.isArray(o))return-1;let e=-1,t=-1/0;for(let a=0;a<o.length;a++){if(!$e(o[a]))continue;let n=ae(o[a]),s=Number.isFinite(n)?n:-1/0;(e===-1||s>=t)&&(e=a,t=s)}return e}function aa(o,e=new Date,t=ea){if(!Array.isArray(o))return-1;let a=i=>!!i?.is_exempt,n=i=>{let c=-1,l=1/0;return o.forEach((u,g)=>{if(!i(u))return;let h=ae(u),f=Number.isFinite(h)?h:1/0;(c===-1||f<l)&&(c=g,l=f)}),c},s=n(i=>!a(i)&&!$e(i)&&!ft(i,e,t));return s!==-1?s:n(i=>!a(i)&&!$e(i))}function ho(o,e,t){if(!Array.isArray(o)||!Number.isInteger(e)||e<0||e>=o.length)return-1;let a=o.map((c,l)=>l),n=a.filter(c=>Number.isFinite(ae(o[c]))),s=[...n].sort((c,l)=>ae(o[c])-ae(o[l])||c-l);n.forEach((c,l)=>{a[c]=s[l]});let i=a.indexOf(e)+(t==="prev"?-1:1);return i>=0&&i<a.length?a[i]:-1}function es(o,{matchNumber:e,dateStr:t}={}){if(!Array.isArray(o))return-1;let a=String(e??"").trim();if(a){let s=o.findIndex(i=>String(i?.match_number??"").trim()===a);if(s!==-1)return s}let n=Date.parse(t);return Number.isNaN(n)?-1:o.findIndex(s=>ae(s)===n)}function ts({defaultView:o="auto",manualView:e=null,isLive:t=!1,lastDate:a=null,hasLastScore:n=!1,hasLastMatch:s=!0,nextDate:i=null,hasNextMatch:c=!1,nextIsStale:l=!1,now:u=new Date,timeZone:g=void 0}={}){return t||!s?!1:e!==null?e==="last":o==="next"?!1:o==="last"?!(!n||c&&!l&&Xn(i,u,g)):!!(n&&(l||go(a,u,g)))}var as=["match","standings","both"];function W(o){return o&&o!=="unknown"&&o!=="unavailable"?o:""}function oa(o){return as.includes(o?.display_mode)?o.display_mode:"match"}function mt(o){if(!o||typeof o!="object")return{};if(o.show_match_card!==void 0||o.show_stats_card!==void 0||o.show_standings_card!==void 0||!o.display_mode)return o;let t=oa(o);return{...o,show_match_card:t!=="standings",show_stats_card:!1,show_standings_card:t!=="match"}}function ie(o){if(o?.show_match_card!==void 0||o?.show_stats_card!==void 0||o?.show_standings_card!==void 0)return{match:o?.show_match_card!==!1,stats:!!o?.show_stats_card,standings:!!o?.show_standings_card};let t=oa(o);return{match:t!=="standings",stats:!1,standings:t!=="match"}}var os=3,ns=1,ss=2,is=3,rs=["compact_symmetric","compact_aligned"];function mo(o){let e=o?.match_card_layout;return rs.includes(e)?e:"full"}function Ye(o){return mo(o)!=="full"}var ls=3,cs=2;function ds(o){let e=Number.isFinite(o)&&o>0?o:0;return ls+Math.ceil(e/cs)}function _o({config:o,standings:e}={}){let t=ie(o),a=Array.isArray(e)?e.length:0,n=0;return t.match&&(n+=Ye(o)?o?.compact_info_bar?ss:ns:os),t.stats&&(n+=is),t.standings&&(n+=ds(a)),n||1}function _t(o){return Array.isArray(o)?[...o].sort((e,t)=>{let a=n=>{let s=parseInt(n?.position??n?.rank,10);return isNaN(s)?999:s};return a(e)-a(t)}):[]}function ps(o,e){return typeof CSS<"u"&&typeof CSS.supports=="function"?CSS.supports(o,e):null}var hs=/^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(rgb|rgba|hsl|hsla)\(\s*[\d.]+%?(deg)?\s*[,\s]\s*[\d.]+%?\s*[,\s]\s*[\d.]+%?(\s*[,/]\s*[\d.]+%?)?\s*\))$/i;function Je(o,e=ps){if(typeof o!="string")return!1;let t=o.trim();if(!t||/[;{}<>\\"']/.test(t))return!1;let a=e("color",t);return typeof a=="boolean"?a:hs.test(t)}function na(o){let e=o?.accent_color||"default";return e==="theme"?"var(--primary-color)":e==="custom"&&Je(o?.custom_accent_color)?o.custom_accent_color.trim():"#ff6b00"}function bo(o,e){if(o==="12"||o==="am_pm")return!0;if(o==="24"||o==="twenty_four")return!1;let t=o==="system"?void 0:e;try{let a=new Intl.DateTimeFormat(t,{hour:"numeric"}).resolvedOptions();return typeof a.hour12=="boolean"?a.hour12:a.hourCycle==="h12"||a.hourCycle==="h11"}catch{return!1}}function sa(o,e="en-US",{hour12:t,timeZone:a}={}){if(!o||o==="unknown"||o==="unavailable")return null;let n=new Date(o);if(isNaN(n.getTime()))return null;let s=typeof t=="boolean"?{hour:t?"numeric":"2-digit",minute:"2-digit",hourCycle:t?"h12":"h23"}:{hour:"2-digit",minute:"2-digit"},i=(c,l)=>({weekday:n.toLocaleDateString(c,{weekday:"short",timeZone:l}),day:n.toLocaleDateString(c,{day:"numeric",month:"short",timeZone:l}),time:n.toLocaleTimeString(c,{...s,timeZone:l})});try{return i(e||"en-US",a)}catch{try{return i(e||"en-US",void 0)}catch{return i("en-US",void 0)}}}function Kt({isHome:o=!0,isMyTeam:e=o,teamId:t="",entities:a={},opponentSensor:n=null,selectedEntity:s=null}={}){let i=(c,l)=>{if(!c||typeof c!="object")return null;for(let u of l)if(c[u]){let g=U(c[u]);if(g)return g}return null};if(e){let c=i(n?.attributes,["team_url","team_link"]);if(c)return c;let l=[s,a?.nextDate,a?.lastDate,a?.rank];for(let h of l){let f=i(h?.attributes,["team_url","team_link"]);if(f)return f}let u=a?.rank?.attributes?.standings||s?.attributes?.standings,g=gt(t,u,["team_url","url","link"]);if(g)return g}else{let c=i(n?.attributes,["opponent_url","opponent_team_url","opponent_link"]);if(c)return c;let l=a?.rank?.attributes?.standings||s?.attributes?.standings,u=gt(t,l,["team_url","url","link"]);if(u)return u}return null}function bt({teamId:o="",matchLogo:e=null,isMyTeam:t=!1,myTeamLogo:a=null,nextOpponentId:n="",nextOpponentLogo:s=null,lastOpponentId:i="",lastOpponentLogo:c=null,standings:l=null}={}){let u=U(e);if(u)return u;let g=U(a);if(t&&g&&g!==C)return g;let h=T(o);if(h){if(T(n)===h){let p=U(s);if(p)return p}if(T(i)===h){let p=U(c);if(p)return p}let f=gt(h,l,["team_logo_url","opponent_logo_url","logo_url","logo","team_logo","club_logo","crest","image","image_url","badge"]);if(f)return f}return t&&g?g:C}function xo({entities:o={},config:e={},manualView:t=null,matchIndex:a=null,states:n={},lang:s="fr",locale:i=null,hour12:c=void 0,t:l=(p,_="")=>_,isPreview:u=!1,now:g=new Date,instanceLanguage:h="",timeZone:f=void 0}={}){let p=E=>!!(E&&E!=="unknown"&&E!=="unavailable"),_=!!(o.matchInProgress&&o.matchInProgress.state==="on"),m=o.lastScore?.state,y=p(m),w=o.nextDate?.state,M=p(w),z=y||p(o.lastOpponent?.state)||p(o.lastDate?.state),A=M||p(o.nextOpponent?.state),S=e.entity&&n?n[e.entity]:null,b=Xt(o,S),L=Array.isArray(b)&&b.length>0,v=L?Qn(b):-1,N=ta(o),D=L?aa(b,g,N):-1,V=L&&D===-1&&po(b,g,f)===-1&&!M&&y&&!_&&t===null&&e.default_match_view!=="next"||ts({defaultView:e.default_match_view||"auto",manualView:t,isLive:_,lastDate:o.lastDate?.state,hasLastScore:y,hasLastMatch:z,nextDate:w,hasNextMatch:M,nextIsStale:!!o.nextDate?.attributes?.is_stale&&Date.parse(w)<Date.parse(o.lastDate?.state),now:g,timeZone:f}),H=L&&!_&&!V&&t===null&&e.default_match_view!=="next"&&typeof a!="number"?po(b,g,f):-1,G=typeof a=="number"&&!_?a:H!==-1?H:null,j=E=>L?es(b,{matchNumber:o[E]?.attributes?.match_number,dateStr:o[E]?.state}):-1,O=(E,Ne)=>E!==-1?E:Ne,P=j("lastDate"),$=j("nextDate"),R=O(P,v),Z=O($,D),Q=L?Zn(b):0,I;typeof G=="number"&&L?I=Math.max(0,Math.min(G,b.length-1)):t==="last"?I=R!==-1?R:0:t==="next"?I=Z!==-1?Z:Q:V?I=R!==-1?R:0:I=Z!==-1?Z:Q;let x=typeof G=="number"&&L&&!!b[I]?b[I]:null,B=x?$e(x):V,zo=!_&&(L&&b.length>1||z&&A),Qe=L&&b.length>1,ua=Qe?ho(b,I,"prev"):-1,ga=Qe?ho(b,I,"next"):-1,Po=Qe?ua!==-1:!B,Fo=Qe?ga!==-1:B,fa=x?x.date??x.datetime:null,Oo=!B&&!_&&(x?!!(fa&&co(fa,g,f)):M&&co(w,g,f)),ma=o.poule?.attributes?.team||"",_a=ht(e.custom_team_name).trim(),vt=_a||ma||l("card.unknown_team","My team"),ge=T(o.poule?.attributes?.engagement_id),k,re,le,Ee,Le,et,tt,at,ot,nt,Te,$t,fe,q,K=B?o.lastOpponent:o.nextOpponent,st=K?.state;if(x){let E=x.home_team||"",Ne=x.away_team||"",{isHomeMyTeam:Sn}=Ke(x,ge);k=Sn,re=k?Ne:E;let Nt=T(x.home_engagement_id),Rt=T(x.away_engagement_id);le=k?Rt:Nt;let oe=Re=>o[Re]?.attributes,Ta=T(oe("nextOpponent")?.opponent_engagement_id),Ma=T(oe("lastOpponent")?.opponent_engagement_id),Cn=oe("nextOpponent")?.team_logo_url||oe("lastOpponent")?.team_logo_url||oe("nextDate")?.team_logo_url||oe("lastDate")?.team_logo_url||null,Na=o.rank?.attributes?.standings,Ra=B?I===R:I===Z,Da=Ra?U(K?.attributes?.opponent_logo_url):null,Ia=(Re,De,Dt,be)=>{let Ie=bt({teamId:be?ge:De,matchLogo:Dt,isMyTeam:be,myTeamLogo:Cn,nextOpponentId:Ta,nextOpponentLogo:oe("nextOpponent")?.opponent_logo_url,lastOpponentId:Ma,lastOpponentLogo:oe("lastOpponent")?.opponent_logo_url,standings:Na});return Ie===C&&!be&&!F(Re)&&Da?Da:Ie},za=Ia(E,Nt,x.home_logo||x.home_team_logo,k),Pa=Ia(Ne,Rt,x.away_logo||x.away_team_logo,!k);Ee=k?za:Pa,Le=k?Pa:za;let Fa=(Re,De,Dt,be)=>{if(!be&&F(Re))return null;let Ie=U(Dt);if(Ie)return Ie;if(be)return Kt({isHome:!0,teamId:ge,entities:o,opponentSensor:K,selectedEntity:S});if(Ra){let rt=U(K?.attributes?.opponent_url);if(rt)return rt}for(let[rt,An]of[[o.nextOpponent,Ta],[o.lastOpponent,Ma]])if(De&&An===De){let Oa=U(rt?.attributes?.opponent_url);if(Oa)return Oa}return gt(De,Na,["team_url","url","link"])};et=Fa(E,Nt,x.home_url,k),tt=Fa(Ne,Rt,x.away_url,!k),at=x.gym_name||"",ot=x.gym_city||"",nt=x.formatted_address||"",Te=x.date??x.datetime??null,$t=String(x.round??""),fe=!!x.is_stale,q=!!x.is_exempt||F(re)}else re=p(st)?st:l("card.unknown_opponent","Opponent"),le=T(K?.attributes?.opponent_engagement_id),k=B?o.lastScore?.attributes?.is_home??o.lastDate?.attributes?.is_home??!0:o.nextVenue?.state==="home"||o.nextOpponent?.attributes?.is_home===!0,Ee=U(K?.attributes?.team_logo_url)||C,Le=U(K?.attributes?.opponent_logo_url)||C,et=Kt({isHome:k,teamId:k?ge:le,entities:o,opponentSensor:K,selectedEntity:S}),tt=Kt({isHome:!k,teamId:k?le:ge,entities:o,opponentSensor:K,selectedEntity:S}),$t=B?o.lastDate?.attributes?.round||"":o.nextDate?.attributes?.round||"",B?(at=o.lastDate?.attributes?.gym_name||"",ot=o.lastDate?.attributes?.gym_city||"",nt=o.lastDate?.attributes?.formatted_address||""):(at=o.nextLocation?.attributes?.gym_name||o.nextOpponent?.attributes?.gym_name||"",ot=o.nextLocation?.attributes?.gym_city||o.nextOpponent?.attributes?.gym_city||"",nt=o.nextLocation?.attributes?.formatted_address||o.nextOpponent?.attributes?.formatted_address||""),Te=B?o.lastDate?.state:o.nextDate?.state,fe=!!o.nextDate?.attributes?.is_stale,q=!B&&(!!o.nextDate?.attributes?.is_exempt||F(st));q&&(re=l("card.exempt","Bye"),le="",k?tt=null:et=null);let Bo=k?vt:re,Uo=k?re:vt,jo=k?Ee:Le,Vo=k?Le:Ee,ba=q?null:K?.entity_id,Ho=k?e.entity:ba,Go=k?ba:e.entity,qo=W(o.poule?.attributes?.competition),Ko=W(o.poule?.state),Wo=sa(Te,i||s,{hour12:c,timeZone:f}),Me={win:l("card.form_letter_win","W"),loss:l("card.form_letter_loss","L"),draw:l("card.form_letter_draw","D")},xa=ut(o.form?.attributes?.current_streak||"",h,Me),it=o.form?.state,kt=p(it)?qe(it,h,Me):it,me=p(kt),Yo=me?kt:u?qe("V-V-D-V-N","fr",Me):"",Jo=me?String(it):u?"V-V-D-V-N":"",ya=me?h:"fr",Xo=Jo.split("-").filter(Boolean).map(E=>({result:Jt(E,ya),label:qe(E,ya,Me)})),Zo=me?xa:u?ut("2V","fr",Me):"",Qo=e.show_form&&(me||u),en=!!e.colored_form,tn=!!e.show_venue&&L&&b.some(E=>E&&(E.gym_name||E.gym_city)),an=e.show_title!==!1,St=ht(e.title).trim(),_e=l("card.default_title","Next match");_?_e=l("card.live_title","Live match"):B?_e=!!x&&v!==-1&&I!==v?l("card.played_title","Played match"):l("card.last_title","Last match"):q?_e=l("card.exempt_title","Bye week"):fe&&(_e=l("card.postponed_title","Postponed match"));let on=St?`${St} \u2022 ${_e}`:_e,nn=e.icon!==void 0?e.icon:"mdi:basketball",sn=`logo-box-${e.logo_size||"medium"}`,rn=oa(e),ln=ie(e),wa=mo(e),cn=wa!=="full",dn=!!e.compact_info_bar,pn=ht(e.stats_title).trim()||l("card.stats_title","Team stats"),hn=e.stats_icon!==void 0?e.stats_icon:"mdi:chart-donut",un=e.show_stats_details!==!1,gn=!!e.colored_stats,fn=ht(e.standings_title).trim()||l("card.standings_title","Standings"),mn=e.standings_icon!==void 0?e.standings_icon:"mdi:format-list-numbered",va=e.show_rank!==!1,Ct=o.rank?.state,$a=p(Ct)?Ct:null,ka=q?null:Kn(le,o.rank?.attributes?.standings),At=we($a,s),Et=we(ka,s),Lt=k?At:Et,Tt=k?Et:At;u&&va&&(!Lt&&(k||!q)&&(Lt=we(k?2:5,s)),!Tt&&(!k||!q)&&(Tt=we(k?5:2,s)));let Sa=x||(!B&&$!==-1?b[$]:null),Ca=!!Sa&&!B&&!_&&!fe&&!q&&ft(Sa,g,N),Mt=!!e.disable_external_links,_n=!Mt&&!_&&!B&&!Ca&&!fe&&!q&&!!Te,bn=!!(e.logo_click_action&&e.logo_click_action!=="none"&&!(Mt&&e.logo_click_action==="team_url")),xn=!Mt,yn=Array.isArray(o.rank?.attributes?.standings)&&o.rank.attributes.standings.length>0,wn=na(e),Aa=!x||B&&I===R,vn=Aa&&p(o.lastScore?.state)?Wn(o.lastScore.state,o.lastScore.attributes,k):null,Ea=fo(x)||vn||"-",La=E=>Vn.includes(E)?E:null,$n=La(x?.result)||(Aa?La(o.lastResult?.state):null),kn=We(Ea,k);return{isValidState:p,isLive:_,lastScoreState:m,hasLastScore:y,nextDateState:w,hasNextMatch:M,hasLastMatchData:z,hasNextMatchData:A,canToggleView:zo,canGoPrev:Po,canGoNext:Fo,chevronPrevIndex:ua,chevronNextIndex:ga,currentIndex:I,hasCalendar:L,calendarMatches:b,displayedScore:Ea,displayedResult:$n,scoreParts:kn,isPostMatch:B,isGameDay:Oo,currentOpponentSensor:K,officialTeamName:ma,configuredTeamName:_a,teamName:vt,rawOpponent:st,opponentName:re,teamId:ge,opponentId:le,isHome:k,teamLogoUrl:Ee,opponentLogoUrl:Le,leftName:Bo,rightName:Uo,leftLogo:jo,rightLogo:Vo,leftUrl:et,rightUrl:tt,leftEntityId:Ho,rightEntityId:Go,competition:qo,pouleName:Ko,roundNumber:$t,gymName:at,gymCity:ot,gymAddress:nt,targetDateStr:Te,dateFormatted:Wo,formStreak:xa,formSequence:kt,hasValidForm:me,isPreview:u,displayFormSequence:Yo,displayFormTokens:Xo,displayFormStreak:Zo,showFormBlock:Qo,coloredForm:en,reserveVenueRow:tn,showTitle:an,configuredTitle:St,titleText:on,titleIcon:nn,displayMode:rn,visibleCards:ln,matchCardLayout:wa,isCompactMatch:cn,showCompactFooter:dn,statsTitle:pn,statsIcon:hn,showStatsDetails:un,coloredStats:gn,standingsTitle:fn,standingsIcon:mn,logoSizeClass:sn,showRank:va,rawUserRank:Ct,userRankNum:$a,opponentRankNum:ka,userRankFormatted:At,opponentRankFormatted:Et,leftRank:Lt,rightRank:Tt,isCalendarClickable:_n,isLogoClickable:bn,isVenueClickable:xn,hasStandingsData:yn,accentColor:wn,isStale:fe,isExempt:q,isResultPending:Ca}}var yo={card:{not_configured:"Carte non configur\xE9e",default_title:"Prochain match",unknown_team:"Mon \xE9quipe",unknown_opponent:"Adversaire",round:"Journ\xE9e",round_short:"J",live:"En direct",gameday:"Jour de match",postponed:"Report\xE9",postponed_title:"Match report\xE9",exempt:"Exempt",exempt_title:"Journ\xE9e d'exempt",result_pending:"R\xE9sultat en attente",result_pending_short:"En attente",win:"Victoire",loss:"D\xE9faite",draw:"Nul",your_score:"Notre score",home_short:"DOM",away_short:"EXT",opponent_score:"Score adversaire",form:"Forme",preview_example:"exemple",open_maps:"Ouvrir dans Google Maps",add_to_calendar:"Ajouter \xE0 Google Agenda",view_standings:"Voir le classement de la poule",view_form_details:"Voir le d\xE9tail de la forme",view_calendar:"Voir le calendrier complet de la saison",view_previous_match:"Afficher le match pr\xE9c\xE9dent",view_next_match:"Afficher le match suivant",close:"Fermer",view_team:"Voir {team}",standings_title:"Classement",calendar_title:"Calendrier de la saison",form_letter_win:"V",form_letter_loss:"D",form_letter_draw:"N",form_title:"D\xE9tail de la forme r\xE9cente",current_streak:"S\xE9rie en cours",table_team:"\xC9quipe",table_pts:"Pts",table_played:"J",table_wins:"G",table_losses:"P",table_draws:"N",table_group_matches:"Rencontres",table_irregularities:"I",table_penalties:"P\xE9n.",table_forfeits:"For.",table_defaults:"D\xE9f.",table_group_penalties:"P\xE9nalit\xE9s",table_referee:"Arb",table_coach:"Ent",table_group_points:"Points",table_scored:"M",table_conceded:"E",table_diff:"D",table_played_full:"Matchs jou\xE9s",table_wins_full:"Victoires",table_losses_full:"D\xE9faites",table_draws_full:"Matchs nuls",table_irregularities_full:"Irr\xE9gularit\xE9s",table_penalties_full:"P\xE9nalit\xE9s (total)",table_forfeits_full:"Forfaits",table_defaults_full:"D\xE9fauts",table_referee_full:"P\xE9nalit\xE9s arbitrage",table_coach_full:"P\xE9nalit\xE9s entra\xEEneur",table_scored_full:"Points marqu\xE9s",table_conceded_full:"Points encaiss\xE9s",table_diff_full:"Diff\xE9rence de points",no_standings:"Aucune donn\xE9e de classement disponible.",no_calendar:"Aucun calendrier de rencontres disponible.",no_form:"Aucune forme r\xE9cente disponible.",live_title:"Match en direct",played_title:"Match jou\xE9",last_title:"Dernier match",kickoff:"Coup d'envoi",calendar_details:"Match FFBB\xA0: {home} vs {away}",no_card_selected:"Aucune carte s\xE9lectionn\xE9e. Activez au moins une carte dans la configuration.",stats_title:"Datas de l'\xE9quipe",no_stats:"Aucune statistique disponible pour le moment.",stats_wins_label:"de victoires",stats_points_scored:"points marqu\xE9s",stats_points_conceded:"points encaiss\xE9s",stats_per_game:"/ Match",stats_points_diff:"Diff\xE9rence",stats_home_away:"Dom. / Ext."},editor:{entity:"\xC9quipe FFBB (capteur)",team_section:"\xC9quipe FFBB",entity_helper:"S\xE9lectionnez n'importe quel capteur de l'\xE9quipe",entity_missing:"\xAB {entity} \xBB n'existe plus (sans doute renomm\xE9e) : s\xE9lectionnez-la \xE0 nouveau.",entity_suggestion:"Suggestion : {entity}",custom_team_name:"Nom personnalis\xE9 de mon \xE9quipe",custom_team_name_helper:"Uniquement sur cette carte. Pour le changer partout, passez par la configuration de l'int\xE9gration FFBB Tracker.",logo_section:"Logos",logo_size:"Taille des logos",logo_size_small:"Petite",logo_size_medium:"Moyenne (par d\xE9faut)",logo_size_large:"Grande",logo_size_extra_large:"Tr\xE8s grande",logo_click_action:"Action au clic sur les logos du match",logo_click_action_helper:"Choisit ce qui s'ouvre lorsqu'on clique sur un logo d'\xE9quipe de la carte match.",logo_action_none:"Aucune action",logo_action_team_url:"Page officielle FFBB de l'\xE9quipe",logo_action_more_info:"Fiche d\xE9taill\xE9e (plus d'infos)",default_match_view:"Affichage initial",view_auto:"Dernier match jou\xE9 jusqu'\xE0 J+1",view_next:"Toujours le prochain match",view_last:"Dernier match (prochain match \xE0 J-1)",accent_color:"Couleur d'accentuation",accent_color_default:"Orange Basketball (par d\xE9faut)",accent_color_theme:"Th\xE8me Home Assistant",accent_color_custom:"Couleur personnalis\xE9e",custom_accent_color:"Code couleur personnalis\xE9 (HEX)",custom_accent_color_helper:"Exemple : #1e88e5 ou #ff6b00",custom_accent_color_invalid:"Couleur non valide (les noms de couleurs sont en Anglais : blue, red\u2026) : l'orange par d\xE9faut est utilis\xE9.",show_title:"Afficher le Titre",title:"Titre",title_helper:"Laissez vide pour un titre dynamique par d\xE9faut (\xAB Prochain match \xBB / \xAB Match en direct \xBB / \xAB Dernier match \xBB). Si renseign\xE9, il s'affiche en pr\xE9fixe devant ce titre dynamique.",icon:"Ic\xF4ne",show_header:"Afficher l'En-t\xEAte / Journ\xE9e",ranking_section:"Classement",show_rank:"Afficher le Classement des \xE9quipes",rank_badge_style:"Style des badges de classement",rank_badge_none:"Neutre (sans podium)",rank_badge_outline:"Bordure (or, argent, bronze) \u2014 (par d\xE9faut)",rank_badge_solid:"Plein m\xE9tallique (or, argent, bronze)",standings_popup_detailed:"Classement d\xE9taill\xE9 dans la popup",standings_popup_detailed_helper:"Affiche le tableau complet (m\xEAmes colonnes que la carte classement secondaire) \xE0 la place du tableau simple.",display_mode:"Cartes \xE0 afficher",show_match_card:"Carte Match",show_stats_card:"Carte Datas (Statistiques)",show_standings_card:"Carte Classement",match_card_section:"Carte Match",match_card_layout:"Format de la carte Match",match_layout_full:"Compl\xE8te (par d\xE9faut)",match_layout_compact_symmetric:"Compacte \u2014 Face \xE0 face",match_layout_compact_aligned:"Compacte \u2014 Empil\xE9e",compact_info_bar:"Afficher la barre d'infos (classement, forme, salle)",stats_card_section:"Carte Datas",stats_title:"Titre de la Carte Datas",stats_title_helper:"Laissez vide pour utiliser le titre par d\xE9faut",stats_icon:"Ic\xF4ne de la Carte Datas",show_stats_details:"Afficher les Moyennes, la Diff\xE9rence et le bilan Dom./Ext.",standings_card_section:"Carte Classement",standings_title:"Titre de la Carte Classement",standings_title_helper:"Laissez vide pour utiliser le titre par d\xE9faut",standings_icon:"Ic\xF4ne de la Carte Classement",show_form:"Afficher la Forme r\xE9cente",colored_form:"Colorer la Forme r\xE9cente",colored_stats:"Colorer les Jauges (Carte Datas)",show_venue:"Afficher la Salle",show_watermark:"Logos en transparence en arri\xE8re-plan",show_calendar_logos:"Logos d'\xE9quipe dans les lignes du calendrier",show_standings_logos:"Logos d'\xE9quipe dans les lignes de classement (popup et carte classement)",disable_external_links:"D\xE9sactiver les liens externes",disable_external_links_helper:"Emp\xEAche l'ouverture d'onglets externes (Google Maps, Google Agenda, Pages FFBB). Les fen\xEAtres internes restent actives.",tab_general:"G\xE9n\xE9ral",tab_appearance:"Apparence & Logos",tab_ranking_links:"Cartes & Liens",banner_empty:"S\xE9lectionnez un capteur d'\xE9quipe FFBB ci-dessous pour commencer.",banner_use_suggestion:"Utiliser {entity}",banner_custom_name_badge:"Nom personnalis\xE9",color_section:"Identit\xE9 & Couleurs",color_picker_label:"Choisir une couleur",color_presets_label:"Couleurs rapides",interactions_section:"Interactions & Liens",match_hidden_hint:"Carte match d\xE9sactiv\xE9e : les options propres \xE0 la carte de match sont masqu\xE9es."}};var wo={card:{not_configured:"Card not configured",default_title:"Next match",unknown_team:"My team",unknown_opponent:"Opponent",round:"Round",round_short:"R",live:"Live",gameday:"Game day",postponed:"Postponed",postponed_title:"Postponed match",exempt:"Bye",exempt_title:"Bye week",result_pending:"Result pending",result_pending_short:"Pending",win:"Win",loss:"Loss",draw:"Draw",your_score:"Our score",home_short:"HOME",away_short:"AWAY",opponent_score:"Opponent score",form:"Form",preview_example:"example",open_maps:"Open in Google Maps",add_to_calendar:"Add to Google Calendar",view_standings:"View league standings",view_form_details:"View form details",view_calendar:"View full season schedule",view_previous_match:"Show previous match",view_next_match:"Show next match",close:"Close",view_team:"View {team}",standings_title:"Standings",calendar_title:"Season schedule",form_letter_win:"W",form_letter_loss:"L",form_letter_draw:"D",form_title:"Recent form details",current_streak:"Current streak",table_team:"Team",table_pts:"Pts",table_played:"P",table_wins:"W",table_losses:"L",table_draws:"D",table_group_matches:"Games",table_irregularities:"I",table_penalties:"Pen.",table_forfeits:"Forf.",table_defaults:"Def.",table_group_penalties:"Penalties",table_referee:"Ref",table_coach:"Coach",table_group_points:"Points",table_scored:"F",table_conceded:"A",table_diff:"D",table_played_full:"Games played",table_wins_full:"Wins",table_losses_full:"Losses",table_draws_full:"Draws",table_irregularities_full:"Irregularities",table_penalties_full:"Penalties (total)",table_forfeits_full:"Forfeits",table_defaults_full:"Defaults",table_referee_full:"Referee penalties",table_coach_full:"Coach penalties",table_scored_full:"Points scored (for)",table_conceded_full:"Points conceded (against)",table_diff_full:"Points difference",no_standings:"No standings data available.",no_calendar:"No schedule available.",no_form:"No recent form data available.",live_title:"Live match",played_title:"Played match",last_title:"Last match",kickoff:"Kick-off",calendar_details:"FFBB match: {home} vs {away}",no_card_selected:"No card selected. Enable at least one card in the configuration.",stats_title:"Team stats",no_stats:"No statistics available yet.",stats_wins_label:"wins",stats_points_scored:"points scored",stats_points_conceded:"points conceded",stats_per_game:"/ Game",stats_points_diff:"Points diff",stats_home_away:"Home / Away"},editor:{entity:"FFBB team (sensor)",team_section:"FFBB Team",entity_helper:"Select any sensor belonging to the team",entity_missing:'"{entity}" no longer exists (probably renamed): select it again.',entity_suggestion:"Suggestion: {entity}",custom_team_name:"Custom name for my team",custom_team_name_helper:"This card only. To change it everywhere, use the FFBB Tracker integration settings.",logo_section:"Logos",logo_size:"Team logo size",logo_size_small:"Small",logo_size_medium:"Medium (default)",logo_size_large:"Large",logo_size_extra_large:"Extra Large",logo_click_action:"Action on match logos click",logo_click_action_helper:"Choose what opens when clicking a team logo on the match card.",logo_action_none:"No action",logo_action_team_url:"Official FFBB team page",logo_action_more_info:"Detailed view (more-info)",default_match_view:"Initial view",view_auto:"Last match played until D+1",view_next:"Always upcoming match",view_last:"Last match (upcoming match at D-1)",accent_color:"Accent color",accent_color_default:"Basketball orange (default)",accent_color_theme:"Home Assistant theme",accent_color_custom:"Custom color",custom_accent_color:"Custom color code (HEX)",custom_accent_color_helper:"Example: #1e88e5 or #ff6b00",custom_accent_color_invalid:"Not a valid color: the default orange is used.",show_title:"Show title",title:"Title",title_helper:'Leave blank for a dynamic default title ("Next match" / "Live match" / "Last match"). If filled in, it is shown as a prefix in front of that dynamic title.',icon:"Icon",show_header:"Show header / Round",ranking_section:"Ranking",show_rank:"Show team ranking",rank_badge_style:"Rank badge style",rank_badge_none:"Neutral (no podium)",rank_badge_outline:"Outline (gold, silver, bronze) \u2014 (default)",rank_badge_solid:"Solid metallic (gold, silver, bronze)",standings_popup_detailed:"Detailed standings in popup",standings_popup_detailed_helper:"Show the full table (same columns as the secondary standings card) instead of the simple one.",display_mode:"Cards to display",show_match_card:"Match card",show_stats_card:"Datas card (team stats)",show_standings_card:"Standings card",match_card_section:"Match card",match_card_layout:"Match card layout",match_layout_full:"Full (default)",match_layout_compact_symmetric:"Compact \u2014 Face to face",match_layout_compact_aligned:"Compact \u2014 Stacked",compact_info_bar:"Show info bar (rank, form, venue)",stats_card_section:"Datas card",stats_title:"Datas card title",stats_title_helper:"Leave blank for the default title",stats_icon:"Datas card icon",show_stats_details:"Show averages, point diff and home/away record",standings_card_section:"Standings card",standings_title:"Standings card title",standings_title_helper:"Leave blank for the default title",standings_icon:"Standings card icon",show_form:"Show recent form",colored_form:"Colorize recent form",colored_stats:"Colorize gauges (Datas card)",show_venue:"Show venue",show_watermark:"Transparent background logos",show_calendar_logos:"Team logos in the calendar rows",show_standings_logos:"Team logos in standings rows (popup and standings card)",disable_external_links:"Disable external links",disable_external_links_helper:"Prevents opening external tabs (Google Maps, Google Calendar, FFBB pages). Internal popups stay active.",tab_general:"General",tab_appearance:"Appearance & Logos",tab_ranking_links:"Cards & Links",banner_empty:"Select an FFBB team sensor below to get started.",banner_use_suggestion:"Use {entity}",banner_custom_name_badge:"Custom name",color_section:"Identity & Colors",color_picker_label:"Pick a color",color_presets_label:"Quick colors",interactions_section:"Interactions & Links",match_hidden_hint:"Match card is disabled: match-card-only options are hidden."}};var vo={fr:yo,en:wo};function xt(o){return(o?.locale?.language||o?.language||"en").substring(0,2).toLowerCase()}function Ce(o){return vo[o]||vo.en}function yt(o,e,t=""){if(!o||!e)return t;let a=e.split("."),n=o;for(let s of a){if(!n||typeof n!="object"||!(s in n))return t;n=n[s]}return typeof n=="string"?n:t}var $o=ee`
   :host {
     display: block;
   }
@@ -59,7 +59,7 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
     top: -10%;
     width: 60%;
     max-width: 210px;
-    opacity: 0.08;
+    opacity: 0.12;
     pointer-events: none;
     z-index: 0;
     border-radius: 24%;
@@ -622,9 +622,48 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
     color: var(--secondary-text-color);
     opacity: 0.55;
   }
+  .form-sequence-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    letter-spacing: 0;
+    vertical-align: middle;
+  }
+  .form-badge-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    line-height: 1;
+    letter-spacing: 0;
+    border-radius: 5px;
+    font-weight: 800;
+    font-size: 0.85em;
+  }
+  .form-streak-sep {
+    margin-left: 6px;
+    color: var(--primary-text-color);
+    opacity: 0.9;
+    font-size: 1.15em;
+    line-height: 1;
+    font-weight: 900;
+    vertical-align: middle;
+  }
   .form-streak {
-    margin-left: 0.25em;
-    opacity: 0.85;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 20px;
+    padding: 0 7px;
+    margin-left: 6px;
+    border-radius: 5px;
+    background: var(--secondary-background-color, rgba(127, 127, 127, 0.16));
+    color: var(--primary-text-color);
+    font-weight: 700;
+    font-size: 0.85em;
+    line-height: 1;
+    vertical-align: middle;
   }
   .form-preview-tag {
     margin-left: 4px;
@@ -638,6 +677,7 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
     align-items: center;
     justify-content: center;
     font-size: 0.85em;
+    font-weight: 500;
     position: relative;
     z-index: 1;
     color: var(--secondary-text-color);
@@ -698,8 +738,11 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
     transform: scale(0.97);
   }
   .footer-venue.clickable:hover .venue-text {
-    text-decoration: underline;
     color: var(--primary-text-color);
+  }
+  .footer-venue.clickable:hover ha-icon {
+    color: var(--ffbb-accent-color, #ff6b00);
+    transform: scale(1.08);
   }
   .modal-backdrop {
     position: absolute;
@@ -1044,59 +1087,489 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
     from { opacity: 0; }
     to { opacity: 1; }
   }
-`;var yo=["unknown","unavailable"];function is(a,e){if(wt(a))return!1;let t=L(e);return!!t&&L(a?.engagement_id)===t}function vo(a){return a==null||a===""?"-":a}function ls(a){if(a==null||a==="")return"-";let e=Number(a);return Number.isFinite(e)?e>0?`+${e}`:String(e):a}function cs(a){let e=Number(a);return a==null||a===""||!Number.isFinite(e)||e===0?"":e>0?"diff-pos":"diff-neg"}var ds={matches:[{key:"table_played",fb:"J",full:"table_played_full",fullFb:"Games played",get:a=>a.played},{key:"table_wins",fb:"G",full:"table_wins_full",fullFb:"Wins",get:a=>a.wins??a.won},{key:"table_losses",fb:"P",full:"table_losses_full",fullFb:"Losses",get:a=>a.losses??a.lost},{key:"table_draws",fb:"N",full:"table_draws_full",fullFb:"Draws",get:a=>a.draws}],singles:[{key:"table_irregularities",fb:"I",full:"table_irregularities_full",fullFb:"Irregularities",get:a=>a.irregularities},{key:"table_penalties",fb:"P\xE9n.",full:"table_penalties_full",fullFb:"Penalties",get:a=>a.total_penalties},{key:"table_forfeits",fb:"For.",full:"table_forfeits_full",fullFb:"Forfeits",get:a=>a.forfeits},{key:"table_defaults",fb:"D\xE9f.",full:"table_defaults_full",fullFb:"Defaults",get:a=>a.defaults}],penalties:[{key:"table_referee",fb:"Arb",full:"table_referee_full",fullFb:"Referee penalties",get:a=>a.referee_penalties},{key:"table_coach",fb:"Ent",full:"table_coach_full",fullFb:"Coach penalties",get:a=>a.coach_penalties}],points:[{key:"table_scored",fb:"M",full:"table_scored_full",fullFb:"Points scored",get:a=>a.points_for},{key:"table_conceded",fb:"E",full:"table_conceded_full",fullFb:"Points conceded",get:a=>a.points_against},{key:"table_diff",fb:"D",full:"table_diff_full",fullFb:"Points difference",get:a=>a.points_diff,signed:!0}]};function sa(a,e=!0){if(!e)return h;let t=B(a)||C;return l`
+
+  /* Compact mobile match card layouts (fixed 64px row + optional 30px footer) */
+  .compact-match-card {
+    overflow: hidden;
+  }
+  .compact-main {
+    height: 64px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+  }
+  .compact-chevron {
+    width: 22px;
+    height: 36px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    color: var(--secondary-text-color);
+    background: transparent;
+    --mdc-icon-size: 20px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .compact-chevron:hover:not(.disabled) {
+    color: var(--ffbb-accent-color, #ff6b00);
+    background: rgba(127, 127, 127, 0.12);
+  }
+  .compact-chevron.disabled {
+    opacity: 0.28;
+    cursor: default;
+    pointer-events: none;
+  }
+  .compact-vs-grid {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+  }
+  .compact-side {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .compact-side-right {
+    justify-content: flex-end;
+    text-align: right;
+  }
+  .compact-logo-box {
+    background: #ffffff;
+    border-radius: 22%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    transition: transform 0.15s ease;
+  }
+  .compact-logo-box.clickable {
+    cursor: pointer;
+  }
+  .compact-logo-box.clickable:hover {
+    transform: scale(1.06);
+  }
+  .compact-symmetric .compact-logo-box {
+    width: 48px;
+    height: 48px;
+    padding: 4px;
+  }
+  .compact-aligned .compact-logo-box {
+    width: 24px;
+    height: 24px;
+    padding: 2px;
+    border-radius: 24%;
+  }
+  .compact-team-name {
+    font-size: 0.88em;
+    font-weight: 600;
+    line-height: 15px;
+    color: var(--primary-text-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .compact-symmetric .compact-team-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    line-height: 13px;
+    max-height: 39px;
+  }
+  .compact-team-name.is-opponent {
+    font-weight: 500;
+    color: var(--secondary-text-color);
+  }
+  .compact-center-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex-shrink: 0;
+    padding: 0 6px;
+    gap: 1px;
+    border-radius: 8px;
+    transition: background-color 0.15s ease;
+  }
+  .compact-center-meta.clickable,
+  .compact-aligned-right.clickable,
+  .compact-aligned.clickable {
+    cursor: pointer;
+  }
+  .compact-center-meta.clickable:hover,
+  .compact-aligned-right.clickable:hover {
+    background: var(--secondary-background-color, rgba(127, 127, 127, 0.1));
+  }
+  .compact-meta-top {
+    height: 13px;
+    line-height: 13px;
+    font-size: 0.76em;
+    font-weight: 700;
+    color: var(--secondary-text-color);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .compact-meta-main {
+    height: 22px;
+    line-height: 22px;
+    font-size: 1.3em;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary-text-color);
+    white-space: nowrap;
+  }
+  .compact-meta-bottom {
+    height: 15px;
+    line-height: 15px;
+    font-size: 0.76em;
+    font-weight: 600;
+    color: var(--secondary-text-color);
+    white-space: nowrap;
+    text-transform: capitalize;
+  }
+  .compact-date-accent {
+    color: var(--ffbb-accent-color, #ff6b00);
+  }
+  .compact-res-win {
+    color: var(--success-color, #43a047);
+  }
+  .compact-res-loss {
+    color: var(--error-color, #db4437);
+  }
+  .compact-res-draw,
+  .compact-status-warn {
+    color: var(--warning-color, #ffa600);
+  }
+  .compact-res-badge,
+  .compact-res-badge.badge-win,
+  .compact-res-badge.badge-loss,
+  .compact-res-badge.badge-draw,
+  .compact-res-badge.badge-gameday,
+  .compact-res-badge.badge-postponed,
+  .compact-res-badge.badge-pending,
+  .compact-res-badge.badge-live {
+    position: static;
+    top: auto;
+    left: auto;
+    transform: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: auto;
+    max-width: none;
+    font-size: 0.64em;
+    padding: 2px 6.5px;
+    margin: 1px 0 0;
+    line-height: 1.15;
+    letter-spacing: 0.42px;
+    white-space: nowrap;
+  }
+  .compact-res-badge.badge-live .live-dot {
+    width: 5px;
+    height: 5px;
+  }
+  .compact-live-label {
+    color: #ef5350;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .compact-live-label .live-dot {
+    width: 6px;
+    height: 6px;
+    background: #ef5350;
+  }
+  .compact-aligned {
+    gap: 4px;
+  }
+  .compact-status-stripe {
+    position: absolute;
+    left: 0;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--ffbb-accent-color, #ff6b00);
+  }
+  .compact-status-stripe.stripe-win {
+    background: var(--success-color, #43a047);
+  }
+  .compact-status-stripe.stripe-loss {
+    background: var(--error-color, #db4437);
+  }
+  .compact-status-stripe.stripe-live {
+    background: #ef5350;
+  }
+  .compact-status-stripe.stripe-muted {
+    background: var(--secondary-text-color, #9b9b9b);
+  }
+  .compact-aligned-teams {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  .compact-aligned-row {
+    height: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .compact-aligned-row .compact-team-name {
+    font-size: 0.94em;
+  }
+  .compact-aligned-right {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 2px 0;
+    border-radius: 8px;
+  }
+  .compact-aligned-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 1px;
+    text-align: right;
+  }
+  .compact-aligned-meta.is-post {
+    gap: 7px;
+  }
+  .compact-aligned-scores {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .compact-score-num {
+    height: 24px;
+    line-height: 24px;
+    font-size: 1.3em;
+    font-weight: 600;
+    color: var(--primary-text-color);
+  }
+  .compact-score-num.score-mine {
+    color: var(--ffbb-accent-color, #ff6b00);
+    font-weight: 900;
+  }
+  .compact-footer {
+    height: 30px;
+    padding: 0 31px;
+    box-sizing: border-box;
+    border-top: 1px solid var(--divider-color, rgba(255, 255, 255, 0.1));
+    display: grid;
+    grid-template-columns: 46.5% minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78em;
+  }
+  .compact-footer-left {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 3vw, 24px);
+    min-width: 0;
+    justify-self: start;
+  }
+  .compact-footer-right {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+  }
+  .compact-footer .rank-badge {
+    height: 20px;
+    line-height: 18px;
+    padding: 0 7px;
+    font-size: 0.92em;
+    margin: 0;
+    box-sizing: border-box;
+  }
+  .compact-form-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    height: 20px;
+    border-radius: 6px;
+    background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
+    color: var(--secondary-text-color);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .compact-form-pill.is-badges {
+    background: transparent;
+    padding: 0;
+    gap: 4px;
+  }
+  .compact-form-pill:hover {
+    filter: brightness(1.12);
+  }
+  .compact-form-sep {
+    opacity: 0.45;
+  }
+  .compact-form-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 4px;
+    font-weight: 800;
+    font-size: 0.88em;
+  }
+  .form-badge-chip.form-char-win,
+  .compact-form-chip.form-char-win {
+    background: rgba(67, 160, 71, 0.22);
+    color: #81c784;
+  }
+  .form-badge-chip.form-char-loss,
+  .compact-form-chip.form-char-loss {
+    background: rgba(219, 68, 55, 0.22);
+    color: #e57373;
+  }
+  .form-badge-chip.form-char-draw,
+  .compact-form-chip.form-char-draw {
+    background: rgba(255, 166, 0, 0.22);
+    color: #ffb74d;
+  }
+  .form-badge-chip.form-char-plain,
+  .compact-form-chip.form-char-plain {
+    background: var(--secondary-background-color, rgba(127, 127, 127, 0.16));
+    color: var(--primary-text-color);
+    transition: color 0.15s ease;
+  }
+  .footer-form.clickable:hover .form-char-plain,
+  .compact-form-pill:hover .form-char-plain {
+    color: var(--ffbb-accent-color, #ff6b00);
+  }
+  .compact-venue {
+    min-width: 0;
+    max-width: 100%;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 500;
+    color: var(--secondary-text-color);
+    height: 20px;
+  }
+  .compact-venue.clickable {
+    cursor: pointer;
+  }
+  .compact-venue.clickable:hover {
+    color: var(--primary-text-color);
+  }
+  .compact-venue ha-icon {
+    --mdc-icon-size: 14px;
+    color: var(--secondary-text-color);
+    flex-shrink: 0;
+    transition: color 0.15s ease, transform 0.15s ease;
+  }
+  .compact-venue.clickable:hover ha-icon {
+    color: var(--ffbb-accent-color, #ff6b00);
+    transform: scale(1.08);
+  }
+  .compact-venue-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .compact-chevron:focus-visible,
+  .compact-logo-box.clickable:focus-visible,
+  .compact-center-meta.clickable:focus-visible,
+  .compact-aligned-right.clickable:focus-visible,
+  .compact-form-pill:focus-visible,
+  .compact-venue.clickable:focus-visible {
+    outline: 2px solid var(--ffbb-accent-color, #ff6b00);
+    outline-offset: 1px;
+  }
+  .compact-modal-root .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    padding: 16px;
+  }
+  .compact-modal-root .modal-card {
+    max-width: 480px;
+    max-height: min(82vh, 540px);
+  }
+`;var ko=["unknown","unavailable"];function fs(o,e){if(wt(o))return!1;let t=T(e);return!!t&&T(o?.engagement_id)===t}function So(o){return o==null||o===""?"-":o}function ms(o){if(o==null||o==="")return"-";let e=Number(o);return Number.isFinite(e)?e>0?`+${e}`:String(e):o}function _s(o){let e=Number(o);return o==null||o===""||!Number.isFinite(e)||e===0?"":e>0?"diff-pos":"diff-neg"}var bs={matches:[{key:"table_played",fb:"J",full:"table_played_full",fullFb:"Games played",get:o=>o.played},{key:"table_wins",fb:"G",full:"table_wins_full",fullFb:"Wins",get:o=>o.wins??o.won},{key:"table_losses",fb:"P",full:"table_losses_full",fullFb:"Losses",get:o=>o.losses??o.lost},{key:"table_draws",fb:"N",full:"table_draws_full",fullFb:"Draws",get:o=>o.draws}],singles:[{key:"table_irregularities",fb:"I",full:"table_irregularities_full",fullFb:"Irregularities",get:o=>o.irregularities},{key:"table_penalties",fb:"P\xE9n.",full:"table_penalties_full",fullFb:"Penalties",get:o=>o.total_penalties},{key:"table_forfeits",fb:"For.",full:"table_forfeits_full",fullFb:"Forfeits",get:o=>o.forfeits},{key:"table_defaults",fb:"D\xE9f.",full:"table_defaults_full",fullFb:"Defaults",get:o=>o.defaults}],penalties:[{key:"table_referee",fb:"Arb",full:"table_referee_full",fullFb:"Referee penalties",get:o=>o.referee_penalties},{key:"table_coach",fb:"Ent",full:"table_coach_full",fullFb:"Coach penalties",get:o=>o.coach_penalties}],points:[{key:"table_scored",fb:"M",full:"table_scored_full",fullFb:"Points scored",get:o=>o.points_for},{key:"table_conceded",fb:"E",full:"table_conceded_full",fullFb:"Points conceded",get:o=>o.points_against},{key:"table_diff",fb:"D",full:"table_diff_full",fullFb:"Points difference",get:o=>o.points_diff,signed:!0}]};function ia(o,e=!0){if(!e)return d;let t=U(o)||C;return r`
     <img
       class="col-team-logo"
       src=${t}
       alt=""
-      @error=${o=>{let n=o.target;n.src.endsWith(C)||(n.src=C)}}
+      @error=${a=>{let n=a.target;n.src.endsWith(C)||(n.src=C)}}
     />
-  `}function wt(a){return U(a?.team_name??a?.name)}function ra(a,e){return wt(a)?e("card.exempt","Bye"):a?.team_name||a?.name||"-"}function ia({rows:a,teamId:e,displayTeamName:t,t:o,showLogos:n=!0}){let{matches:s,singles:r,penalties:c,points:i}=ds,u=d=>o(`card.${d.key}`,d.fb),g=d=>o(`card.${d.full}`,d.fullFb),p=d=>l`<th class="sub-head" scope="col"><abbr title=${g(d)}>${u(d)}</abbr></th>`,m=(d,_)=>{let f=d.get(_);return d.signed?l`<td class="num ${cs(f)}">${ls(f)}</td>`:l`<td class="num">${vo(f)}</td>`};return l`
+  `}function wt(o){return F(o?.team_name??o?.name)}function ra(o,e){return wt(o)?e("card.exempt","Bye"):o?.team_name||o?.name||"-"}function la({rows:o,teamId:e,displayTeamName:t,t:a,showLogos:n=!0}){let{matches:s,singles:i,penalties:c,points:l}=bs,u=p=>a(`card.${p.key}`,p.fb),g=p=>a(`card.${p.full}`,p.fullFb),h=p=>r`<th class="sub-head" scope="col"><abbr title=${g(p)}>${u(p)}</abbr></th>`,f=(p,_)=>{let m=p.get(_);return p.signed?r`<td class="num ${_s(m)}">${ms(m)}</td>`:r`<td class="num">${So(m)}</td>`};return r`
     <div class="standings-scroll">
       <table class="standings-table standings-table-detailed">
         <thead>
           <tr class="group-row">
             <th class="col-pos" rowspan="2" scope="col">#</th>
-            <th class="col-team" rowspan="2" scope="col">${o("card.table_team","Team")}</th>
-            <th class="single-head" rowspan="2" scope="col">${o("card.table_pts","Pts")}</th>
-            <th class="group-head" colspan=${s.length} scope="colgroup">${o("card.table_group_matches","Games")}</th>
-            ${r.map(d=>l`<th class="single-head" rowspan="2" scope="col" title=${g(d)}><abbr title=${g(d)}>${u(d)}</abbr></th>`)}
-            <th class="group-head" colspan=${c.length} scope="colgroup">${o("card.table_group_penalties","Penalties")}</th>
-            <th class="group-head" colspan=${i.length} scope="colgroup">${o("card.table_group_points","Points")}</th>
+            <th class="col-team" rowspan="2" scope="col">${a("card.table_team","Team")}</th>
+            <th class="single-head" rowspan="2" scope="col">${a("card.table_pts","Pts")}</th>
+            <th class="group-head" colspan=${s.length} scope="colgroup">${a("card.table_group_matches","Games")}</th>
+            ${i.map(p=>r`<th class="single-head" rowspan="2" scope="col" title=${g(p)}><abbr title=${g(p)}>${u(p)}</abbr></th>`)}
+            <th class="group-head" colspan=${c.length} scope="colgroup">${a("card.table_group_penalties","Penalties")}</th>
+            <th class="group-head" colspan=${l.length} scope="colgroup">${a("card.table_group_points","Points")}</th>
           </tr>
           <tr class="sub-row">
-            ${s.map(p)}
-            ${c.map(p)}
-            ${i.map(p)}
+            ${s.map(h)}
+            ${c.map(h)}
+            ${l.map(h)}
           </tr>
         </thead>
         <tbody>
-          ${a.map(d=>{let _=is(d,e),f=_&&t?t:ra(d,o);return l`
+          ${o.map(p=>{let _=fs(p,e),m=_&&t?t:ra(p,a);return r`
               <tr class=${_?"highlight-row my-team-row":""}>
-                <td class="pos-cell col-pos">${d.position||d.rank||"-"}</td>
-                <td class="col-team">${sa(d.logo_url,n)}<span>${f}</span></td>
-                <td class="pts-cell">${vo(d.points??d.pts)}</td>
-                ${s.map(S=>m(S,d))}
-                ${r.map(S=>m(S,d))}
-                ${c.map(S=>m(S,d))}
-                ${i.map(S=>m(S,d))}
+                <td class="pos-cell col-pos">${p.position||p.rank||"-"}</td>
+                <td class="col-team">${ia(p.logo_url,n)}<span>${m}</span></td>
+                <td class="pts-cell">${So(p.points??p.pts)}</td>
+                ${s.map(y=>f(y,p))}
+                ${i.map(y=>f(y,p))}
+                ${c.map(y=>f(y,p))}
+                ${l.map(y=>f(y,p))}
               </tr>
             `})}
         </tbody>
       </table>
     </div>
-  `}function $o({standings:a,poule:e,competition:t,teamId:o,displayTeamName:n,accentColor:s,title:r,icon:c,compact:i,showLogos:u=!0,t:g}){let p=mt(a),m=e&&!yo.includes(e)?e:"",d=t&&!yo.includes(t)?t:"",_=r||g("card.standings_title","Standings"),f=c!==void 0?c:"mdi:format-list-numbered";return l`
-    <ha-card class="standings-card ${i?"standings-compact":""}" style="--ffbb-accent-color: ${s};">
+  `}function Co({standings:o,poule:e,competition:t,teamId:a,displayTeamName:n,accentColor:s,title:i,icon:c,compact:l,showLogos:u=!0,t:g}){let h=_t(o),f=e&&!ko.includes(e)?e:"",p=t&&!ko.includes(t)?t:"",_=i||g("card.standings_title","Standings"),m=c!==void 0?c:"mdi:format-list-numbered";return r`
+    <ha-card class="standings-card ${l?"standings-compact":""}" style="--ffbb-accent-color: ${s};">
       <div class="standings-card-header">
-        ${f?l`<ha-icon icon=${f}></ha-icon>`:h}
-        <span>${_}${m?` \u2022 ${m}`:""}</span>
+        ${m?r`<ha-icon icon=${m}></ha-icon>`:d}
+        <span>${_}${f?` \u2022 ${f}`:""}</span>
       </div>
-      ${d?l`<div class="standings-card-subtitle">${d}</div>`:h}
+      ${p?r`<div class="standings-card-subtitle">${p}</div>`:d}
       <div class="standings-card-body">
-        ${p.length>0?ia({rows:p,teamId:o,displayTeamName:n,t:g,showLogos:u}):l`<div class="standings-empty-text">${g("card.no_standings","No standings data available.")}</div>`}
+        ${h.length>0?la({rows:h,teamId:a,displayTeamName:n,t:g,showLogos:u}):r`<div class="standings-empty-text">${g("card.no_standings","No standings data available.")}</div>`}
       </div>
     </ha-card>
-  `}var ko=ee`
+  `}var Ao=ee`
   .standings-card {
     display: block;
     overflow: hidden;
@@ -1292,66 +1765,66 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
       font-size: 0.92em;
     }
   }
-`;var So=["unknown","unavailable"];function X(a){if(a==null||a===""||typeof a=="boolean")return null;let e=Number(a);return Number.isFinite(e)?e:null}function Ao(a,e){return a===null||e<=0?null:Math.round(a/e*10)/10}function ps({standings:a=null,rankAttributes:e=null,calendarMatches:t=null,teamId:o=null}={}){let n=ke(a,o),s=X(n?.played),r=X(n?.wins??n?.won),c=X(n?.losses??n?.lost),i=X(n?.draws),u=X(n?.points_for),g=X(n?.points_against),p=X(n?.points_diff);s===null&&(s=X(e?.played)),r===null&&(r=X(e?.won)),c===null&&(c=X(e?.lost));let m=0,d=0,_=0,f=0,S=0,v=0,I=!1,z={played:0,wins:0,losses:0,draws:0},A={played:0,wins:0,losses:0,draws:0};if(Array.isArray(t))for(let y of t){if(!y||y.is_exempt||U(y.home_team)||U(y.away_team)||!y.is_played&&!y.score)continue;let{isHomeMyTeam:M}=We(y,o),Z=Ke(y.score,M),Q=y.result==="win"||y.result==="loss"||y.result==="draw"?y.result:null;if(Z){let Xe=Number(Z.my),x=Number(Z.opponent);S+=Xe,v+=x,I=!0,Q||(Q=Xe>x?"win":Xe<x?"loss":"draw")}if(!y.is_played&&!Q)continue;m+=1;let R=M?z:A;R.played+=1,Q==="win"?(d+=1,R.wins+=1):Q==="loss"?(_+=1,R.losses+=1):Q==="draw"&&(f+=1,R.draws+=1)}let k=s??(m>0?m:0),b=r??(m>0?d:0),T=c??(m>0?_:0),w=i??(m>0?f:0),D=u??(I?S:null),N=g??(I?v:null),Y=p??(D!==null&&N!==null?D-N:null),H=k>0?Math.round(b/k*100):null,V=Ao(D,k),q=Ao(N,k),j=0,F=0;if(D!==null&&N!==null){let y=D+N;y>0&&(j=Math.round(D/y*100),F=100-j)}else j=D!==null&&D>0?100:0,F=N!==null&&N>0?100:0;return{hasData:k>0||D!==null||N!==null,played:k,wins:b,losses:T,draws:w,winRate:H,pointsFor:D,pointsAgainst:N,pointsDiff:Y,avgFor:V,avgAgainst:q,scoredRatio:j,concededRatio:F,home:z.played>0?z:null,away:A.played>0?A:null}}function Co(a,e){let t=a.toFixed(1);return e==="fr"?t.replace(".",","):t}function la(a,e,t,o){return a.draws>0?`${a.wins}${e}-${a.draws}${o}-${a.losses}${t}`:`${a.wins}${e}-${a.losses}${t}`}var hs=42,Eo=2*Math.PI*hs;function ca({valueText:a,ratio:e,label:t,sublabel:o="",toneClass:n,accentValue:s=!1}){let r=Math.max(0,Math.min(100,e)),c=Eo.toFixed(2),i=((1-r/100)*Eo).toFixed(2);return l`
+`;var Eo=["unknown","unavailable"];function X(o){if(o==null||o===""||typeof o=="boolean")return null;let e=Number(o);return Number.isFinite(e)?e:null}function Lo(o,e){return o===null||e<=0?null:Math.round(o/e*10)/10}function xs({standings:o=null,rankAttributes:e=null,calendarMatches:t=null,teamId:a=null}={}){let n=ke(o,a),s=X(n?.played),i=X(n?.wins??n?.won),c=X(n?.losses??n?.lost),l=X(n?.draws),u=X(n?.points_for),g=X(n?.points_against),h=X(n?.points_diff);s===null&&(s=X(e?.played)),i===null&&(i=X(e?.won)),c===null&&(c=X(e?.lost));let f=0,p=0,_=0,m=0,y=0,w=0,M=!1,z={played:0,wins:0,losses:0,draws:0},A={played:0,wins:0,losses:0,draws:0};if(Array.isArray(t))for(let $ of t){if(!$||$.is_exempt||F($.home_team)||F($.away_team)||!$.is_played&&!$.score)continue;let{isHomeMyTeam:R}=Ke($,a),Z=We($.score,R),Q=$.result==="win"||$.result==="loss"||$.result==="draw"?$.result:null;if(Z){let Ze=Number(Z.my),x=Number(Z.opponent);y+=Ze,w+=x,M=!0,Q||(Q=Ze>x?"win":Ze<x?"loss":"draw")}if(!$.is_played&&!Q)continue;f+=1;let I=R?z:A;I.played+=1,Q==="win"?(p+=1,I.wins+=1):Q==="loss"?(_+=1,I.losses+=1):Q==="draw"&&(m+=1,I.draws+=1)}let S=s??(f>0?f:0),b=i??(f>0?p:0),L=c??(f>0?_:0),v=l??(f>0?m:0),N=u??(M?y:null),D=g??(M?w:null),Y=h??(N!==null&&D!==null?N-D:null),V=S>0?Math.round(b/S*100):null,H=Lo(N,S),G=Lo(D,S),j=0,O=0;if(N!==null&&D!==null){let $=N+D;$>0&&(j=Math.round(N/$*100),O=100-j)}else j=N!==null&&N>0?100:0,O=D!==null&&D>0?100:0;return{hasData:S>0||N!==null||D!==null,played:S,wins:b,losses:L,draws:v,winRate:V,pointsFor:N,pointsAgainst:D,pointsDiff:Y,avgFor:H,avgAgainst:G,scoredRatio:j,concededRatio:O,home:z.played>0?z:null,away:A.played>0?A:null}}function To(o,e){let t=o.toFixed(1);return e==="fr"?t.replace(".",","):t}function ca(o,e,t,a){return o.draws>0?`${o.wins}${e}-${o.draws}${a}-${o.losses}${t}`:`${o.wins}${e}-${o.losses}${t}`}var ys=42,Mo=2*Math.PI*ys;function da({valueText:o,ratio:e,label:t,sublabel:a="",toneClass:n,accentValue:s=!1}){let i=Math.max(0,Math.min(100,e)),c=Mo.toFixed(2),l=((1-i/100)*Mo).toFixed(2);return r`
     <div class="stat-gauge ${n}">
       <div class="stat-ring-wrap">
         <svg class="stat-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
           <circle class="stat-ring-track" cx="50" cy="50" r="42"></circle>
           <circle
-            class="stat-ring-fill ${r<=0?"is-empty":""}"
+            class="stat-ring-fill ${i<=0?"is-empty":""}"
             cx="50"
             cy="50"
             r="42"
             stroke-dasharray=${c}
-            stroke-dashoffset=${i}
+            stroke-dashoffset=${l}
           ></circle>
         </svg>
-        <div class="stat-ring-value ${s?"stat-value-accent":""}">${a}</div>
+        <div class="stat-ring-value ${s?"stat-value-accent":""}">${o}</div>
       </div>
       <div class="stat-gauge-label">${t}</div>
-      ${o?l`<div class="stat-gauge-sublabel">${o}</div>`:h}
+      ${a?r`<div class="stat-gauge-sublabel">${a}</div>`:d}
     </div>
-  `}function To({standings:a,rankAttributes:e,calendarMatches:t,poule:o,competition:n,teamId:s,accentColor:r,title:c,icon:i,compact:u=!1,spaced:g=!1,showDetails:p=!0,coloredStats:m=!1,lang:d="en",t:_}){let f=ps({standings:a,rankAttributes:e,calendarMatches:t,teamId:s}),S=o&&!So.includes(o)?o:"",v=n&&!So.includes(n)?n:"",I=c||_("card.stats_title","Team stats"),z=i!==void 0?i:"mdi:chart-donut",A=_("card.form_letter_win","W"),k=_("card.form_letter_loss","L"),b=_("card.form_letter_draw","D"),T=f.played>0?`(${la({played:f.played,wins:f.wins,losses:f.losses,draws:f.draws},A,k,b)})`:"",w=_("card.stats_per_game","/ Game"),D=p&&f.avgFor!==null?`(${Co(f.avgFor,d)} ${w})`:"",N=p&&f.avgAgainst!==null?`(${Co(f.avgAgainst,d)} ${w})`:"",Y=!!(f.home||f.away),H=f.home?la(f.home,A,k,b):"-",V=f.away?la(f.away,A,k,b):"-",q=d==="fr"?"\xA0:":":",j=Y&&f.pointsDiff!==null,F=p&&(f.pointsDiff!==null||Y),O=m?f.winRate!==null&&f.winRate>50?"stat-gauge-win-pos":f.winRate!==null&&f.winRate<50?"stat-gauge-win-neg":"stat-gauge-accent":"stat-gauge-accent";return l`
+  `}function No({standings:o,rankAttributes:e,calendarMatches:t,poule:a,competition:n,teamId:s,accentColor:i,title:c,icon:l,compact:u=!1,spaced:g=!1,showDetails:h=!0,coloredStats:f=!1,lang:p="en",t:_}){let m=xs({standings:o,rankAttributes:e,calendarMatches:t,teamId:s}),y=a&&!Eo.includes(a)?a:"",w=n&&!Eo.includes(n)?n:"",M=c||_("card.stats_title","Team stats"),z=l!==void 0?l:"mdi:chart-donut",A=_("card.form_letter_win","W"),S=_("card.form_letter_loss","L"),b=_("card.form_letter_draw","D"),L=m.played>0?`(${ca({played:m.played,wins:m.wins,losses:m.losses,draws:m.draws},A,S,b)})`:"",v=_("card.stats_per_game","/ Game"),N=h&&m.avgFor!==null?`(${To(m.avgFor,p)} ${v})`:"",D=h&&m.avgAgainst!==null?`(${To(m.avgAgainst,p)} ${v})`:"",Y=!!(m.home||m.away),V=m.home?ca(m.home,A,S,b):"-",H=m.away?ca(m.away,A,S,b):"-",G=p==="fr"?"\xA0:":":",j=Y&&m.pointsDiff!==null,O=h&&(m.pointsDiff!==null||Y),P=f?m.winRate!==null&&m.winRate>50?"stat-gauge-win-pos":m.winRate!==null&&m.winRate<50?"stat-gauge-win-neg":"stat-gauge-accent":"stat-gauge-accent";return r`
     <ha-card
       class="stats-card ${u?"stats-compact":""} ${g?"stats-spaced":""}"
-      style="--ffbb-accent-color: ${r||"#ff6b00"};"
+      style="--ffbb-accent-color: ${i||"#ff6b00"};"
     >
       <div class="stats-card-header">
-        ${z?l`<ha-icon icon=${z}></ha-icon>`:h}
-        <span>${I}${S?` \u2022 ${S}`:""}</span>
+        ${z?r`<ha-icon icon=${z}></ha-icon>`:d}
+        <span>${M}${y?` \u2022 ${y}`:""}</span>
       </div>
-      ${v?l`<div class="stats-card-subtitle">${v}</div>`:h}
+      ${w?r`<div class="stats-card-subtitle">${w}</div>`:d}
       <div class="stats-card-body">
         <div class="stats-card-surface">
-          ${f.hasData?l`
+          ${m.hasData?r`
                 <div class="stats-rings-grid">
-                  ${ca({valueText:f.winRate!==null?`${f.winRate}%`:"-",ratio:f.winRate??0,label:_("card.stats_wins_label","wins"),sublabel:T,toneClass:O,accentValue:!0})}
-                  ${ca({valueText:f.pointsFor!==null?String(f.pointsFor):"-",ratio:f.scoredRatio,label:_("card.stats_points_scored","points scored"),sublabel:D,toneClass:"stat-gauge-accent",accentValue:!0})}
-                  ${ca({valueText:f.pointsAgainst!==null?String(f.pointsAgainst):"-",ratio:f.concededRatio,label:_("card.stats_points_conceded","points conceded"),sublabel:N,toneClass:m?"stat-gauge-neutral":"stat-gauge-accent"})}
+                  ${da({valueText:m.winRate!==null?`${m.winRate}%`:"-",ratio:m.winRate??0,label:_("card.stats_wins_label","wins"),sublabel:L,toneClass:P,accentValue:!0})}
+                  ${da({valueText:m.pointsFor!==null?String(m.pointsFor):"-",ratio:m.scoredRatio,label:_("card.stats_points_scored","points scored"),sublabel:N,toneClass:"stat-gauge-accent",accentValue:!0})}
+                  ${da({valueText:m.pointsAgainst!==null?String(m.pointsAgainst):"-",ratio:m.concededRatio,label:_("card.stats_points_conceded","points conceded"),sublabel:D,toneClass:f?"stat-gauge-neutral":"stat-gauge-accent"})}
                 </div>
-                ${F?l`
+                ${O?r`
                       <div class="stats-details-row ${j?"stats-details-aligned":""}">
-                        ${Y?l`
+                        ${Y?r`
                               <div class="stat-detail-chip stat-detail-homeaway">
-                                <span class="stat-detail-label">${_("card.stats_home_away","Home / Away")}${q}</span>
-                                <span class="stat-detail-value">${H}<span class="stat-detail-sep">/</span>${V}</span>
+                                <span class="stat-detail-label">${_("card.stats_home_away","Home / Away")}${G}</span>
+                                <span class="stat-detail-value">${V}<span class="stat-detail-sep">/</span>${H}</span>
                               </div>
-                            `:h}
-                        ${f.pointsDiff!==null?l`
+                            `:d}
+                        ${m.pointsDiff!==null?r`
                               <div class="stat-detail-chip stat-detail-diff">
-                                <span class="stat-detail-label">${_("card.stats_points_diff","Points diff")}${q}</span>
-                                <span class="stat-detail-value ${f.pointsDiff>0?"diff-pos":f.pointsDiff<0?"diff-neg":""}">
-                                  ${f.pointsDiff>0?`+${f.pointsDiff}`:String(f.pointsDiff)}
+                                <span class="stat-detail-label">${_("card.stats_points_diff","Points diff")}${G}</span>
+                                <span class="stat-detail-value ${m.pointsDiff>0?"diff-pos":m.pointsDiff<0?"diff-neg":""}">
+                                  ${m.pointsDiff>0?`+${m.pointsDiff}`:String(m.pointsDiff)}
                                 </span>
                               </div>
-                            `:h}
+                            `:d}
                       </div>
-                    `:h}
-              `:l`<div class="stats-empty-text">${_("card.no_stats","No statistics available yet.")}</div>`}
+                    `:d}
+              `:r`<div class="stats-empty-text">${_("card.no_stats","No statistics available yet.")}</div>`}
         </div>
       </div>
     </ha-card>
-  `}var Lo=ee`
+  `}var Ro=ee`
   .stats-card {
     display: block;
     overflow: hidden;
@@ -1569,7 +2042,7 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
       font-size: 0.76em;
     }
   }
-`;var Ce=[{id:"general",icon:"mdi:tune-variant",key:"editor.tab_general",fallback:"General"},{id:"appearance",icon:"mdi:palette-outline",key:"editor.tab_appearance",fallback:"Appearance & Logos"},{id:"ranking_links",icon:"mdi:trophy-outline",key:"editor.tab_ranking_links",fallback:"Cards & Links"}],us=["show_match_card","show_stats_card","show_standings_card"],fs=["#ff6b00","#1e88e5","#1a237e","#e53935","#2e7d32","#7b1fa2","#ffb300","#37474f"],da=class extends J{static get properties(){return{hass:{attribute:!1},_config:{state:!0},_translations:{state:!0},_activeTab:{state:!0}}}static get styles(){return ee`
+`;var Ae=[{id:"general",icon:"mdi:tune-variant",key:"editor.tab_general",fallback:"General"},{id:"appearance",icon:"mdi:palette-outline",key:"editor.tab_appearance",fallback:"Appearance & Logos"},{id:"ranking_links",icon:"mdi:trophy-outline",key:"editor.tab_ranking_links",fallback:"Cards & Links"}],ws=["show_match_card","show_stats_card","show_standings_card"],vs=["#ff6b00","#1e88e5","#1a237e","#e53935","#2e7d32","#7b1fa2","#ffb300","#37474f"],pa=class extends J{static get properties(){return{hass:{attribute:!1},_config:{state:!0},_translations:{state:!0},_activeTab:{state:!0}}}static get styles(){return ee`
       :host {
         display: block;
       }
@@ -1939,55 +2412,55 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
           transition: none;
         }
       }
-    `}constructor(){super(),this.hass=void 0,this._config=void 0,this._translationsLang="fr",this._translations=Ae("fr"),this._activeTab="general"}setConfig(e){let t=gt(e);this._config={entity:"",...he,...t}}willUpdate(e){if(super.willUpdate(e),e.has("hass")&&this.hass){let t=bt(this.hass);t!==this._translationsLang&&(this._translationsLang=t,this._translations=Ae(t))}}_t(e,t=""){return xt(this._translations,e,t)}_normalizeHex(e){let t=String(e??"").trim().toLowerCase();if(/^#[0-9a-f]{6}$/.test(t))return t;let o=t.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/);return o?`#${o[1]}${o[1]}${o[2]}${o[2]}${o[3]}${o[3]}`:""}_customColorHelper(){let e=this._t("editor.custom_accent_color_helper","Example: #1e88e5 or #ff6b00"),t=String(this._config?.custom_accent_color??"").trim();return t&&!Ye(t)?`\u26A0 ${this._t("editor.custom_accent_color_invalid","Not a valid color: the default orange is used.")} ${e}`:e}_entityHelper(){let e=this._t("editor.entity_helper","Select any sensor belonging to the team"),t=String(this._config?.entity??"").trim(),o=this.hass?.states;if(!t||!o||Object.keys(o).length===0||Object.prototype.hasOwnProperty.call(o,t))return e;let n=this._t("editor.entity_missing",'"{entity}" no longer exists (probably renamed): select it again.').replace("{entity}",()=>t),s=this._suggestEntity(t,o);if(!s)return`\u26A0 ${n}`;let r=this._t("editor.entity_suggestion","Suggestion: {entity}").replace("{entity}",()=>s);return`\u26A0 ${n} ${r}`}_suggestEntity(e,t){let o=Se(e,t,this.hass?.entities);return[o.poule,o.nextDate,...Object.values(o)].map(s=>s?.entity_id).find(s=>typeof s=="string"&&s.startsWith("sensor."))??""}_minimizeConfig(e){let t={};for(let[o,n]of Object.entries(e))if(o!=="display_mode"){if(o==="type"||o==="entity"){t[o]=n;continue}o in he&&n===he[o]||(t[o]=n)}return t}_emitConfig(e){let t=new CustomEvent("config-changed",{detail:{config:this._minimizeConfig(e)},bubbles:!0,composed:!0});this.dispatchEvent(t)}_applySuggestedEntity(e){!this._config||!e||this._emitConfig({...this._config,entity:e})}_setCustomColor(e){this._config&&this._emitConfig({...this._config,accent_color:"custom",custom_accent_color:e})}_schemaFieldNames(e){let t=new Set;for(let o of e||[])if(Array.isArray(o.schema))for(let n of this._schemaFieldNames(o.schema))t.add(n);else o.name&&t.add(o.name);return t}_valueChanged(e,t=null){if(!this._config||!this.hass||!e.detail||e.detail.value===void 0)return;let o=e.detail.value,n=["entity","custom_team_name","title","icon","custom_accent_color","stats_title","stats_icon","standings_title","standings_icon"],s,r=t?this._schemaFieldNames(t):null;if(r){s={...this._config};for(let i of r)i in o&&(s[i]=o[i]);for(let i of n)r.has(i)&&(!(i in o)||o[i]===void 0||o[i]===null)&&(s[i]="")}else{let i={...o};for(let u of n)(!(u in i)||i[u]===void 0||i[u]===null)&&(i[u]="");s={...this._config,...i}}let c=!r||r.has("logo_click_action");!this._config.disable_external_links&&s.disable_external_links?s.logo_click_action="none":c&&this._config.disable_external_links&&s.disable_external_links&&o.logo_click_action==="team_url"&&(s.disable_external_links=!1),this._emitConfig(s)}_onTabKeydown(e,t){let o=-1;if(e.key==="ArrowRight"?o=(t+1)%Ce.length:e.key==="ArrowLeft"?o=(t-1+Ce.length)%Ce.length:e.key==="Home"?o=0:e.key==="End"&&(o=Ce.length-1),o===-1)return;e.preventDefault();let n=Ce[o];this._activeTab=n.id,this.updateComplete.then(()=>{this.shadowRoot?.querySelector(`[data-tab="${n.id}"]`)?.focus()})}_renderBanner(){let e=String(this._config?.entity??"").trim();if(!e)return l`
+    `}constructor(){super(),this.hass=void 0,this._config=void 0,this._translationsLang="fr",this._translations=Ce("fr"),this._activeTab="general"}setConfig(e){let t=mt(e);this._config={entity:"",...ue,...t}}willUpdate(e){if(super.willUpdate(e),e.has("hass")&&this.hass){let t=xt(this.hass);t!==this._translationsLang&&(this._translationsLang=t,this._translations=Ce(t))}}_t(e,t=""){return yt(this._translations,e,t)}_normalizeHex(e){let t=String(e??"").trim().toLowerCase();if(/^#[0-9a-f]{6}$/.test(t))return t;let a=t.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/);return a?`#${a[1]}${a[1]}${a[2]}${a[2]}${a[3]}${a[3]}`:""}_customColorHelper(){let e=this._t("editor.custom_accent_color_helper","Example: #1e88e5 or #ff6b00"),t=String(this._config?.custom_accent_color??"").trim();return t&&!Je(t)?`\u26A0 ${this._t("editor.custom_accent_color_invalid","Not a valid color: the default orange is used.")} ${e}`:e}_entityHelper(){let e=this._t("editor.entity_helper","Select any sensor belonging to the team"),t=String(this._config?.entity??"").trim(),a=this.hass?.states;if(!t||!a||Object.keys(a).length===0||Object.prototype.hasOwnProperty.call(a,t))return e;let n=this._t("editor.entity_missing",'"{entity}" no longer exists (probably renamed): select it again.').replace("{entity}",()=>t),s=this._suggestEntity(t,a);if(!s)return`\u26A0 ${n}`;let i=this._t("editor.entity_suggestion","Suggestion: {entity}").replace("{entity}",()=>s);return`\u26A0 ${n} ${i}`}_suggestEntity(e,t){let a=Se(e,t,this.hass?.entities);return[a.poule,a.nextDate,...Object.values(a)].map(s=>s?.entity_id).find(s=>typeof s=="string"&&s.startsWith("sensor."))??""}_minimizeConfig(e){let t={};for(let[a,n]of Object.entries(e))if(a!=="display_mode"){if(a==="type"||a==="entity"){t[a]=n;continue}a in ue&&n===ue[a]||(t[a]=n)}return t}_emitConfig(e){let t=new CustomEvent("config-changed",{detail:{config:this._minimizeConfig(e)},bubbles:!0,composed:!0});this.dispatchEvent(t)}_applySuggestedEntity(e){!this._config||!e||this._emitConfig({...this._config,entity:e})}_setCustomColor(e){this._config&&this._emitConfig({...this._config,accent_color:"custom",custom_accent_color:e})}_schemaFieldNames(e){let t=new Set;for(let a of e||[])if(Array.isArray(a.schema))for(let n of this._schemaFieldNames(a.schema))t.add(n);else a.name&&t.add(a.name);return t}_valueChanged(e,t=null){if(!this._config||!this.hass||!e.detail||e.detail.value===void 0)return;let a=e.detail.value,n=["entity","custom_team_name","title","icon","custom_accent_color","stats_title","stats_icon","standings_title","standings_icon"],s,i=t?this._schemaFieldNames(t):null;if(i){s={...this._config};for(let l of i)l in a&&(s[l]=a[l]);for(let l of n)i.has(l)&&(!(l in a)||a[l]===void 0||a[l]===null)&&(s[l]="")}else{let l={...a};for(let u of n)(!(u in l)||l[u]===void 0||l[u]===null)&&(l[u]="");s={...this._config,...l}}let c=!i||i.has("logo_click_action");!this._config.disable_external_links&&s.disable_external_links?s.logo_click_action="none":c&&this._config.disable_external_links&&s.disable_external_links&&a.logo_click_action==="team_url"&&(s.disable_external_links=!1),this._emitConfig(s)}_onTabKeydown(e,t){let a=-1;if(e.key==="ArrowRight"?a=(t+1)%Ae.length:e.key==="ArrowLeft"?a=(t-1+Ae.length)%Ae.length:e.key==="Home"?a=0:e.key==="End"&&(a=Ae.length-1),a===-1)return;e.preventDefault();let n=Ae[a];this._activeTab=n.id,this.updateComplete.then(()=>{this.shadowRoot?.querySelector(`[data-tab="${n.id}"]`)?.focus()})}_renderBanner(){let e=String(this._config?.entity??"").trim();if(!e)return r`
         <div class="editor-banner editor-banner-empty">
           <ha-icon icon="mdi:basketball"></ha-icon>
           <span>${this._t("editor.banner_empty","Select an FFBB team sensor below to get started.")}</span>
         </div>
-      `;let t=this.hass?.states,o=!!(t&&Object.keys(t).length>0);if(o&&!Object.prototype.hasOwnProperty.call(t,e)){let _=this._t("editor.entity_missing",'"{entity}" no longer exists (probably renamed): select it again.').replace("{entity}",()=>e),f=this._suggestEntity(e,t);return l`
+      `;let t=this.hass?.states,a=!!(t&&Object.keys(t).length>0);if(a&&!Object.prototype.hasOwnProperty.call(t,e)){let _=this._t("editor.entity_missing",'"{entity}" no longer exists (probably renamed): select it again.').replace("{entity}",()=>e),m=this._suggestEntity(e,t);return r`
         <div class="editor-banner editor-banner-warning">
           <ha-icon class="banner-warn-icon" icon="mdi:alert-circle-outline"></ha-icon>
           <div class="banner-warn-body">
             <div class="banner-warn-text">${_}</div>
-            ${f?l`
+            ${m?r`
                   <button
                     type="button"
                     class="banner-fix-btn"
-                    @click=${()=>this._applySuggestedEntity(f)}
+                    @click=${()=>this._applySuggestedEntity(m)}
                   >
                     <ha-icon icon="mdi:auto-fix"></ha-icon>
-                    <span>${this._t("editor.banner_use_suggestion","Use {entity}").replace("{entity}",()=>f)}</span>
+                    <span>${this._t("editor.banner_use_suggestion","Use {entity}").replace("{entity}",()=>m)}</span>
                   </button>
-                `:h}
+                `:d}
           </div>
         </div>
-      `}let n=o?Se(e,t,this.hass?.entities):null,s=K(n?.poule?.attributes?.team)||(o?t[e]?.attributes?.friendly_name:"")||e,r=String(this._config?.custom_team_name??"").trim(),c=r||s,i=K(n?.poule?.attributes?.competition),u=K(n?.poule?.state),g=[i,u].filter(Boolean).join(" \u2022 ")||e,p=this._resolveTeamLogoUrl(n),m=Number(n?.rank?.state),d=Number.isFinite(m)&&m>0;return l`
+      `}let n=a?Se(e,t,this.hass?.entities):null,s=W(n?.poule?.attributes?.team)||(a?t[e]?.attributes?.friendly_name:"")||e,i=String(this._config?.custom_team_name??"").trim(),c=i||s,l=W(n?.poule?.attributes?.competition),u=W(n?.poule?.state),g=[l,u].filter(Boolean).join(" \u2022 ")||e,h=this._resolveTeamLogoUrl(n),f=Number(n?.rank?.state),p=Number.isFinite(f)&&f>0;return r`
       <div class="editor-banner editor-banner-team">
         <img
           class="banner-logo"
-          src=${p}
+          src=${h}
           alt=""
           @error=${this._onLogoError}
         />
         <div class="banner-info">
           <div class="banner-title-row">
             <span class="banner-team-name">${c}</span>
-            ${r?l`<span class="banner-pill">${this._t("editor.banner_custom_name_badge","Custom name")}</span>`:h}
+            ${i?r`<span class="banner-pill">${this._t("editor.banner_custom_name_badge","Custom name")}</span>`:d}
           </div>
           <div class="banner-subtitle">${g}</div>
         </div>
-        ${d?l`<span class="banner-rank">#${m}</span>`:h}
+        ${p?r`<span class="banner-rank">#${f}</span>`:d}
       </div>
-    `}_resolveTeamLogoUrl(e){let t=e?.nextOpponent?.attributes?.team_logo_url||e?.lastOpponent?.attributes?.team_logo_url||e?.nextDate?.attributes?.team_logo_url||e?.lastDate?.attributes?.team_logo_url||ke(e?.rank?.attributes?.standings,L(e?.poule?.attributes?.engagement_id))?.logo_url||null;return B(t)||C}_getEntitySectionLogo(){let e=String(this._config?.entity??"").trim(),t=this.hass?.states,o=!!(t&&Object.keys(t).length>0);if(!e||o&&!Object.prototype.hasOwnProperty.call(t,e))return null;let n=o?Se(e,t,this.hass?.entities):null;return this._resolveTeamLogoUrl(n)}_onLogoError(e){let t=e.target;t.src.endsWith(C)||(t.src=C)}_renderTabs(){return l`
+    `}_resolveTeamLogoUrl(e){let t=e?.nextOpponent?.attributes?.team_logo_url||e?.lastOpponent?.attributes?.team_logo_url||e?.nextDate?.attributes?.team_logo_url||e?.lastDate?.attributes?.team_logo_url||ke(e?.rank?.attributes?.standings,T(e?.poule?.attributes?.engagement_id))?.logo_url||null;return U(t)||C}_getEntitySectionLogo(){let e=String(this._config?.entity??"").trim(),t=this.hass?.states,a=!!(t&&Object.keys(t).length>0);if(!e||a&&!Object.prototype.hasOwnProperty.call(t,e))return null;let n=a?Se(e,t,this.hass?.entities):null;return this._resolveTeamLogoUrl(n)}_onLogoError(e){let t=e.target;t.src.endsWith(C)||(t.src=C)}_renderTabs(){return r`
       <div class="editor-tabs" role="tablist">
-        ${Ce.map((e,t)=>{let o=this._activeTab===e.id;return l`
+        ${Ae.map((e,t)=>{let a=this._activeTab===e.id;return r`
             <button
               type="button"
               class="editor-tab"
               role="tab"
               data-tab=${e.id}
-              aria-selected=${o?"true":"false"}
-              tabindex=${o?"0":"-1"}
+              aria-selected=${a?"true":"false"}
+              tabindex=${a?"0":"-1"}
               @click=${()=>{this._activeTab=e.id}}
               @keydown=${n=>this._onTabKeydown(n,t)}
             >
@@ -1996,27 +2469,27 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
             </button>
           `})}
       </div>
-    `}_renderForm(e,t){let o=this._config.disable_external_links&&this._config.logo_click_action==="team_url"?{...this._config,logo_click_action:"none"}:this._config;return l`
+    `}_renderForm(e,t){let a=this._config.disable_external_links&&this._config.logo_click_action==="team_url"?{...this._config,logo_click_action:"none"}:this._config;return r`
       <ha-form
         class="editor-form"
         data-form=${t}
         .hass=${this.hass}
-        .data=${o}
+        .data=${a}
         .schema=${e}
         .computeLabel=${n=>n.label||n.title}
         .computeHelper=${n=>n.helper}
         @value-changed=${n=>this._valueChanged(n,e)}
       ></ha-form>
-    `}_renderModeHint(){return l`
+    `}_renderModeHint(){return r`
       <div class="editor-mode-hint">
         <ha-icon icon="mdi:information-outline"></ha-icon>
         <span>${this._t("editor.match_hidden_hint","Match card is disabled: match-card-only options are hidden.")}</span>
       </div>
-    `}_onSwitchChange(e,t){let o={...this._config,[e]:t};if(us.includes(e)&&!t){let n=ue(o);if(!n.match&&!n.stats&&!n.standings){let s=this.shadowRoot?.querySelector(`ha-switch[data-config-key="${e}"]`);s&&(s.checked=!0);return}}e==="disable_external_links"&&!this._config.disable_external_links&&t&&(o.logo_click_action="none"),this._emitConfig(o)}_renderSwitchRow({key:e,label:t,helper:o="",disabled:n=!1}){return l`
+    `}_onSwitchChange(e,t){let a={...this._config,[e]:t};if(ws.includes(e)&&!t){let n=ie(a);if(!n.match&&!n.stats&&!n.standings){let s=this.shadowRoot?.querySelector(`ha-switch[data-config-key="${e}"]`);s&&(s.checked=!0);return}}e==="disable_external_links"&&!this._config.disable_external_links&&t&&(a.logo_click_action="none"),this._emitConfig(a)}_renderSwitchRow({key:e,label:t,helper:a="",disabled:n=!1}){return r`
       <label class="editor-switch-row ${n?"is-disabled":""}">
         <div class="editor-switch-text">
           <span class="editor-switch-label">${t}</span>
-          ${o?l`<span class="editor-switch-helper">${o}</span>`:h}
+          ${a?r`<span class="editor-switch-helper">${a}</span>`:d}
         </div>
         <ha-switch
           data-config-key=${e}
@@ -2025,22 +2498,22 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
           @change=${s=>this._onSwitchChange(e,!!s.target?.checked)}
         ></ha-switch>
       </label>
-    `}_buildEntitySchema(){return[{name:"entity",label:this._t("editor.entity","FFBB team (sensor)"),helper:this._entityHelper(),selector:{entity:{filter:{integration:"ffbb_tracker",domain:"sensor"}}}}]}_buildMatchViewSchema(){return[{name:"default_match_view",label:this._t("editor.default_match_view","Initial view"),default:"auto",selector:{select:{mode:"dropdown",options:[{value:"auto",label:this._t("editor.view_auto","Last match played until D+1")},{value:"next",label:this._t("editor.view_next","Always upcoming match")},{value:"last",label:this._t("editor.view_last","Last match (upcoming match at D-1)")}]}}}]}_buildMatchTitleSchema(){return[{name:"title",label:this._t("editor.title","Title"),helper:this._t("editor.title_helper",'Leave blank for a dynamic default title ("Next match" / "Live match" / "Last match"). If filled in, it is shown as a prefix in front of that dynamic title.'),selector:{text:{}}},{name:"icon",label:this._t("editor.icon","Icon"),selector:{icon:{}}}]}_buildColorSchema(){return[{name:"custom_team_name",label:this._t("editor.custom_team_name","Custom name for my team"),helper:this._t("editor.custom_team_name_helper","Leave blank to keep official FFBB team name"),selector:{text:{}}},{name:"accent_color",label:this._t("editor.accent_color","Accent color"),default:"default",selector:{select:{mode:"dropdown",options:[{value:"default",label:this._t("editor.accent_color_default","Basketball orange (default)")},{value:"theme",label:this._t("editor.accent_color_theme","Home Assistant theme")},{value:"custom",label:this._t("editor.accent_color_custom","Custom color")}]}}},...this._config.accent_color==="custom"?[{name:"custom_accent_color",label:this._t("editor.custom_accent_color","Custom color code (HEX)"),helper:this._customColorHelper(),selector:{text:{}}}]:[]]}_buildLogoSizeSchema(){return[{name:"logo_size",label:this._t("editor.logo_size","Team logo size"),default:"medium",selector:{select:{mode:"dropdown",options:[{value:"small",label:this._t("editor.logo_size_small","Small")},{value:"medium",label:this._t("editor.logo_size_medium","Medium (default)")},{value:"large",label:this._t("editor.logo_size_large","Large")},{value:"extra_large",label:this._t("editor.logo_size_extra_large","Extra Large")}]}}}]}_buildRankingStyleSchema(){return[{name:"rank_badge_style",label:this._t("editor.rank_badge_style","Rank badge style"),default:"outline",selector:{select:{mode:"dropdown",options:[{value:"none",label:this._t("editor.rank_badge_none","Neutral (no podium)")},{value:"outline",label:this._t("editor.rank_badge_outline","Outline (gold, silver, bronze) \u2014 (default)")},{value:"solid",label:this._t("editor.rank_badge_solid","Solid metallic (gold, silver, bronze)")}]}}}]}_buildStatsCardSchema(){return[{name:"stats_title",label:this._t("editor.stats_title","Datas card title"),helper:this._t("editor.stats_title_helper","Leave blank for the default title"),selector:{text:{}}},{name:"stats_icon",label:this._t("editor.stats_icon","Datas card icon"),selector:{icon:{}}}]}_buildStandingsCardSchema(){return[{name:"standings_title",label:this._t("editor.standings_title","Standings card title"),helper:this._t("editor.standings_title_helper","Leave blank for the default title"),selector:{text:{}}},{name:"standings_icon",label:this._t("editor.standings_icon","Standings card icon"),selector:{icon:{}}}]}_buildInteractionsSchema(){return[{name:"logo_click_action",label:this._t("editor.logo_click_action","Action on match logos click"),helper:this._t("editor.logo_click_action_helper","Choose what opens when clicking a team logo on the match card."),default:"team_url",selector:{select:{mode:"dropdown",options:[{value:"none",label:this._t("editor.logo_action_none","No action")},{value:"team_url",label:this._t("editor.logo_action_team_url","Official FFBB team page")},{value:"more-info",label:this._t("editor.logo_action_more_info","Detailed view (more-info)")}]}}}]}_renderColorPicker(){if(this._config.accent_color!=="custom")return h;let e=this._normalizeHex(this._config.custom_accent_color),t=e||"#ff6b00",o=this._t("editor.color_picker_label","Pick a color");return l`
+    `}_buildEntitySchema(){return[{name:"entity",label:this._t("editor.entity","FFBB team (sensor)"),helper:this._entityHelper(),selector:{entity:{filter:{integration:"ffbb_tracker",domain:"sensor"}}}}]}_buildMatchViewSchema(){return[{name:"match_card_layout",label:this._t("editor.match_card_layout","Match card layout"),default:"full",selector:{select:{mode:"dropdown",options:[{value:"full",label:this._t("editor.match_layout_full","Full (default)")},{value:"compact_symmetric",label:this._t("editor.match_layout_compact_symmetric","Compact \u2014 Face to face")},{value:"compact_aligned",label:this._t("editor.match_layout_compact_aligned","Compact \u2014 Stacked")}]}}},{name:"default_match_view",label:this._t("editor.default_match_view","Initial view"),default:"auto",selector:{select:{mode:"dropdown",options:[{value:"auto",label:this._t("editor.view_auto","Last match played until D+1")},{value:"next",label:this._t("editor.view_next","Always upcoming match")},{value:"last",label:this._t("editor.view_last","Last match (upcoming match at D-1)")}]}}}]}_buildMatchTitleSchema(){return[{name:"title",label:this._t("editor.title","Title"),helper:this._t("editor.title_helper",'Leave blank for a dynamic default title ("Next match" / "Live match" / "Last match"). If filled in, it is shown as a prefix in front of that dynamic title.'),selector:{text:{}}},{name:"icon",label:this._t("editor.icon","Icon"),selector:{icon:{}}}]}_buildColorSchema(){return[{name:"custom_team_name",label:this._t("editor.custom_team_name","Custom name for my team"),helper:this._t("editor.custom_team_name_helper","This card only. To change it everywhere, use the FFBB Tracker integration settings."),selector:{text:{}}},{name:"accent_color",label:this._t("editor.accent_color","Accent color"),default:"default",selector:{select:{mode:"dropdown",options:[{value:"default",label:this._t("editor.accent_color_default","Basketball orange (default)")},{value:"theme",label:this._t("editor.accent_color_theme","Home Assistant theme")},{value:"custom",label:this._t("editor.accent_color_custom","Custom color")}]}}},...this._config.accent_color==="custom"?[{name:"custom_accent_color",label:this._t("editor.custom_accent_color","Custom color code (HEX)"),helper:this._customColorHelper(),selector:{text:{}}}]:[]]}_buildLogoSizeSchema(){return[{name:"logo_size",label:this._t("editor.logo_size","Team logo size"),default:"medium",selector:{select:{mode:"dropdown",options:[{value:"small",label:this._t("editor.logo_size_small","Small")},{value:"medium",label:this._t("editor.logo_size_medium","Medium (default)")},{value:"large",label:this._t("editor.logo_size_large","Large")},{value:"extra_large",label:this._t("editor.logo_size_extra_large","Extra Large")}]}}}]}_buildRankingStyleSchema(){return[{name:"rank_badge_style",label:this._t("editor.rank_badge_style","Rank badge style"),default:"outline",selector:{select:{mode:"dropdown",options:[{value:"none",label:this._t("editor.rank_badge_none","Neutral (no podium)")},{value:"outline",label:this._t("editor.rank_badge_outline","Outline (gold, silver, bronze) \u2014 (default)")},{value:"solid",label:this._t("editor.rank_badge_solid","Solid metallic (gold, silver, bronze)")}]}}}]}_buildStatsCardSchema(){return[{name:"stats_title",label:this._t("editor.stats_title","Datas card title"),helper:this._t("editor.stats_title_helper","Leave blank for the default title"),selector:{text:{}}},{name:"stats_icon",label:this._t("editor.stats_icon","Datas card icon"),selector:{icon:{}}}]}_buildStandingsCardSchema(){return[{name:"standings_title",label:this._t("editor.standings_title","Standings card title"),helper:this._t("editor.standings_title_helper","Leave blank for the default title"),selector:{text:{}}},{name:"standings_icon",label:this._t("editor.standings_icon","Standings card icon"),selector:{icon:{}}}]}_buildInteractionsSchema(){return[{name:"logo_click_action",label:this._t("editor.logo_click_action","Action on match logos click"),helper:this._t("editor.logo_click_action_helper","Choose what opens when clicking a team logo on the match card."),default:"team_url",selector:{select:{mode:"dropdown",options:[{value:"none",label:this._t("editor.logo_action_none","No action")},{value:"team_url",label:this._t("editor.logo_action_team_url","Official FFBB team page")},{value:"more-info",label:this._t("editor.logo_action_more_info","Detailed view (more-info)")}]}}}]}_renderColorPicker(){if(this._config.accent_color!=="custom")return d;let e=this._normalizeHex(this._config.custom_accent_color),t=e||"#ff6b00",a=this._t("editor.color_picker_label","Pick a color");return r`
       <div class="color-picker-row">
         <label class="color-picker-control">
           <input
             type="color"
             class="color-native-input"
-            aria-label=${o}
+            aria-label=${a}
             .value=${t}
             @input=${n=>this._setCustomColor(n.target.value)}
           />
-          <span>${o}</span>
+          <span>${a}</span>
         </label>
         <div class="color-presets-group">
           <span class="color-presets-label">${this._t("editor.color_presets_label","Quick colors")}</span>
           <div class="color-swatches">
-            ${fs.map(n=>{let s=e===n;return l`
+            ${vs.map(n=>{let s=e===n;return r`
                 <button
                   type="button"
                   class="color-swatch ${s?"active":""}"
@@ -2054,9 +2527,9 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
           </div>
         </div>
       </div>
-    `}_renderActivePanel(e){let t=Number(e.match)+Number(e.stats)+Number(e.standings);if(this._activeTab==="appearance")return l`
+    `}_renderActivePanel(e){let t=Number(e.match)+Number(e.stats)+Number(e.standings),a=Ye(this._config),n=e.match&&(!a||!!this._config.compact_info_bar),s=e.match&&(!a||!!this._config.compact_info_bar);if(this._activeTab==="appearance")return r`
         <div class="editor-panel" role="tabpanel">
-          ${e.match?h:this._renderModeHint()}
+          ${e.match?d:this._renderModeHint()}
           <div class="editor-section" data-section="color">
             <div class="editor-section-header">
               <ha-icon icon="mdi:palette-outline"></ha-icon>
@@ -2064,34 +2537,34 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
             </div>
             ${this._renderForm(this._buildColorSchema(),"color")}
             ${this._renderColorPicker()}
-            ${e.match&&this._config.show_form!==!1||e.stats?l`
+            ${n&&this._config.show_form!==!1||e.stats?r`
                   <div class="editor-switch-list">
-                    ${e.match&&this._config.show_form!==!1?this._renderSwitchRow({key:"colored_form",label:this._t("editor.colored_form","Colorize recent form")}):h}
-                    ${e.stats?this._renderSwitchRow({key:"colored_stats",label:this._t("editor.colored_stats","Colorize gauges (Datas card)")}):h}
+                    ${n&&this._config.show_form!==!1?this._renderSwitchRow({key:"colored_form",label:this._t("editor.colored_form","Colorize recent form")}):d}
+                    ${e.stats?this._renderSwitchRow({key:"colored_stats",label:this._t("editor.colored_stats","Colorize gauges (Datas card)")}):d}
                   </div>
-                `:h}
+                `:d}
           </div>
-          ${e.match||e.standings?l`
+          ${e.match||e.standings?r`
                 <div class="editor-section" data-section="logo">
                   <div class="editor-section-header">
                     <ha-icon icon="mdi:shield-account"></ha-icon>
                     <span>${this._t("editor.logo_section","Logos")}</span>
                   </div>
-                  ${e.match?this._renderForm(this._buildLogoSizeSchema(),"logo"):h}
+                  ${e.match&&!a?this._renderForm(this._buildLogoSizeSchema(),"logo"):d}
                   <div class="editor-switch-list">
-                    ${e.match?l`
+                    ${e.match?r`
                           ${this._renderSwitchRow({key:"show_watermark",label:this._t("editor.show_watermark","Transparent background logos")})}
                           ${this._renderSwitchRow({key:"show_calendar_logos",label:this._t("editor.show_calendar_logos","Team logos in the calendar rows")})}
-                        `:h}
+                        `:d}
                     ${this._renderSwitchRow({key:"show_standings_logos",label:this._t("editor.show_standings_logos","Team logos in standings rows (popup and standings card)")})}
                   </div>
                 </div>
-              `:h}
+              `:d}
         </div>
-      `;if(this._activeTab==="ranking_links")return l`
+      `;if(this._activeTab==="ranking_links")return r`
         <div class="editor-panel" role="tabpanel">
-          ${e.match?h:this._renderModeHint()}
-          ${e.match?l`
+          ${e.match?d:this._renderModeHint()}
+          ${e.match?r`
                 <div class="editor-section" data-section="ranking">
                   <div class="editor-section-header">
                     <ha-icon icon="mdi:format-list-numbered"></ha-icon>
@@ -2099,16 +2572,16 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
                   </div>
                   <div class="editor-switch-list">
                     ${this._renderSwitchRow({key:"show_rank",label:this._t("editor.show_rank","Show team ranking")})}
-                    ${this._config.show_rank!==!1?l`
+                    ${this._config.show_rank!==!1?r`
                           <div class="editor-sub-form">
                             ${this._renderForm(this._buildRankingStyleSchema(),"ranking")}
                           </div>
                           ${this._renderSwitchRow({key:"standings_popup_detailed",label:this._t("editor.standings_popup_detailed","Detailed standings in popup"),helper:this._t("editor.standings_popup_detailed_helper","Show the full table (same columns as the secondary standings card) instead of the simple one.")})}
-                        `:h}
+                        `:d}
                   </div>
                 </div>
-              `:h}
-          ${e.stats?l`
+              `:d}
+          ${e.stats?r`
                 <div class="editor-section" data-section="stats_card">
                   <div class="editor-section-header">
                     <ha-icon icon="mdi:chart-donut"></ha-icon>
@@ -2119,8 +2592,8 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
                     ${this._renderSwitchRow({key:"show_stats_details",label:this._t("editor.show_stats_details","Show averages, point diff and home/away record")})}
                   </div>
                 </div>
-              `:h}
-          ${e.standings?l`
+              `:d}
+          ${e.standings?r`
                 <div class="editor-section" data-section="standings_card">
                   <div class="editor-section-header">
                     <ha-icon icon="mdi:card-multiple-outline"></ha-icon>
@@ -2131,8 +2604,8 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
                     ${this._renderSwitchRow({key:"show_standings_logos",label:this._t("editor.show_standings_logos","Team logos in standings rows (popup and standings card)")})}
                   </div>
                 </div>
-              `:h}
-          ${e.match?l`
+              `:d}
+          ${e.match?r`
                 <div class="editor-section" data-section="interactions">
                   <div class="editor-section-header">
                     <ha-icon icon="mdi:gesture-tap-button"></ha-icon>
@@ -2143,20 +2616,20 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
                     ${this._renderSwitchRow({key:"disable_external_links",label:this._t("editor.disable_external_links","Disable external links"),helper:this._t("editor.disable_external_links_helper","Prevents opening external tabs (Google Maps, Google Calendar, FFBB pages). Internal popups stay active.")})}
                   </div>
                 </div>
-              `:h}
+              `:d}
         </div>
-      `;let o=this._getEntitySectionLogo();return l`
+      `;let i=this._getEntitySectionLogo();return r`
       <div class="editor-panel" role="tabpanel">
         <div class="editor-section" data-section="entity">
           <div class="editor-section-header">
-            ${o?l`
+            ${i?r`
                   <img
                     class="section-team-logo"
-                    src=${o}
+                    src=${i}
                     alt=""
                     @error=${this._onLogoError}
                   />
-                `:l`<ha-icon icon="mdi:basketball"></ha-icon>`}
+                `:r`<ha-icon icon="mdi:basketball"></ha-icon>`}
             <span>${this._t("editor.team_section","FFBB Team")}</span>
           </div>
           ${this._renderForm(this._buildEntitySchema(),"entity")}
@@ -2167,7 +2640,7 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
             ${this._renderSwitchRow({key:"show_standings_card",label:this._t("editor.show_standings_card","Standings card"),disabled:e.standings&&t===1})}
           </div>
         </div>
-        ${e.match?l`
+        ${e.match?r`
               <div class="editor-section" data-section="match_card">
                 <div class="editor-section-header">
                   <ha-icon icon="mdi:basketball"></ha-icon>
@@ -2175,27 +2648,29 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
                 </div>
                 ${this._renderForm(this._buildMatchViewSchema(),"match_view")}
                 <div class="editor-switch-list">
-                  ${this._renderSwitchRow({key:"show_title",label:this._t("editor.show_title","Show title")})}
-                  ${this._config.show_title!==!1?l`
-                        <div class="editor-sub-form">
-                          ${this._renderForm(this._buildMatchTitleSchema(),"match_title")}
-                        </div>
-                      `:h}
-                  ${this._renderSwitchRow({key:"show_header",label:this._t("editor.show_header","Show header / Round")})}
-                  ${this._renderSwitchRow({key:"show_form",label:this._t("editor.show_form","Show recent form")})}
-                  ${this._renderSwitchRow({key:"show_venue",label:this._t("editor.show_venue","Show venue")})}
+                  ${a?this._renderSwitchRow({key:"compact_info_bar",label:this._t("editor.compact_info_bar","Show info bar (rank, form, venue)")}):r`
+                        ${this._renderSwitchRow({key:"show_title",label:this._t("editor.show_title","Show title")})}
+                        ${this._config.show_title!==!1?r`
+                              <div class="editor-sub-form">
+                                ${this._renderForm(this._buildMatchTitleSchema(),"match_title")}
+                              </div>
+                            `:d}
+                        ${this._renderSwitchRow({key:"show_header",label:this._t("editor.show_header","Show header / Round")})}
+                      `}
+                  ${n?this._renderSwitchRow({key:"show_form",label:this._t("editor.show_form","Show recent form")}):d}
+                  ${s?this._renderSwitchRow({key:"show_venue",label:this._t("editor.show_venue","Show venue")}):d}
                 </div>
               </div>
             `:this._renderModeHint()}
       </div>
-    `}render(){if(!this.hass||!this._config)return l``;let e=ue(this._config),t=oa(this._config);return l`
+    `}render(){if(!this.hass||!this._config)return r``;let e=ie(this._config),t=na(this._config);return r`
       <div class="editor-root" style="--editor-accent: ${t};">
         ${this._renderBanner()}
         ${this._renderTabs()}
         ${this._renderActivePanel(e)}
-        <div class="card-version">FFBB Tracker Card v${qe}</div>
+        <div class="card-version">FFBB Tracker Card v${Ge}</div>
       </div>
-    `}};customElements.get("ffbb-tracker-card-editor")||customElements.define("ffbb-tracker-card-editor",da);var pa=class extends J{static get properties(){return{hass:{attribute:!1},_config:{state:!0},_activeModal:{state:!0},_manualView:{state:!0},_matchIndex:{state:!0}}}constructor(){super(),this.hass=void 0,this.preview=void 0,this._config=void 0,this._warnedAccentColor=null,this._translationsLang="en",this._translations=Ae("en"),this._activeModal=null,this._manualView=null,this._matchIndex=null,this._modalTrigger=null}static async getConfigElement(){return document.createElement("ffbb-tracker-card-editor")}static getStubConfig(e){return{entity:po(e),...he}}getCardSize(){let e=this._config?this._resolveEntities():null;return fo({config:this._config,standings:e?.rank?.attributes?.standings})}getGridOptions(){return{columns:12,min_columns:9,min_rows:3}}setConfig(e){if(!e||!e.entity)throw new Error("Please define an entity from the FFBB Tracker integration.");let t=gt(e),o={...he,...t},n=this._config;n&&((n.entity!==o.entity||n.default_match_view!==o.default_match_view)&&(this._matchIndex=null,this._manualView=null),(n.entity!==o.entity||!ue(o).match)&&(this._activeModal=null)),this._config=o,this._warnIfInvalidAccentColor()}_warnIfInvalidAccentColor(){let{accent_color:e,custom_accent_color:t}=this._config,o=String(t??"").trim();e!=="custom"||!o||Ye(o)||this._warnedAccentColor!==o&&(this._warnedAccentColor=o,console.warn(`[FFBB Tracker Card] custom_accent_color "${o}" is not a valid CSS color (use e.g. #1e88e5 or "blue"): the default orange is used.`))}willUpdate(e){if(super.willUpdate(e),e.has("hass")&&this.hass){let t=bt(this.hass);t!==this._translationsLang&&(this._translationsLang=t,this._translations=Ae(t))}}_t(e,t=""){return xt(this._translations,e,t)}_colon(){return this._translationsLang==="fr"?"\xA0:":":"}_getRankClass(e){if(!e||this._config?.rank_badge_style==="none")return"";let o=String(e).trim().match(/^(\d+)/);if(!o)return"";let n=parseInt(o[1],10);return n===1?"rank-gold":n===2?"rank-silver":n===3?"rank-bronze":""}_resolveEntities(){return Se(this._config.entity,this.hass?.states,this.hass?.entities)}_localeInfo(){let e=this.hass?.locale?.language||this.hass?.language||"en-US";return{language:e,hour12:go(this.hass?.locale?.time_format,e)}}_formatDate(e){let{language:t,hour12:o}=this._localeInfo();return na(e,t,{hour12:o,timeZone:Xt(this.hass)})}_openMaps(e,t,o=""){if(this._config?.disable_external_links)return;let n=encodeURIComponent(o?.trim()||`${e} ${t}`.trim());window.open(`https://www.google.com/maps/search/?api=1&query=${n}`,"_blank","noreferrer")}_openCalendar(e,t,o,n,s,r=""){if(this._config?.disable_external_links||!e||e==="unknown"||e==="unavailable")return;let c=new Date(e);if(isNaN(c.getTime()))return;let i=new Date(c.getTime()+7200*1e3),u=_=>_.toISOString().replace(/[-:]|\.\d{3}/g,""),g=`${t} vs ${o}`,p=r?.trim()||`${n} ${s}`.trim(),m=this._t("card.calendar_details","FFBB match: {home} vs {away}").replace(/\{(home|away)\}/g,(_,f)=>f==="home"?t:o),d=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(g)}&dates=${u(c)}/${u(i)}&details=${encodeURIComponent(m)}&location=${encodeURIComponent(p)}`;window.open(d,"_blank","noreferrer")}_handleLogoClick(e,t,o){if(U(o)||o===this._t("card.exempt","Bye"))return;let n=this._config.logo_click_action||"team_url";if(n==="team_url"){if(this._config?.disable_external_links)return;t?window.open(t,"_blank","noreferrer"):(console.warn(`[FFBB Tracker Card] No URL found for team: "${o}".`),e&&this._fireMoreInfo(e))}else n==="more-info"&&e&&this._fireMoreInfo(e)}_fireMoreInfo(e){let t=new CustomEvent("hass-more-info",{bubbles:!0,composed:!0,detail:{entityId:e}});this.dispatchEvent(t)}_openModal(e){this._modalTrigger=this.shadowRoot?.activeElement??null,this._activeModal=e}_closeModal(){this._activeModal=null}updated(e){if(super.updated(e),!e.has("_activeModal"))return;let t=e.get("_activeModal");if(this._activeModal&&!t)this.shadowRoot?.querySelector(".modal-card")?.focus();else if(!this._activeModal&&t){let o=this._modalTrigger;this._modalTrigger=null,o&&o.isConnected&&typeof o.focus=="function"&&o.focus()}}_onModalKeydown(e){if(e.key==="Escape"){e.stopPropagation(),this._closeModal();return}if(e.key!=="Tab")return;let t=e.currentTarget.querySelector(".modal-card");if(!t)return;let o=[...t.querySelectorAll('[tabindex]:not([tabindex="-1"])')];if(o.length===0){e.preventDefault(),t.focus();return}let n=o[0],s=o[o.length-1],r=this.shadowRoot?.activeElement;e.shiftKey&&(r===n||r===t)?(e.preventDefault(),s.focus()):!e.shiftKey&&r===s&&(e.preventDefault(),n.focus())}_setManualView(e){this._manualView=e,this._matchIndex=null}_handleChevronClick(e,t){if(!(e==="prev"&&t.canGoPrev===!1||e==="next"&&t.canGoNext===!1))if(t.hasCalendar&&t.calendarMatches.length>1){let o=e==="prev"?t.chevronPrevIndex:t.chevronNextIndex;if(Number.isInteger(o)&&o>=0&&o<t.calendarMatches.length){this._matchIndex=o;let n=t.calendarMatches[o],s=!!(n.score||n.home_score!=null&&n.away_score!=null);this._manualView=n.is_played||s?"last":"next"}}else this._setManualView(e==="prev"?"last":"next")}_selectCalendarMatch(e,t){let o=this._config?this._resolveEntities():null;o?.matchInProgress&&o.matchInProgress.state==="on"||(this._matchIndex=e,this._manualView=t?"last":"next"),this._closeModal()}_onKeyActivate(e){return t=>{(t.key==="Enter"||t.key===" "||t.key==="Spacebar")&&(t.preventDefault(),e())}}_extractCalendarMatches(e){let t=this._config.entity?this.hass?.states[this._config.entity]:null;return Jt(e,t)}_renderScoreParts(e){let t=l`<span class="score-mine">${e.my}</span>`,o=l`<span class="score-theirs">${e.opponent}</span>`,n=l`<span class="score-sep"> - </span>`;return e.mineFirst===!1?l`${o}${n}${t}`:l`${t}${n}${o}`}_renderModal(e,t,o,n){if(!this._activeModal)return l``;if(this._activeModal==="standings"){let s=e.rank?.attributes?.standings||[],r=mt(s),c=K(e.poule?.attributes?.competition),i=K(e.poule?.state),u=(p,m)=>{let d=L(m);return!!d&&L(p?.engagement_id)===d},g=!!this._config?.standings_popup_detailed;return l`
+    `}};customElements.get("ffbb-tracker-card-editor")||customElements.define("ffbb-tracker-card-editor",pa);var ha=class extends J{static get properties(){return{hass:{attribute:!1},_config:{state:!0},_activeModal:{state:!0},_manualView:{state:!0},_matchIndex:{state:!0}}}constructor(){super(),this.hass=void 0,this.preview=void 0,this._config=void 0,this._warnedAccentColor=null,this._translationsLang="en",this._translations=Ce("en"),this._activeModal=null,this._manualView=null,this._matchIndex=null,this._modalTrigger=null}static async getConfigElement(){return document.createElement("ffbb-tracker-card-editor")}static getStubConfig(e){return{entity:uo(e),...ue}}getCardSize(){let e=this._config?this._resolveEntities():null;return _o({config:this._config,standings:e?.rank?.attributes?.standings})}getGridOptions(){let e=ie(this._config);return e.match&&!e.stats&&!e.standings&&Ye(this._config)?{columns:12,min_columns:6,min_rows:1}:{columns:12,min_columns:9,min_rows:3}}setConfig(e){if(!e||!e.entity)throw new Error("Please define an entity from the FFBB Tracker integration.");let t=mt(e),a={...ue,...t},n=this._config;n&&((n.entity!==a.entity||n.default_match_view!==a.default_match_view)&&(this._matchIndex=null,this._manualView=null),(n.entity!==a.entity||!ie(a).match)&&(this._activeModal=null)),this._config=a,this._warnIfInvalidAccentColor()}_warnIfInvalidAccentColor(){let{accent_color:e,custom_accent_color:t}=this._config,a=String(t??"").trim();e!=="custom"||!a||Je(a)||this._warnedAccentColor!==a&&(this._warnedAccentColor=a,console.warn(`[FFBB Tracker Card] custom_accent_color "${a}" is not a valid CSS color (use e.g. #1e88e5 or "blue"): the default orange is used.`))}willUpdate(e){if(super.willUpdate(e),e.has("hass")&&this.hass){let t=xt(this.hass);t!==this._translationsLang&&(this._translationsLang=t,this._translations=Ce(t))}}_t(e,t=""){return yt(this._translations,e,t)}_colon(){return this._translationsLang==="fr"?"\xA0:":":"}_getRankClass(e){if(!e||this._config?.rank_badge_style==="none")return"";let a=String(e).trim().match(/^(\d+)/);if(!a)return"";let n=parseInt(a[1],10);return n===1?"rank-gold":n===2?"rank-silver":n===3?"rank-bronze":""}_resolveEntities(){return Se(this._config.entity,this.hass?.states,this.hass?.entities)}_localeInfo(){let e=this.hass?.locale?.language||this.hass?.language||"en-US";return{language:e,hour12:bo(this.hass?.locale?.time_format,e)}}_formatDate(e){let{language:t,hour12:a}=this._localeInfo();return sa(e,t,{hour12:a,timeZone:Zt(this.hass)})}_openMaps(e,t,a=""){if(this._config?.disable_external_links)return;let n=encodeURIComponent(a?.trim()||`${e} ${t}`.trim());window.open(`https://www.google.com/maps/search/?api=1&query=${n}`,"_blank","noreferrer")}_openCalendar(e,t,a,n,s,i=""){if(this._config?.disable_external_links||!e||e==="unknown"||e==="unavailable")return;let c=new Date(e);if(isNaN(c.getTime()))return;let l=new Date(c.getTime()+7200*1e3),u=_=>_.toISOString().replace(/[-:]|\.\d{3}/g,""),g=`${t} vs ${a}`,h=i?.trim()||`${n} ${s}`.trim(),f=this._t("card.calendar_details","FFBB match: {home} vs {away}").replace(/\{(home|away)\}/g,(_,m)=>m==="home"?t:a),p=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(g)}&dates=${u(c)}/${u(l)}&details=${encodeURIComponent(f)}&location=${encodeURIComponent(h)}`;window.open(p,"_blank","noreferrer")}_handleLogoClick(e,t,a){if(F(a)||a===this._t("card.exempt","Bye"))return;let n=this._config.logo_click_action||"team_url";if(n==="team_url"){if(this._config?.disable_external_links)return;t?window.open(t,"_blank","noreferrer"):(console.warn(`[FFBB Tracker Card] No URL found for team: "${a}".`),e&&this._fireMoreInfo(e))}else n==="more-info"&&e&&this._fireMoreInfo(e)}_fireMoreInfo(e){let t=new CustomEvent("hass-more-info",{bubbles:!0,composed:!0,detail:{entityId:e}});this.dispatchEvent(t)}_openModal(e){this._modalTrigger=this.shadowRoot?.activeElement??null,this._activeModal=e}_closeModal(){this._activeModal=null}updated(e){if(super.updated(e),!e.has("_activeModal"))return;let t=e.get("_activeModal");if(this._activeModal&&!t)this.shadowRoot?.querySelector(".modal-card")?.focus();else if(!this._activeModal&&t){let a=this._modalTrigger;this._modalTrigger=null,a&&a.isConnected&&typeof a.focus=="function"&&a.focus()}}_onModalKeydown(e){if(e.key==="Escape"){e.stopPropagation(),this._closeModal();return}if(e.key!=="Tab")return;let t=e.currentTarget.querySelector(".modal-card");if(!t)return;let a=[...t.querySelectorAll('[tabindex]:not([tabindex="-1"])')];if(a.length===0){e.preventDefault(),t.focus();return}let n=a[0],s=a[a.length-1],i=this.shadowRoot?.activeElement;e.shiftKey&&(i===n||i===t)?(e.preventDefault(),s.focus()):!e.shiftKey&&i===s&&(e.preventDefault(),n.focus())}_setManualView(e){this._manualView=e,this._matchIndex=null}_handleChevronClick(e,t){if(!(e==="prev"&&t.canGoPrev===!1||e==="next"&&t.canGoNext===!1))if(t.hasCalendar&&t.calendarMatches.length>1){let a=e==="prev"?t.chevronPrevIndex:t.chevronNextIndex;if(Number.isInteger(a)&&a>=0&&a<t.calendarMatches.length){this._matchIndex=a;let n=t.calendarMatches[a],s=!!(n.score||n.home_score!=null&&n.away_score!=null);this._manualView=n.is_played||s?"last":"next"}}else this._setManualView(e==="prev"?"last":"next")}_selectCalendarMatch(e,t){let a=this._config?this._resolveEntities():null;a?.matchInProgress&&a.matchInProgress.state==="on"||(this._matchIndex=e,this._manualView=t?"last":"next"),this._closeModal()}_onKeyActivate(e){return t=>{(t.key==="Enter"||t.key===" "||t.key==="Spacebar")&&(t.preventDefault(),e())}}_extractCalendarMatches(e){let t=this._config.entity?this.hass?.states[this._config.entity]:null;return Xt(e,t)}_renderScoreParts(e){let t=r`<span class="score-mine">${e.my}</span>`,a=r`<span class="score-theirs">${e.opponent}</span>`,n=r`<span class="score-sep"> - </span>`;return e.mineFirst===!1?r`${a}${n}${t}`:r`${t}${n}${a}`}_renderModal(e,t,a,n){if(!this._activeModal)return r``;if(this._activeModal==="standings"){let s=e.rank?.attributes?.standings||[],i=_t(s),c=W(e.poule?.attributes?.competition),l=W(e.poule?.state),u=(h,f)=>{let p=T(f);return!!p&&T(h?.engagement_id)===p},g=!!this._config?.standings_popup_detailed;return r`
         <div
           class="modal-backdrop"
           @click=${this._closeModal}
@@ -2207,12 +2682,12 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
             aria-modal="true"
             aria-labelledby="ffbb-modal-title"
             tabindex="-1"
-            @click=${p=>p.stopPropagation()}
+            @click=${h=>h.stopPropagation()}
           >
             <div class="modal-header">
               <div class="modal-title" id="ffbb-modal-title">
                 <ha-icon icon="mdi:format-list-numbered"></ha-icon>
-                <span>${this._t("card.standings_title","Standings")} ${i?`\u2022 ${i}`:""}</span>
+                <span>${this._t("card.standings_title","Standings")} ${l?`\u2022 ${l}`:""}</span>
               </div>
               <ha-icon
                 class="modal-close-btn"
@@ -2224,13 +2699,13 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
                 aria-label=${this._t("card.close","Close")}
               ></ha-icon>
             </div>
-            ${c?l`<div class="modal-subtitle">${c}</div>`:""}
+            ${c?r`<div class="modal-subtitle">${c}</div>`:""}
             <div class="modal-body" tabindex="0">
-              ${r.length===0?l`
+              ${i.length===0?r`
                     <div class="modal-empty-text">
                       ${this._t("card.no_standings","No standings data available.")}
                     </div>
-                  `:g?ia({rows:r,teamId:t,displayTeamName:n,t:(p,m)=>this._t(p,m),showLogos:this._config.show_standings_logos!==!1}):l`
+                  `:g?la({rows:i,teamId:t,displayTeamName:n,t:(h,f)=>this._t(h,f),showLogos:this._config.show_standings_logos!==!1}):r`
                     <table class="standings-table">
                       <thead>
                         <tr>
@@ -2244,15 +2719,15 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
                         </tr>
                       </thead>
                       <tbody>
-                        ${r.map(p=>{let m=wt(p),d=!m&&u(p,t),_=d||!m&&u(p,o),f=d&&n?n:ra(p,(S,v)=>this._t(S,v));return l`
-                            <tr class=${[_?"highlight-row":"",d?"my-team-row":""].filter(Boolean).join(" ")}>
-                              <td class="pos-cell">${p.position||p.rank||"-"}</td>
-                              <td class="col-team">${sa(p.logo_url,this._config.show_standings_logos!==!1)}<span>${f}</span></td>
-                              <td class="pts-cell">${p.points??p.pts??"-"}</td>
-                              <td>${p.played??"-"}</td>
-                              <td>${p.wins??p.won??"-"}</td>
-                              <td>${p.losses??p.lost??"-"}</td>
-                              <td>${p.draws??"0"}</td>
+                        ${i.map(h=>{let f=wt(h),p=!f&&u(h,t),_=p||!f&&u(h,a),m=p&&n?n:ra(h,(y,w)=>this._t(y,w));return r`
+                            <tr class=${[_?"highlight-row":"",p?"my-team-row":""].filter(Boolean).join(" ")}>
+                              <td class="pos-cell">${h.position||h.rank||"-"}</td>
+                              <td class="col-team">${ia(h.logo_url,this._config.show_standings_logos!==!1)}<span>${m}</span></td>
+                              <td class="pts-cell">${h.points??h.pts??"-"}</td>
+                              <td>${h.played??"-"}</td>
+                              <td>${h.wins??h.won??"-"}</td>
+                              <td>${h.losses??h.lost??"-"}</td>
+                              <td>${h.draws??"0"}</td>
                             </tr>
                           `})}
                       </tbody>
@@ -2261,7 +2736,7 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
             </div>
           </div>
         </div>
-      `}if(this._activeModal==="form"){let s=e.form?.state,r=s&&s!=="unknown"&&s!=="unavailable",c=r?s:"",i=this.hass?.config?.language||"",u={win:this._t("card.form_letter_win","W"),loss:this._t("card.form_letter_loss","L"),draw:this._t("card.form_letter_draw","D")},g=r?ht(e.form?.attributes?.current_streak||"",i,u):"",p=c.split("-").filter(Boolean);return l`
+      `}if(this._activeModal==="form"){let s=e.form?.state,i=s&&s!=="unknown"&&s!=="unavailable",c=i?s:"",l=this.hass?.config?.language||"",u={win:this._t("card.form_letter_win","W"),loss:this._t("card.form_letter_loss","L"),draw:this._t("card.form_letter_draw","D")},g=i?ut(e.form?.attributes?.current_streak||"",l,u):"",h=c.split("-").filter(Boolean);return r`
         <div
           class="modal-backdrop"
           @click=${this._closeModal}
@@ -2273,7 +2748,7 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
             aria-modal="true"
             aria-labelledby="ffbb-modal-title"
             tabindex="-1"
-            @click=${m=>m.stopPropagation()}
+            @click=${f=>f.stopPropagation()}
           >
             <div class="modal-header">
               <div class="modal-title" id="ffbb-modal-title">
@@ -2291,22 +2766,22 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
               ></ha-icon>
             </div>
             <div class="modal-body form-modal-content" tabindex="0">
-              ${p.length>0?l`
+              ${h.length>0?r`
                     <div class="form-badges-container">
-                      ${p.map(m=>{let d=Yt(m,i),_=`badge-${d}`,f=this._t(`card.${d}`,d),S=Ge(m,i,u);return l`
+                      ${h.map(f=>{let p=Jt(f,l),_=`badge-${p}`,m=this._t(`card.${p}`,p),y=qe(f,l,u);return r`
                           <div class="form-badge-pill ${_}">
-                            <span class="pill-char">${S}</span>
-                            <span class="pill-label">${f}</span>
+                            <span class="pill-char">${y}</span>
+                            <span class="pill-label">${m}</span>
                           </div>
                         `})}
                     </div>
-                    ${g?l`
+                    ${g?r`
                           <div class="form-streak-box">
                             <span class="streak-label">${this._t("card.current_streak","Current streak")}${this._colon()}</span>
                             <strong class="streak-val">${g}</strong>
                           </div>
                         `:""}
-                  `:l`
+                  `:r`
                     <div class="modal-empty-text">
                       ${this._t("card.no_form","No recent form data available.")}
                     </div>
@@ -2314,7 +2789,7 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
             </div>
           </div>
         </div>
-      `}if(this._activeModal==="calendar"){let s=this._extractCalendarMatches(e),r=K(e.poule?.attributes?.competition),c=K(e.poule?.state),i=new Date,u=ea(e),g=ta(s,i,u),p=e.nextOpponent?.attributes?.team_logo_url||e.lastOpponent?.attributes?.team_logo_url||e.nextDate?.attributes?.team_logo_url||C,m=e.rank?.attributes?.standings;return l`
+      `}if(this._activeModal==="calendar"){let s=this._extractCalendarMatches(e),i=W(e.poule?.attributes?.competition),c=W(e.poule?.state),l=new Date,u=ta(e),g=aa(s,l,u),h=e.nextOpponent?.attributes?.team_logo_url||e.lastOpponent?.attributes?.team_logo_url||e.nextDate?.attributes?.team_logo_url||C,f=e.rank?.attributes?.standings;return r`
         <div
           class="modal-backdrop"
           @click=${this._closeModal}
@@ -2326,7 +2801,7 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
             aria-modal="true"
             aria-labelledby="ffbb-modal-title"
             tabindex="-1"
-            @click=${d=>d.stopPropagation()}
+            @click=${p=>p.stopPropagation()}
           >
             <div class="modal-header">
               <div class="modal-title" id="ffbb-modal-title">
@@ -2343,62 +2818,62 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
                 aria-label=${this._t("card.close","Close")}
               ></ha-icon>
             </div>
-            ${r?l`<div class="modal-subtitle">${r}</div>`:""}
+            ${i?r`<div class="modal-subtitle">${i}</div>`:""}
             <div class="modal-body" tabindex="0">
-              ${s.length>0?l`
+              ${s.length>0?r`
                     <div class="calendar-list">
-                      ${s.map((d,_)=>{let f=d.home_team||"-",S=d.away_team||"-",v=!!d.is_exempt||U(d.home_team)||U(d.away_team),I=v?"":d.score||(d.home_score!=null&&d.away_score!=null?`${d.home_score} - ${d.away_score}`:""),z=this._formatDate(d.date||d.datetime),{isHomeMyTeam:A,isAwayMyTeam:k}=We(d,t),b=A||k,T=!!(d.is_played||I),w=null;v&&(A!==k?w=A?"away":"home":w=U(f)?"home":"away");let D=this._t("card.exempt","Bye"),N=w==="home"?D:f,Y=w==="away"?D:S,H=_===g,V=!!d.is_stale&&!v&&!T,q=!V&&ft(d,i,u),j=w==="home"?C:_t({teamId:A?t:d.home_engagement_id,matchLogo:d.home_logo||d.home_team_logo,isMyTeam:A,myTeamLogo:p,nextOpponentId:e.nextOpponent?.attributes?.opponent_engagement_id,nextOpponentLogo:e.nextOpponent?.attributes?.opponent_logo_url,lastOpponentId:e.lastOpponent?.attributes?.opponent_engagement_id,lastOpponentLogo:e.lastOpponent?.attributes?.opponent_logo_url,standings:m}),F=w==="away"?C:_t({teamId:k?t:d.away_engagement_id,matchLogo:d.away_logo||d.away_team_logo,isMyTeam:k,myTeamLogo:p,nextOpponentId:e.nextOpponent?.attributes?.opponent_engagement_id,nextOpponentLogo:e.nextOpponent?.attributes?.opponent_logo_url,lastOpponentId:e.lastOpponent?.attributes?.opponent_engagement_id,lastOpponentLogo:e.lastOpponent?.attributes?.opponent_logo_url,standings:m}),O="";return v?O="":A?O="home":k&&(O="away"),l`
+                      ${s.map((p,_)=>{let m=p.home_team||"-",y=p.away_team||"-",w=!!p.is_exempt||F(p.home_team)||F(p.away_team),M=w?"":p.score||(p.home_score!=null&&p.away_score!=null?`${p.home_score} - ${p.away_score}`:""),z=this._formatDate(p.date||p.datetime),{isHomeMyTeam:A,isAwayMyTeam:S}=Ke(p,t),b=A||S,L=!!(p.is_played||M),v=null;w&&(A!==S?v=A?"away":"home":v=F(m)?"home":"away");let N=this._t("card.exempt","Bye"),D=v==="home"?N:m,Y=v==="away"?N:y,V=_===g,H=!!p.is_stale&&!w&&!L,G=!H&&ft(p,l,u),j=v==="home"?C:bt({teamId:A?t:p.home_engagement_id,matchLogo:p.home_logo||p.home_team_logo,isMyTeam:A,myTeamLogo:h,nextOpponentId:e.nextOpponent?.attributes?.opponent_engagement_id,nextOpponentLogo:e.nextOpponent?.attributes?.opponent_logo_url,lastOpponentId:e.lastOpponent?.attributes?.opponent_engagement_id,lastOpponentLogo:e.lastOpponent?.attributes?.opponent_logo_url,standings:f}),O=v==="away"?C:bt({teamId:S?t:p.away_engagement_id,matchLogo:p.away_logo||p.away_team_logo,isMyTeam:S,myTeamLogo:h,nextOpponentId:e.nextOpponent?.attributes?.opponent_engagement_id,nextOpponentLogo:e.nextOpponent?.attributes?.opponent_logo_url,lastOpponentId:e.lastOpponent?.attributes?.opponent_engagement_id,lastOpponentLogo:e.lastOpponent?.attributes?.opponent_logo_url,standings:f}),P="";return w?P="":A?P="home":S&&(P="away"),r`
                           <div
-                            class="calendar-row ${b?"highlight-row":""} ${H?"next-match-row":""} ${v?"bye-row":""}"
-                            @click=${()=>this._selectCalendarMatch(_,T)}
-                            @keydown=${this._onKeyActivate(()=>this._selectCalendarMatch(_,T))}
+                            class="calendar-row ${b?"highlight-row":""} ${V?"next-match-row":""} ${w?"bye-row":""}"
+                            @click=${()=>this._selectCalendarMatch(_,L)}
+                            @keydown=${this._onKeyActivate(()=>this._selectCalendarMatch(_,L))}
                             role="button"
                             tabindex="0"
-                            aria-label="${A&&n?n:N} vs ${k&&n?n:Y}"
+                            aria-label="${A&&n?n:D} vs ${S&&n?n:Y}"
                           >
                             <div class="calendar-col-round">
-                              <span class="cal-round-tag">${this._t("card.round_short","R")}${d.round||"-"}</span>
-                              ${O?l`<span class="cal-venue-pill ${O==="home"?"pill-dom":"pill-ext"}">${O==="home"?this._t("card.home_short","HOME"):this._t("card.away_short","AWAY")}</span>`:""}
+                              <span class="cal-round-tag">${this._t("card.round_short","R")}${p.round||"-"}</span>
+                              ${P?r`<span class="cal-venue-pill ${P==="home"?"pill-dom":"pill-ext"}">${P==="home"?this._t("card.home_short","HOME"):this._t("card.away_short","AWAY")}</span>`:""}
                             </div>
                             <div class="calendar-col-teams">
                               <div class="cal-team-line">
-                                ${this._config.show_calendar_logos!==!1?l`
+                                ${this._config.show_calendar_logos!==!1?r`
                                       <img
                                         class="cal-mini-logo"
                                         src=${j}
                                         alt=""
-                                        @error=${y=>{let M=y.target;M.src.endsWith(C)||(M.src=C)}}
+                                        @error=${$=>{let R=$.target;R.src.endsWith(C)||(R.src=C)}}
                                       />
-                                    `:h}
-                                <span class="cal-team ${A?"my-team-text":""} ${w==="home"?"bye-text":""}">${A&&n?n:N}</span>
+                                    `:d}
+                                <span class="cal-team ${A?"my-team-text":""} ${v==="home"?"bye-text":""}">${A&&n?n:D}</span>
                               </div>
                               <div class="cal-team-line">
-                                ${this._config.show_calendar_logos!==!1?l`
+                                ${this._config.show_calendar_logos!==!1?r`
                                       <img
                                         class="cal-mini-logo"
-                                        src=${F}
+                                        src=${O}
                                         alt=""
-                                        @error=${y=>{let M=y.target;M.src.endsWith(C)||(M.src=C)}}
+                                        @error=${$=>{let R=$.target;R.src.endsWith(C)||(R.src=C)}}
                                       />
-                                    `:h}
-                                <span class="cal-team ${k?"my-team-text":""} ${w==="away"?"bye-text":""}">${k&&n?n:Y}</span>
+                                    `:d}
+                                <span class="cal-team ${S?"my-team-text":""} ${v==="away"?"bye-text":""}">${S&&n?n:Y}</span>
                               </div>
                             </div>
                             <div class="calendar-col-meta">
-                              ${I?l`
-                                    ${z?l`<div class="cal-date">${z.day}</div>`:h}
+                              ${M?r`
+                                    ${z?r`<div class="cal-date">${z.day}</div>`:d}
                                     <div class="cal-score">
-                                      ${(()=>{let y=b?Ke(I,A):null;return y?this._renderScoreParts(y):I})()}
+                                      ${(()=>{let $=b?We(M,A):null;return $?this._renderScoreParts($):M})()}
                                     </div>
-                                  `:z?l`
+                                  `:z?r`
                                     <div class="cal-date">${z.day}</div>
-                                    ${V?l`<div class="cal-pending" title=${this._t("card.postponed","Postponed")}>${this._t("card.postponed","Postponed")}</div>`:q?l`<div class="cal-pending" title=${this._t("card.result_pending","Result pending")}>${this._t("card.result_pending_short","Pending")}</div>`:l`<div class="cal-time">${v?"-":z.time}</div>`}
-                                  `:l`<div class="cal-date">-</div>`}
+                                    ${H?r`<div class="cal-pending" title=${this._t("card.postponed","Postponed")}>${this._t("card.postponed","Postponed")}</div>`:G?r`<div class="cal-pending" title=${this._t("card.result_pending","Result pending")}>${this._t("card.result_pending_short","Pending")}</div>`:r`<div class="cal-time">${w?"-":z.time}</div>`}
+                                  `:r`<div class="cal-date">-</div>`}
                             </div>
                           </div>
                         `})}
                     </div>
-                  `:l`
+                  `:r`
                     <div class="modal-empty-text">
                       ${this._t("card.no_calendar","No schedule available.")}
                     </div>
@@ -2406,42 +2881,51 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
             </div>
           </div>
         </div>
-      `}return l``}_computeViewModel(e){let{language:t,hour12:o}=this._localeInfo();return mo({entities:e,config:this._config,manualView:this._manualView,matchIndex:this._matchIndex,states:this.hass?.states,lang:this._translationsLang,locale:t,hour12:o,timeZone:Xt(this.hass),t:(n,s)=>this._t(n,s),instanceLanguage:this.hass?.config?.language||"",isPreview:!!(this.preview||this.parentElement?.tagName==="HUI-CARD-PREVIEW"||this.closest&&this.closest("hui-card-preview"))})}render(){if(!this.hass||!this._config)return l``;let e=this._resolveEntities();if(!e)return l`
+      `}return r``}_computeViewModel(e){let{language:t,hour12:a}=this._localeInfo();return xo({entities:e,config:this._config,manualView:this._manualView,matchIndex:this._matchIndex,states:this.hass?.states,lang:this._translationsLang,locale:t,hour12:a,timeZone:Zt(this.hass),t:(n,s)=>this._t(n,s),instanceLanguage:this.hass?.config?.language||"",isPreview:!!(this.preview||this.parentElement?.tagName==="HUI-CARD-PREVIEW"||this.closest&&this.closest("hui-card-preview"))})}render(){if(!this.hass||!this._config)return r``;let e=this._resolveEntities();if(!e)return r`
         <ha-card class="card-warning">
           ${this._t("card.not_configured","Card not configured")}
         </ha-card>
-      `;let t=this._computeViewModel(e),{match:o,stats:n,standings:s}=t.visibleCards;if(!o&&!n&&!s)return l`
+      `;let t=this._computeViewModel(e),{match:a,stats:n,standings:s}=t.visibleCards;if(!a&&!n&&!s)return r`
         <ha-card class="card-warning">
           ${this._t("card.no_card_selected","No card selected. Enable at least one card in the configuration.")}
         </ha-card>
-      `;let r=Number(o)+Number(n)+Number(s);return l`
-      ${o?l`
-            <ha-card style="--ffbb-accent-color: ${t.accentColor};">
-              ${this._renderHeader(t)}
+      `;let i=Number(a)+Number(n)+Number(s);return r`
+      ${a?t.isCompactMatch?r`
+              <ha-card class="compact-match-card" style="--ffbb-accent-color: ${t.accentColor};">
+                ${this._renderCompactMatchCard(t)}
+              </ha-card>
+              ${this._activeModal?r`
+                    <div class="compact-modal-root" style="--ffbb-accent-color: ${t.accentColor};">
+                      ${this._renderModal(e,t.teamId,t.opponentId,t.configuredTeamName)}
+                    </div>
+                  `:d}
+            `:r`
+              <ha-card style="--ffbb-accent-color: ${t.accentColor};">
+                ${this._renderHeader(t)}
 
-              <div class="container">
-                ${this._renderWatermark(t)}
-                ${this._renderMatchHeader(t)}
-                ${this._renderMatchArea(t)}
-                ${this._renderFooter(t)}
-              </div>
+                <div class="container">
+                  ${this._renderWatermark(t)}
+                  ${this._renderMatchHeader(t)}
+                  ${this._renderMatchArea(t)}
+                  ${this._renderFooter(t)}
+                </div>
 
-              ${this._renderModal(e,t.teamId,t.opponentId,t.configuredTeamName)}
-            </ha-card>
-          `:h}
+                ${this._renderModal(e,t.teamId,t.opponentId,t.configuredTeamName)}
+              </ha-card>
+            `:d}
 
-      ${n?To({standings:e.rank?.attributes?.standings,rankAttributes:e.rank?.attributes,calendarMatches:t.calendarMatches,poule:e.poule?.state,competition:e.poule?.attributes?.competition,teamId:t.teamId,accentColor:t.accentColor,title:t.statsTitle,icon:t.statsIcon,compact:r>1,spaced:o,showDetails:t.showStatsDetails,coloredStats:t.coloredStats,lang:this._translationsLang,t:(c,i)=>this._t(c,i)}):h}
+      ${n?No({standings:e.rank?.attributes?.standings,rankAttributes:e.rank?.attributes,calendarMatches:t.calendarMatches,poule:e.poule?.state,competition:e.poule?.attributes?.competition,teamId:t.teamId,accentColor:t.accentColor,title:t.statsTitle,icon:t.statsIcon,compact:i>1,spaced:a,showDetails:t.showStatsDetails,coloredStats:t.coloredStats,lang:this._translationsLang,t:(c,l)=>this._t(c,l)}):d}
 
-      ${s?$o({standings:e.rank?.attributes?.standings,poule:e.poule?.state,competition:e.poule?.attributes?.competition,teamId:t.teamId,displayTeamName:t.configuredTeamName,accentColor:t.accentColor,title:t.standingsTitle,icon:t.standingsIcon,compact:r>1,showLogos:this._config.show_standings_logos!==!1,t:(c,i)=>this._t(c,i)}):h}
-    `}_renderHeader(e){let{showTitle:t,titleText:o,titleIcon:n}=e;return l`
-      ${t&&(o||n)?l`
+      ${s?Co({standings:e.rank?.attributes?.standings,poule:e.poule?.state,competition:e.poule?.attributes?.competition,teamId:t.teamId,displayTeamName:t.configuredTeamName,accentColor:t.accentColor,title:t.standingsTitle,icon:t.standingsIcon,compact:i>1,showLogos:this._config.show_standings_logos!==!1,t:(c,l)=>this._t(c,l)}):d}
+    `}_renderHeader(e){let{showTitle:t,titleText:a,titleIcon:n}=e;return r`
+      ${t&&(a||n)?r`
             <div class="card-header">
-              ${n?l`<ha-icon .icon=${n}></ha-icon>`:""}
-              ${o?l`<span class="card-header-title">${o}</span>`:""}
+              ${n?r`<ha-icon .icon=${n}></ha-icon>`:""}
+              ${a?r`<span class="card-header-title">${a}</span>`:""}
             </div>
           `:""}
-    `}_renderWatermark(e){let{leftLogo:t,rightLogo:o}=e;return l`
-      ${this._config.show_watermark?l`
+    `}_renderWatermark(e){let{leftLogo:t,rightLogo:a}=e;return r`
+      ${this._config.show_watermark?r`
             <img
               class="watermark watermark-left"
               src=${t}
@@ -2452,20 +2936,20 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
             />
             <img
               class="watermark watermark-right"
-              src=${o}
+              src=${a}
               alt=""
               aria-hidden="true"
               @error=${n=>n.target.style.display="none"}
               @load=${n=>n.target.style.display=""}
             />
           `:""}
-    `}_renderMatchHeader(e){let{competition:t,pouleName:o,roundNumber:n}=e;return l`
-      ${this._config.show_header?l`
+    `}_renderMatchHeader(e){let{competition:t,pouleName:a,roundNumber:n}=e;return r`
+      ${this._config.show_header?r`
             <div class="header">
-              ${t||o?l`
+              ${t||a?r`
                     <div class="header-main">
                       <span class="competition">${t}</span>
-                      ${o?l`<span class="poule">${t?"\u2022 ":""}${o}</span>`:""}
+                      ${a?r`<span class="poule">${t?"\u2022 ":""}${a}</span>`:""}
                     </div>
                   `:""}
               <div
@@ -2482,28 +2966,28 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
               </div>
             </div>
           `:""}
-    `}_renderMatchArea(e){let{isLive:t,canToggleView:o,isPostMatch:n,isGameDay:s,leftName:r,rightName:c,leftLogo:i,rightLogo:u,leftUrl:g,rightUrl:p,leftEntityId:m,rightEntityId:d,gymName:_,gymCity:f,gymAddress:S,dateFormatted:v,logoSizeClass:I,showRank:z,leftRank:A,rightRank:k,isCalendarClickable:b,isLogoClickable:T,hasStandingsData:w}=e,D=this._t("card.view_previous_match","Show previous match"),N=this._t("card.view_next_match","Show next match"),H=this._config?.rank_badge_style==="solid"?"rank-solid":"",V=this._t("card.exempt","Bye"),q=e.isExempt&&!e.isHome||U(r)||r===V,j=e.isExempt&&e.isHome||U(c)||c===V,F=!!(T&&!q),O=!!(T&&!j);return l`
+    `}_renderMatchArea(e){let{isLive:t,canToggleView:a,isPostMatch:n,isGameDay:s,leftName:i,rightName:c,leftLogo:l,rightLogo:u,leftUrl:g,rightUrl:h,leftEntityId:f,rightEntityId:p,gymName:_,gymCity:m,gymAddress:y,dateFormatted:w,logoSizeClass:M,showRank:z,leftRank:A,rightRank:S,isCalendarClickable:b,isLogoClickable:L,hasStandingsData:v}=e,N=this._t("card.view_previous_match","Show previous match"),D=this._t("card.view_next_match","Show next match"),V=this._config?.rank_badge_style==="solid"?"rank-solid":"",H=this._t("card.exempt","Bye"),G=e.isExempt&&!e.isHome||F(i)||i===H,j=e.isExempt&&e.isHome||F(c)||c===H,O=!!(L&&!G),P=!!(L&&!j);return r`
       <div class="match-area">
         <div class="team-logo-cell cell-left">
           <div
-            class="logo-box ${I} ${F?"clickable":""}"
-            @click=${()=>{F&&this._handleLogoClick(m,g,r)}}
-            @keydown=${F?this._onKeyActivate(()=>this._handleLogoClick(m,g,r)):h}
-            role=${F?"button":h}
-            tabindex=${F?"0":h}
-            aria-label=${F?this._t("card.view_team","View {team}").replace("{team}",r):h}
+            class="logo-box ${M} ${O?"clickable":""}"
+            @click=${()=>{O&&this._handleLogoClick(f,g,i)}}
+            @keydown=${O?this._onKeyActivate(()=>this._handleLogoClick(f,g,i)):d}
+            role=${O?"button":d}
+            tabindex=${O?"0":d}
+            aria-label=${O?this._t("card.view_team","View {team}").replace("{team}",i):d}
           >
             <img
               class="logo"
-              src=${i}
+              src=${l}
               alt=""
-              @error=${y=>{let M=y.target;M.src.endsWith(C)||(M.src=C)}}
+              @error=${$=>{let R=$.target;R.src.endsWith(C)||(R.src=C)}}
             />
           </div>
         </div>
 
         <div class="center-meta-wrapper">
-          ${o?l`
+          ${a?r`
                 <ha-icon
                   icon="mdi:chevron-left"
                   class="nav-chevron nav-chevron-left ${e.canGoPrev?"":"disabled"}"
@@ -2511,58 +2995,58 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
                   @keydown=${this._onKeyActivate(()=>this._handleChevronClick("prev",e))}
                   role="button"
                   tabindex=${e.canGoPrev?"0":"-1"}
-                  aria-disabled=${e.canGoPrev?h:"true"}
-                  aria-label=${D}
-                  title=${D}
+                  aria-disabled=${e.canGoPrev?d:"true"}
+                  aria-label=${N}
+                  title=${N}
                 ></ha-icon>
               `:""}
 
           <div
             class="center-meta ${b?"clickable":""}"
-            @click=${()=>{b&&this._openCalendar(e.targetDateStr,r,c,_,f,S)}}
-            @keydown=${b?this._onKeyActivate(()=>this._openCalendar(e.targetDateStr,r,c,_,f,S)):h}
-            role=${b?"button":h}
-            tabindex=${b?"0":h}
-            aria-label=${b?this._t("card.add_to_calendar","Add to Google Calendar"):h}
+            @click=${()=>{b&&this._openCalendar(e.targetDateStr,i,c,_,m,y)}}
+            @keydown=${b?this._onKeyActivate(()=>this._openCalendar(e.targetDateStr,i,c,_,m,y)):d}
+            role=${b?"button":d}
+            tabindex=${b?"0":d}
+            aria-label=${b?this._t("card.add_to_calendar","Add to Google Calendar"):d}
             title=${b?this._t("card.add_to_calendar","Add to Google Calendar"):""}
           >
-            ${t?l`
+            ${t?r`
                   <div class="badge badge-live">
                     <span class="live-dot"></span>
                     <span>${this._t("card.live","Live")}</span>
                   </div>
                   <div class="live-clock">
-                    ${v?`${this._t("card.kickoff","Kick-off")} ${v.time}`:""}
+                    ${w?`${this._t("card.kickoff","Kick-off")} ${w.time}`:""}
                   </div>
-                `:n?l`
-                  ${v?l`<div class="match-day">${v.weekday} ${v.day}</div>`:""}
+                `:n?r`
+                  ${w?r`<div class="match-day">${w.weekday} ${w.day}</div>`:""}
                   <div class="match-main">
                     <div class="score-display">
-                      ${e.scoreParts?l`
+                      ${e.scoreParts?r`
                             <span class="sr-only">${`${this._t("card.your_score","Our score")}: ${e.scoreParts.my} \u2014 ${this._t("card.opponent_score","Opponent score")}: ${e.scoreParts.opponent}`}</span
                             ><span aria-hidden="true">${this._renderScoreParts(e.scoreParts)}</span
                             >
                           `:e.displayedScore}
                     </div>
                   </div>
-                  ${e.displayedResult?l`<div class="badge badge-${e.displayedResult}">
+                  ${e.displayedResult?r`<div class="badge badge-${e.displayedResult}">
                         ${this._t(`card.${e.displayedResult}`)}
                       </div>`:""}
-                `:l`
-                  ${v?l`
-                        <div class="match-day">${v.weekday} ${v.day}</div>
+                `:r`
+                  ${w?r`
+                        <div class="match-day">${w.weekday} ${w.day}</div>
                         <div class="match-main">
-                          <div class="match-time">${e.isExempt?"-":v.time}</div>
+                          <div class="match-time">${e.isExempt?"-":w.time}</div>
                         </div>
-                      `:l`<div class="match-main"><div class="match-time">-</div></div>`}
-                  ${s&&!e.isStale&&!e.isExempt&&!e.isResultPending?l`<div class="badge badge-gameday">${this._t("card.gameday","Game day")}</div>`:""}
-                  ${e.isExempt?l`<div class="badge badge-postponed">${this._t("card.exempt","Bye")}</div>`:""}
-                  ${e.isResultPending&&!e.isExempt?l`<div class="badge badge-pending">${this._t("card.result_pending","Result pending")}</div>`:""}
-                  ${e.isStale&&!e.isExempt?l`<div class="badge badge-postponed">${this._t("card.postponed","Postponed")}</div>`:""}
+                      `:r`<div class="match-main"><div class="match-time">-</div></div>`}
+                  ${s&&!e.isStale&&!e.isExempt&&!e.isResultPending?r`<div class="badge badge-gameday">${this._t("card.gameday","Game day")}</div>`:""}
+                  ${e.isExempt?r`<div class="badge badge-postponed">${this._t("card.exempt","Bye")}</div>`:""}
+                  ${e.isResultPending&&!e.isExempt?r`<div class="badge badge-pending">${this._t("card.result_pending","Result pending")}</div>`:""}
+                  ${e.isStale&&!e.isExempt?r`<div class="badge badge-postponed">${this._t("card.postponed","Postponed")}</div>`:""}
                 `}
           </div>
 
-          ${o?l`
+          ${a?r`
                 <ha-icon
                   icon="mdi:chevron-right"
                   class="nav-chevron nav-chevron-right ${e.canGoNext?"":"disabled"}"
@@ -2570,70 +3054,70 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
                   @keydown=${this._onKeyActivate(()=>this._handleChevronClick("next",e))}
                   role="button"
                   tabindex=${e.canGoNext?"0":"-1"}
-                  aria-disabled=${e.canGoNext?h:"true"}
-                  aria-label=${N}
-                  title=${N}
+                  aria-disabled=${e.canGoNext?d:"true"}
+                  aria-label=${D}
+                  title=${D}
                 ></ha-icon>
               `:""}
         </div>
 
         <div class="team-logo-cell cell-right">
           <div
-            class="logo-box ${I} ${O?"clickable":""}"
-            @click=${()=>{O&&this._handleLogoClick(d,p,c)}}
-            @keydown=${O?this._onKeyActivate(()=>this._handleLogoClick(d,p,c)):h}
-            role=${O?"button":h}
-            tabindex=${O?"0":h}
-            aria-label=${O?this._t("card.view_team","View {team}").replace("{team}",c):h}
+            class="logo-box ${M} ${P?"clickable":""}"
+            @click=${()=>{P&&this._handleLogoClick(p,h,c)}}
+            @keydown=${P?this._onKeyActivate(()=>this._handleLogoClick(p,h,c)):d}
+            role=${P?"button":d}
+            tabindex=${P?"0":d}
+            aria-label=${P?this._t("card.view_team","View {team}").replace("{team}",c):d}
           >
             <img
               class="logo"
               src=${u}
               alt=""
-              @error=${y=>{let M=y.target;M.src.endsWith(C)||(M.src=C)}}
+              @error=${$=>{let R=$.target;R.src.endsWith(C)||(R.src=C)}}
             />
           </div>
         </div>
 
         <div class="team-name-cell name-left">
-          <div class="team-title">${r}</div>
+          <div class="team-title">${i}</div>
         </div>
 
         <div class="team-name-cell name-right">
           <div class="team-title">${c}</div>
         </div>
 
-        ${z&&(A||k)?l`
+        ${z&&(A||S)?r`
               <div class="team-rank-cell rank-left">
-                ${A?l`
+                ${A?r`
                       <span
-                        class="rank-badge ${this._getRankClass(A)} ${H} ${w?"clickable-badge":""}"
-                        @click=${()=>{w&&this._openModal("standings")}}
-                        @keydown=${w?this._onKeyActivate(()=>this._openModal("standings")):h}
-                        role=${w?"button":h}
-                        tabindex=${w?"0":h}
-                        aria-label=${w?this._t("card.view_standings","View league standings"):h}
-                        title=${w?this._t("card.view_standings","View league standings"):""}
+                        class="rank-badge ${this._getRankClass(A)} ${V} ${v?"clickable-badge":""}"
+                        @click=${()=>{v&&this._openModal("standings")}}
+                        @keydown=${v?this._onKeyActivate(()=>this._openModal("standings")):d}
+                        role=${v?"button":d}
+                        tabindex=${v?"0":d}
+                        aria-label=${v?this._t("card.view_standings","View league standings"):d}
+                        title=${v?this._t("card.view_standings","View league standings"):""}
                       >${A}</span>
                     `:""}
               </div>
               <div class="team-rank-cell rank-right">
-                ${k?l`
+                ${S?r`
                       <span
-                        class="rank-badge ${this._getRankClass(k)} ${H} ${w?"clickable-badge":""}"
-                        @click=${()=>{w&&this._openModal("standings")}}
-                        @keydown=${w?this._onKeyActivate(()=>this._openModal("standings")):h}
-                        role=${w?"button":h}
-                        tabindex=${w?"0":h}
-                        aria-label=${w?this._t("card.view_standings","View league standings"):h}
-                        title=${w?this._t("card.view_standings","View league standings"):""}
-                      >${k}</span>
+                        class="rank-badge ${this._getRankClass(S)} ${V} ${v?"clickable-badge":""}"
+                        @click=${()=>{v&&this._openModal("standings")}}
+                        @keydown=${v?this._onKeyActivate(()=>this._openModal("standings")):d}
+                        role=${v?"button":d}
+                        tabindex=${v?"0":d}
+                        aria-label=${v?this._t("card.view_standings","View league standings"):d}
+                        title=${v?this._t("card.view_standings","View league standings"):""}
+                      >${S}</span>
                     `:""}
               </div>
             `:""}
       </div>
-    `}_renderFooter(e){let{gymName:t,gymCity:o,gymAddress:n,hasValidForm:s,isPreview:r,displayFormSequence:c,displayFormTokens:i,displayFormStreak:u,showFormBlock:g,coloredForm:p,reserveVenueRow:m,isVenueClickable:d}=e;return l`
-      ${g?l`
+    `}_renderFooter(e){let{gymName:t,gymCity:a,gymAddress:n,hasValidForm:s,isPreview:i,displayFormTokens:c,displayFormStreak:l,showFormBlock:u,coloredForm:g,reserveVenueRow:h,isVenueClickable:f}=e;return r`
+      ${u?r`
             <div
               class="footer-form clickable"
               @click=${()=>this._openModal("form")}
@@ -2643,28 +3127,27 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
               aria-label=${this._t("card.view_form_details","View form details")}
               title=${this._t("card.view_form_details","View form details")}
             >
-              <span class="form-label">${this._t("card.form","Form")}${this._colon()}</span>
-              ${p?l`<span class="form-sequence form-sequence-colored">${i.map((_,f)=>l`${f>0?l`<span class="form-sep">-</span>`:h}<span class="form-char form-char-${_.result}">${_.label}</span>`)}</span>`:l`<span class="form-sequence">${c}</span>`}${u?l`<span class="form-streak">(${u})</span>`:""}
-              ${!s&&r?l`<span class="form-preview-tag">(${this._t("card.preview_example","example")})</span>`:""}
+              <span class="form-sequence form-sequence-badges">${c.map(p=>r`<span class="form-badge-chip ${g?`form-char-${p.result}`:"form-char-plain"}">${p.label}</span>`)}</span>${l?r`<span class="form-streak-sep" aria-hidden="true">•</span><span class="form-streak">${l}</span>`:""}
+              ${!s&&i?r`<span class="form-preview-tag">(${this._t("card.preview_example","example")})</span>`:""}
             </div>
           `:""}
 
-      ${this._config.show_venue&&(t||o)?l`
+      ${this._config.show_venue&&(t||a)?r`
             <div
-              class="footer-venue ${d?"clickable":""}"
-              @click=${()=>{d&&this._openMaps(t,o,n)}}
-              @keydown=${d?this._onKeyActivate(()=>this._openMaps(t,o,n)):h}
-              role=${d?"button":h}
-              tabindex=${d?"0":h}
-              aria-label=${d?this._t("card.open_maps","Open in Google Maps"):h}
-              title=${d?this._t("card.open_maps","Open in Google Maps"):""}
+              class="footer-venue ${f?"clickable":""}"
+              @click=${()=>{f&&this._openMaps(t,a,n)}}
+              @keydown=${f?this._onKeyActivate(()=>this._openMaps(t,a,n)):d}
+              role=${f?"button":d}
+              tabindex=${f?"0":d}
+              aria-label=${f?this._t("card.open_maps","Open in Google Maps"):d}
+              title=${f?this._t("card.open_maps","Open in Google Maps"):""}
             >
               <div class="venue-info">
                 <ha-icon icon="mdi:map-marker-radius"></ha-icon>
-                <span class="venue-text">${t?`${t}${o?` (${o})`:""}`:o}</span>
+                <span class="venue-text">${t?`${t}${a?` (${a})`:""}`:a}</span>
               </div>
             </div>
-          `:this._config.show_venue&&m?l`
+          `:this._config.show_venue&&h?r`
               <div class="footer-venue footer-venue-empty" aria-hidden="true">
                 <div class="venue-info">
                   <ha-icon icon="mdi:map-marker-radius"></ha-icon>
@@ -2672,4 +3155,157 @@ var it=globalThis,lt=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeSha
                 </div>
               </div>
             `:""}
-    `}static get styles(){return[wo,ko,Lo]}};customElements.get("ffbb-tracker-card")||customElements.define("ffbb-tracker-card",pa);console.info(`%c FFBB Tracker Card %c v${qe} `,"color: white; background: #e02424; font-weight: 700; border-radius: 3px 0 0 3px;","color: #e02424; background: white; font-weight: 700; border-radius: 0 3px 3px 0;");var Je=window;Je.customCards=Je.customCards||[];var Do=Je.customCards.findIndex(a=>a.type==="ffbb-tracker-card"),Mo={type:"ffbb-tracker-card",name:`FFBB Tracker v${qe}`,preview:!0,description:"Display French Basketball Federation match schedules, live scores, and gym venue."};Do!==-1?Je.customCards[Do]=Mo:Je.customCards.push(Mo);
+    `}_onLogoError(e){let t=e.target;t.src.endsWith(C)||(t.src=C)}_handleCompactMetaClick(e,t){t.stopPropagation(),e.hasCalendar?this._openModal("calendar"):e.isCalendarClickable&&this._openCalendar(e.targetDateStr,e.leftName,e.rightName,e.gymName,e.gymCity,e.gymAddress)}_renderCompactLogo({logo:e,name:t,entityId:a,url:n,clickable:s}){return r`
+      <div
+        class="compact-logo-box ${s?"clickable":""}"
+        @click=${i=>{s&&(i.stopPropagation(),this._handleLogoClick(a,n,t))}}
+        @keydown=${s?this._onKeyActivate(()=>this._handleLogoClick(a,n,t)):d}
+        role=${s?"button":d}
+        tabindex=${s?"0":d}
+        aria-label=${s?this._t("card.view_team","View {team}").replace("{team}",t):d}
+      >
+        <img class="logo" src=${e} alt="" @error=${this._onLogoError} />
+      </div>
+    `}_compactUpcomingStatus(e){return e.isExempt?{label:this._t("card.exempt","Bye"),badgeCls:"badge-postponed"}:e.isStale?{label:this._t("card.postponed","Postponed"),badgeCls:"badge-postponed"}:e.isResultPending?{label:this._t("card.result_pending_short","Pending"),badgeCls:"badge-pending"}:e.isGameDay?{label:this._t("card.gameday","Game day"),badgeCls:"badge-gameday"}:{label:"",badgeCls:""}}_renderCompactCenter(e,t,a,n){let s=e.hasCalendar||e.isCalendarClickable,i=t?`${t} \xB7 `:"",c,l,u;if(e.isLive)c=r`<span class="compact-meta-top">${i}${a||"\xA0"}</span>`,l=r`<span class="compact-meta-main">${n}</span>`,u=r`<span class="badge badge-live compact-res-badge"><span class="live-dot"></span><span>${this._t("card.live","Live")}</span></span>`;else if(e.isPostMatch){let g=e.displayedResult?r`<span class="badge badge-${e.displayedResult} compact-res-badge">${this._t(`card.${e.displayedResult}`)}</span>`:r`<span class="compact-meta-bottom">${this._t("card.played_title","Played match")}</span>`;c=r`<span class="compact-meta-top">${i}${a||"\xA0"}</span>`,l=r`<span class="compact-meta-main">${e.scoreParts?this._renderScoreParts(e.scoreParts):e.displayedScore}</span>`,u=g}else{let g=this._compactUpcomingStatus(e),h=[t,a].filter(Boolean).join(" \xB7 ")||"\xA0";c=r`<span class="compact-meta-top compact-date-accent">${h}</span>`,l=r`<span class="compact-meta-main">${e.isExempt?"-":n}</span>`,u=g.label?r`<span class="badge ${g.badgeCls} compact-res-badge">${g.label}</span>`:d}return r`
+      <div
+        class="compact-center-meta ${s?"clickable":""}"
+        @click=${g=>this._handleCompactMetaClick(e,g)}
+        @keydown=${s?this._onKeyActivate(()=>this._handleCompactMetaClick(e,new Event("keydown"))):d}
+        role=${s?"button":d}
+        tabindex=${s?"0":d}
+        aria-label=${s?this._t("card.view_calendar","View full season schedule"):d}
+      >
+        ${c}${l}${u}
+      </div>
+    `}_renderCompactAlignedRight(e,t,a,n){let s=e.hasCalendar||e.isCalendarClickable,i=t?`${t} \xB7 `:"";if(e.isPostMatch){let h=e.scoreParts?e.scoreParts.mineFirst===!1?e.scoreParts.opponent:e.scoreParts.my:"-",f=e.scoreParts?e.scoreParts.mineFirst===!1?e.scoreParts.my:e.scoreParts.opponent:"-";return r`
+        <div
+          class="compact-aligned-right ${s?"clickable":""}"
+          @click=${p=>this._handleCompactMetaClick(e,p)}
+          @keydown=${s?this._onKeyActivate(()=>this._handleCompactMetaClick(e,new Event("keydown"))):d}
+          role=${s?"button":d}
+          tabindex=${s?"0":d}
+          aria-label=${s?this._t("card.view_calendar","View full season schedule"):d}
+        >
+          <div class="compact-aligned-meta is-post">
+            <span class="compact-meta-top">${i}${a||"\xA0"}</span>
+            ${e.displayedResult?r`<span class="badge badge-${e.displayedResult} compact-res-badge">${this._t(`card.${e.displayedResult}`)}</span>`:r`<span class="compact-meta-bottom">${this._t("card.played_title","Played match")}</span>`}
+          </div>
+          <div class="compact-aligned-scores">
+            <span class="compact-score-num ${e.isHome?"score-mine":""}">${h}</span>
+            <span class="compact-score-num ${e.isHome?"":"score-mine"}">${f}</span>
+          </div>
+        </div>
+      `}let c=this._compactUpcomingStatus(e),l=r`<span class="compact-meta-top ${e.isLive?"":"compact-date-accent"}">${[t,a].filter(Boolean).join(" \xB7 ")||"\xA0"}</span>`,u=r`<span class="compact-meta-main">${e.isExempt&&!e.isLive?"-":n}</span>`,g=e.isLive?r`<span class="badge badge-live compact-res-badge"><span class="live-dot"></span><span>${this._t("card.live","Live")}</span></span>`:c.label?r`<span class="badge ${c.badgeCls} compact-res-badge">${c.label}</span>`:d;return r`
+      <div
+        class="compact-aligned-right ${s?"clickable":""}"
+        @click=${h=>this._handleCompactMetaClick(e,h)}
+        @keydown=${s?this._onKeyActivate(()=>this._handleCompactMetaClick(e,new Event("keydown"))):d}
+        role=${s?"button":d}
+        tabindex=${s?"0":d}
+        aria-label=${s?this._t("card.view_calendar","View full season schedule"):d}
+      >
+        <div class="compact-aligned-meta">${l}${u}${g}</div>
+      </div>
+    `}_renderCompactRankBadge(e,t,a){return r`
+      <span
+        class="rank-badge ${this._getRankClass(e)} ${a?"rank-solid":""} ${t.hasStandingsData?"clickable-badge":""}"
+        @click=${n=>{t.hasStandingsData&&(n.stopPropagation(),this._openModal("standings"))}}
+        @keydown=${t.hasStandingsData?this._onKeyActivate(()=>this._openModal("standings")):d}
+        role=${t.hasStandingsData?"button":d}
+        tabindex=${t.hasStandingsData?"0":d}
+        aria-label=${t.hasStandingsData?this._t("card.view_standings","View league standings"):d}
+      >${e}</span>
+    `}_renderCompactFooter(e){if(!e.showCompactFooter)return d;let t=e.showRank?e.leftRank:"",a=e.showRank?e.rightRank:"",n=!!e.showFormBlock,s=!!(this._config.show_venue&&(e.gymCity||e.gymName));if(!t&&!a&&!n&&!s)return d;let i=this._config?.rank_badge_style==="solid",c=e.gymCity||e.gymName;return r`
+      <div class="compact-footer">
+        <div class="compact-footer-left">
+          ${t?this._renderCompactRankBadge(t,e,i):d}
+          ${n?r`
+                <div
+                  class="compact-form-pill is-badges"
+                  @click=${l=>{l.stopPropagation(),this._openModal("form")}}
+                  @keydown=${this._onKeyActivate(()=>this._openModal("form"))}
+                  role="button"
+                  tabindex="0"
+                  aria-label=${this._t("card.view_form_details","View form details")}
+                >
+                  ${e.displayFormTokens.map(l=>r`<span class="compact-form-chip ${e.coloredForm?`form-char-${l.result}`:"form-char-plain"}">${l.label}</span>`)}
+                </div>
+              `:d}
+        </div>
+        ${s?r`
+              <div
+                class="compact-venue ${e.isVenueClickable?"clickable":""}"
+                @click=${l=>{e.isVenueClickable&&(l.stopPropagation(),this._openMaps(e.gymName,e.gymCity,e.gymAddress))}}
+                @keydown=${e.isVenueClickable?this._onKeyActivate(()=>this._openMaps(e.gymName,e.gymCity,e.gymAddress)):d}
+                role=${e.isVenueClickable?"button":d}
+                tabindex=${e.isVenueClickable?"0":d}
+                aria-label=${e.isVenueClickable?this._t("card.open_maps","Open in Google Maps"):d}
+              >
+                <ha-icon icon="mdi:map-marker-radius"></ha-icon>
+                <span class="compact-venue-text">${c}</span>
+              </div>
+            `:r`<span></span>`}
+        <div class="compact-footer-right">
+          ${a?this._renderCompactRankBadge(a,e,i):d}
+        </div>
+      </div>
+    `}_renderCompactMatchCard(e){let t=this._t("card.exempt","Bye"),a=e.isExempt&&!e.isHome||F(e.leftName)||e.leftName===t,n=e.isExempt&&e.isHome||F(e.rightName)||e.rightName===t,s=!!(e.isLogoClickable&&!a),i=!!(e.isLogoClickable&&!n),c=e.roundNumber?`${this._t("card.round_short","R")}${e.roundNumber}`:"",l=e.dateFormatted?.weekday?e.dateFormatted.weekday.charAt(0).toUpperCase()+e.dateFormatted.weekday.slice(1):"",u=e.dateFormatted?.day?e.dateFormatted.day.replace(/(\s+)([a-z\u00e0-\u00ff])/i,(y,w,M)=>w+M.toUpperCase()):"",g=e.dateFormatted?`${l} ${u}`:"",h=e.isExempt?"-":e.dateFormatted?.time||"-",f=this._t("card.view_previous_match","Show previous match"),p=this._t("card.view_next_match","Show next match"),_=e.canToggleView?r`
+          <ha-icon
+            icon="mdi:chevron-left"
+            class="compact-chevron ${e.canGoPrev?"":"disabled"}"
+            @click=${()=>this._handleChevronClick("prev",e)}
+            @keydown=${this._onKeyActivate(()=>this._handleChevronClick("prev",e))}
+            role="button"
+            tabindex=${e.canGoPrev?"0":"-1"}
+            aria-disabled=${e.canGoPrev?d:"true"}
+            aria-label=${f}
+            title=${f}
+          ></ha-icon>
+        `:d,m=e.canToggleView?r`
+          <ha-icon
+            icon="mdi:chevron-right"
+            class="compact-chevron ${e.canGoNext?"":"disabled"}"
+            @click=${()=>this._handleChevronClick("next",e)}
+            @keydown=${this._onKeyActivate(()=>this._handleChevronClick("next",e))}
+            role="button"
+            tabindex=${e.canGoNext?"0":"-1"}
+            aria-disabled=${e.canGoNext?d:"true"}
+            aria-label=${p}
+            title=${p}
+          ></ha-icon>
+        `:d;if(e.matchCardLayout==="compact_aligned"){let y="";return e.isLive?y="stripe-live":e.isPostMatch&&e.displayedResult==="win"?y="stripe-win":e.isPostMatch&&e.displayedResult==="loss"?y="stripe-loss":(e.isExempt||e.isStale)&&(y="stripe-muted"),r`
+        <div class="compact-main compact-aligned">
+          <span class="compact-status-stripe ${y}"></span>
+          ${_}
+          <div class="compact-aligned-teams">
+            <div class="compact-aligned-row">
+              ${this._renderCompactLogo({logo:e.leftLogo,name:e.leftName,entityId:e.leftEntityId,url:e.leftUrl,clickable:s})}
+              <span class="compact-team-name">${e.leftName}</span>
+            </div>
+            <div class="compact-aligned-row">
+              ${this._renderCompactLogo({logo:e.rightLogo,name:e.rightName,entityId:e.rightEntityId,url:e.rightUrl,clickable:i})}
+              <span class="compact-team-name">${e.rightName}</span>
+            </div>
+          </div>
+          ${this._renderCompactAlignedRight(e,c,g,h)}
+          ${m}
+        </div>
+        ${this._renderCompactFooter(e)}
+      `}return r`
+      <div class="compact-main compact-symmetric">
+        ${_}
+        <div class="compact-vs-grid">
+          <div class="compact-side">
+            ${this._renderCompactLogo({logo:e.leftLogo,name:e.leftName,entityId:e.leftEntityId,url:e.leftUrl,clickable:s})}
+            <span class="compact-team-name">${e.leftName}</span>
+          </div>
+          ${this._renderCompactCenter(e,c,g,h)}
+          <div class="compact-side compact-side-right">
+            <span class="compact-team-name">${e.rightName}</span>
+            ${this._renderCompactLogo({logo:e.rightLogo,name:e.rightName,entityId:e.rightEntityId,url:e.rightUrl,clickable:i})}
+          </div>
+        </div>
+        ${m}
+      </div>
+      ${this._renderCompactFooter(e)}
+    `}static get styles(){return[$o,Ao,Ro]}};customElements.get("ffbb-tracker-card")||customElements.define("ffbb-tracker-card",ha);console.info(`%c FFBB Tracker Card %c v${Ge} `,"color: white; background: #e02424; font-weight: 700; border-radius: 3px 0 0 3px;","color: #e02424; background: white; font-weight: 700; border-radius: 0 3px 3px 0;");var Xe=window;Xe.customCards=Xe.customCards||[];var Do=Xe.customCards.findIndex(o=>o.type==="ffbb-tracker-card"),Io={type:"ffbb-tracker-card",name:`FFBB Tracker v${Ge}`,preview:!0,description:"Display French Basketball Federation match schedules, live scores, and gym venue."};Do!==-1?Xe.customCards[Do]=Io:Xe.customCards.push(Io);
