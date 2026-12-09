@@ -650,7 +650,7 @@ describe("computeViewModel", () => {
 
     expect(vm.isLive).toBe(true);
     expect(vm.isPostMatch).toBe(false);
-    expect(vm.canToggleView).toBe(false);
+    expect(vm.canToggleView).toBe(true);
   });
 
   it("applies preview fallbacks when isPreview is enabled", () => {
@@ -1743,17 +1743,20 @@ describe("v0.6.24 -- the card follows the live match, the end of the season, and
     });
   }
 
-  it("a match selected before kick-off no longer replaces the live match", () => {
+  it("a match selected during a live match replaces it, and live comes back on the live match", () => {
     const live = { matchInProgress: { state: "on", attributes: {} } };
 
-    const selected = build({ entities: live, matchIndex: 0 });
     const untouched = build({ entities: live });
+    const selected = build({ entities: live, matchIndex: 0 });
+    const back = build({ entities: live, matchIndex: untouched.currentIndex });
 
-    expect(selected.isLive).toBe(true);
-    expect(selected.titleText).toBe("Match en direct");
-    expect(selected.currentIndex).toBe(untouched.currentIndex);
-    expect(selected.currentIndex).toBe(2);
-    expect(selected.displayedScore).toBe(untouched.displayedScore);
+    expect(untouched.isLive).toBe(true);
+    expect(untouched.canToggleView).toBe(true);
+    expect(selected.isLive).toBe(false);
+    expect(selected.currentIndex).toBe(0);
+    expect(selected.titleText).not.toBe("Match en direct");
+    expect(back.isLive).toBe(true);
+    expect(back.titleText).toBe("Match en direct");
   });
 
   it("outside a live match a selected match is still shown", () => {

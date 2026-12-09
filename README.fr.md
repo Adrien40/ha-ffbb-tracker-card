@@ -32,7 +32,7 @@ Si ce projet vous est utile, vous pouvez soutenir son développement 🙏
 * ⏱️ **Affichage adaptatif de la rencontre :**
   * **Avant-match :** jour, date et heure du coup d'envoi, avec un badge « Jour de match » le jour de la rencontre (remplacé par « Reporté » si le match est reporté).
   * **Après-match :** score final grand format — votre score est en gras et dans la couleur d'accentuation pour une lecture immédiate, celui de l'adversaire reste plus discret — plus un badge de résultat plein à fort contraste (**Victoire**, **Défaite** ou **Nul**).
-  * **Direct :** badge « En direct » avec point blanc pulsant et affichage de l'heure du match en cours.
+  * **Direct :** badge « En direct » avec point blanc pulsant et affichage de l'heure du match en cours (uniquement sur le match en cours ; les chevrons permettent de consulter les autres matchs entre-temps).
 * 🥇 **Badges de classement podium :** mise en valeur visuelle automatique du Top 3 (or, argent, bronze) avec style au choix : bordure lumineuse (par défaut), plein métallique biseauté, ou neutre sans podium.
 * 🎨 **Couleur d'accentuation personnalisable :** appliquez l'orange basket officiel par défaut, la couleur primaire de votre thème Home Assistant, ou n'importe quel code couleur hexadécimal (HEX) pour calquer la carte sur les couleurs réelles de votre club.
 * 🗺️ **Guidage GPS direct :** un clic sur le gymnase lance immédiatement l'itinéraire dans Google Maps.

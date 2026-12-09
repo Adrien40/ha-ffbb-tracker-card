@@ -32,7 +32,7 @@ If you find this project useful, you can support its development 🙏
 * ⏱️ **Adaptive Match Display:**
   * **Pre-match:** Day, date, and tip-off time, plus a "Game day" badge on the day of the match (a "Postponed" badge replaces it when the fixture is postponed).
   * **Post-match:** Large final score display — your own team's number is bold and in the accent color so it's readable at a glance, the opponent's stays muted — plus a high-contrast solid outcome badge (**Win**, **Loss**, or **Draw**).
-  * **Live:** "Live" badge with pulsing white dot and kickoff time display.
+  * **Live:** "Live" badge with pulsing white dot and kickoff time display (only on the match in progress; the chevrons let you browse other matches meanwhile).
 * 🥇 **Podium Rank Badges:** Automatic visual highlight for Top 3 rankings (gold, silver, bronze) with customizable styles: subtle glowing outline (default), beveled metallic solid, or neutral without podium colors.
 * 🎨 **Configurable Accent Color:** Use default basketball orange, your active Home Assistant theme primary color, or any custom HEX code to match your club's jersey colors.
 * 🗺️ **Direct GPS Navigation:** Tap the venue to launch direct turn-by-turn routing in Google Maps.

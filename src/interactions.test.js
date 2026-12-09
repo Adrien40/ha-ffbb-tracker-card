@@ -3219,7 +3219,7 @@ describe("targeted coverage: rare branches", () => {
       expect(el.shadowRoot.querySelector(".modal-subtitle")).toBeNull();
     });
 
-    it("disabled nav chevrons have tabindex='-1' and aria-disabled='true', and _selectCalendarMatch ignores clicks while live", async () => {
+    it("disabled nav chevrons have tabindex='-1' and aria-disabled='true', and _selectCalendarMatch still switches match while live", async () => {
       const Card = customElements.get("ffbb-tracker-card");
       const el = new Card();
       el.setConfig({ entity: "sensor.t_poule" });
@@ -3251,7 +3251,7 @@ describe("targeted coverage: rare branches", () => {
       expect(rightChevron.getAttribute("tabindex")).toBe("0");
       expect(rightChevron.getAttribute("aria-disabled")).toBeNull();
 
-      // Switch to live: selecting a calendar row closes the modal without storing a latent _matchIndex
+      // Switch to live: selecting a calendar row still moves to that match
       el.hass = {
         ...el.hass,
         states: {
@@ -3263,7 +3263,7 @@ describe("targeted coverage: rare branches", () => {
       el._openModal("calendar");
       el._selectCalendarMatch(1, false);
       expect(el._activeModal).toBeNull();
-      expect(el._matchIndex).toBeNull();
+      expect(el._matchIndex).toBe(1);
     });
 
     it("labels stale past calendar rows as postponed and renders gym city cleanly without gym name", async () => {

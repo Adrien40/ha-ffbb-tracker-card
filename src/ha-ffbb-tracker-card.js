@@ -426,12 +426,8 @@ class FFBBCard extends LitElement {
    * @param {boolean} isPlayed
    */
   _selectCalendarMatch(index, isPlayed) {
-    const entities = this._config ? this._resolveEntities() : null;
-    const isLive = Boolean(entities?.matchInProgress && entities.matchInProgress.state === "on");
-    if (!isLive) {
-      this._matchIndex = index;
-      this._manualView = isPlayed ? "last" : "next";
-    }
+    this._matchIndex = index;
+    this._manualView = isPlayed ? "last" : "next";
     this._closeModal();
   }
 

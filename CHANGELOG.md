@@ -3,6 +3,17 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.4.1] — 2026-12-09
+
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+
+### 🐛 Bug fixes
+- **Navigation during a live match**: the `<` / `>` chevrons are no longer hidden while a match is in progress, and tapping a row of the season schedule now switches to that match instead of being ignored.
+- **"Live" follows the match on screen**: the *Live* badge, the "Live match" title and the live status stripe now only show on the match actually in progress. Browsing another match during the live game shows its normal state (score, date, result), and going back to the live match brings the *Live* display back.
+- **Live match as the starting point**: the live match is the one the next-match sensor describes, or the last match of the season when none is left to play, so `<` goes to the previous match and `>` is greyed out when nothing follows.
+
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+
 ## [1.4.0] — 2026-12-09
 
 # 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀

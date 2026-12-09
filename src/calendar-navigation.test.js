@@ -282,7 +282,7 @@ describe("computeViewModel(): the match shown and the chevrons agree", () => {
   it("is never pending while a match is live", () => {
     const entities = { ...entitiesFor(CALENDAR), matchInProgress: st("on") };
 
-    expect(computeViewModel({ entities, config: { entity: "sensor.x_poule" }, now: NOW, states: {}, matchIndex: 1 }).isResultPending).toBe(false);
+    expect(computeViewModel({ entities, config: { entity: "sensor.x_poule" }, now: NOW, states: {} }).isResultPending).toBe(false);
   });
 
   it("aligns the last-match view too, on the last played match", () => {

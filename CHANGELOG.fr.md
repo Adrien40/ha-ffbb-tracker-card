@@ -3,6 +3,17 @@
 Toutes les modifications notables du projet sont documentées dans ce fichier.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [1.4.1] — 2026-12-09
+
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+
+### 🐛 Corrections
+- **Navigation pendant un match en direct** : les chevrons `<` / `>` ne sont plus masqués quand un match est en cours, et toucher une ligne du calendrier de la saison change bien de match au lieu d'être ignoré.
+- **« En direct » suit le match affiché** : le badge *En direct*, le titre « Match en direct » et le liseré de statut live ne s'affichent que sur le match réellement en cours. En consultant un autre match pendant le direct, celui-ci garde son affichage normal (score, date, résultat) ; en revenant sur le match en cours, l'affichage *En direct* réapparaît.
+- **Match en direct comme point de départ** : le match en direct est celui décrit par le capteur du prochain match, ou le dernier match de la saison s'il n'en reste plus à jouer ; `<` mène alors au match précédent et `>` est grisé quand rien ne suit.
+
+# 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀
+
 ## [1.4.0] — 2026-12-09
 
 # 🏀🏀🏀🏀🏀🏀🏀🏀🏀🏀

@@ -1624,7 +1624,10 @@ export function computeViewModel({
   /** @param {any} s */
   const isValidState = (s) => Boolean(s && s !== "unknown" && s !== "unavailable");
 
-  const isLive = Boolean(entities.matchInProgress && entities.matchInProgress.state === "on");
+  const isLiveSensor = Boolean(entities.matchInProgress && entities.matchInProgress.state === "on");
+  // The live match is only the DEFAULT view: once the user steps away with the
+  // chevrons (manualView / matchIndex), the card shows that other match.
+  const isLiveDefault = isLiveSensor && manualView === null && typeof matchIndex !== "number";
   const lastScoreState = entities.lastScore?.state;
   const hasLastScore = isValidState(lastScoreState);
   const nextDateState = entities.nextDate?.state;
@@ -1657,14 +1660,14 @@ export function computeViewModel({
     findRecentUnplayedIndex(calendarMatches, now, timeZone) === -1 &&
     !hasNextMatch &&
     hasLastScore &&
-    !isLive &&
+    !isLiveDefault &&
     manualView === null &&
     config.default_match_view !== "next";
 
   const defaultIsPostMatch = nothingLeftToPlay || computeIsPostMatch({
     defaultView: config.default_match_view || "auto",
     manualView,
-    isLive,
+    isLive: isLiveDefault,
     lastDate: entities.lastDate?.state,
     hasLastScore,
     hasLastMatch: hasLastMatchData,
@@ -1682,18 +1685,17 @@ export function computeViewModel({
   // user explicitly requested "next" (via config or manual toggle).
   const recentUnplayedIndex =
     hasCalendar &&
-    !isLive &&
+    !isLiveDefault &&
     !defaultIsPostMatch &&
     manualView === null &&
     config.default_match_view !== "next" &&
     typeof matchIndex !== "number"
       ? findRecentUnplayedIndex(calendarMatches, now, timeZone)
       : -1;
-  // During a live match the card shows THAT match (the title, the badge and the
-  // timer say so, and the toggle chevrons are hidden): a carousel selection
-  // made before kick-off, or from the calendar popup, must not replace it.
+  // During a live match the card shows THAT match by default, but the chevrons
+  // and the calendar popup still let the user move to another match.
   const effectiveMatchIndex =
-    typeof matchIndex === "number" && !isLive
+    typeof matchIndex === "number"
       ? matchIndex
       : recentUnplayedIndex !== -1
         ? recentUnplayedIndex
@@ -1740,14 +1742,27 @@ export function computeViewModel({
     currentIndex = nextSensorIndex !== -1 ? nextSensorIndex : endOfSeasonIndex;
   }
 
+  // The live match is the one the next sensor describes; when there is no next
+  // match left, it is the last one of the season.
+  const liveIndex = hasCalendar
+    ? (nextSensorIndex !== -1 ? nextSensorIndex : (endOfSeasonIndex !== -1 ? endOfSeasonIndex : lastSensorIndex))
+    : -1;
+  // "Live" only describes the match actually on screen, so the Live badge, the
+  // title and the timer disappear when the user browses another match.
+  const isLive = isLiveSensor && (
+    hasCalendar && liveIndex !== -1
+      ? currentIndex === liveIndex
+      : manualView === null || manualView === "next"
+  );
+
   const isCarouselMatch = typeof effectiveMatchIndex === "number" && hasCalendar && Boolean(calendarMatches[currentIndex]);
   const currentCalMatch = isCarouselMatch ? calendarMatches[currentIndex] : null;
 
-  const isPostMatch = currentCalMatch
+  const isPostMatch = !isLive && (currentCalMatch
     ? hasResult(currentCalMatch)
-    : defaultIsPostMatch;
+    : defaultIsPostMatch);
 
-  const canToggleView = !isLive && (
+  const canToggleView = (
     (hasCalendar && calendarMatches.length > 1) ||
     (hasLastMatchData && hasNextMatchData)
   );
