@@ -14,3 +14,5 @@
 import pkg from "../package.json";
 
 export const CARD_VERSION = pkg.version;
+
+// 1.4.1
