@@ -23,8 +23,8 @@ const DEFAULT_VERSION_FILE = join(ROOT, "package.json");
 const DEFAULT_CHANGELOG = join(ROOT, "CHANGELOG.md");
 const DEFAULT_CHANGELOG_FR = join(ROOT, "CHANGELOG.fr.md");
 
-// A line made only of symbols/emoji (the decorative separators around each
-// version block, horizontal rules): no letter, digit, underscore or space.
+// A line made only of symbols/emoji (horizontal rules, bare emoji separators):
+// no letter, digit, underscore or space. H1 emoji banners ("# <emoji>") are kept.
 const DECORATION = /^[^\p{L}\p{N}_\s]+$/u;
 
 export class ReleaseNotesError extends Error {}
