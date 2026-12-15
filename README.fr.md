@@ -5,9 +5,9 @@
 [![GitHub Release](https://img.shields.io/github/v/release/Adrien40/ha-ffbb-tracker-card)](https://github.com/Adrien40/ha-ffbb-tracker-card/releases)
 [![License: GPL v3](https://img.shields.io/badge/Licence-GPLv3-blue.svg)](https://github.com/Adrien40/ha-ffbb-tracker-card/blob/main/LICENSE)
 
-[![Validate](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/validate.yaml/badge.svg)](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/validate.yaml)
-[![HACS](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/hacs.yaml/badge.svg)](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/hacs.yaml)
-[![CodeQL](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/codeql.yaml/badge.svg)](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/codeql.yaml)
+[![Validate](https://img.shields.io/github/actions/workflow/status/Adrien40/ha-ffbb-tracker-card/validate.yaml?branch=main&label=validate)](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/validate.yaml)
+[![HACS](https://img.shields.io/github/actions/workflow/status/Adrien40/ha-ffbb-tracker-card/hacs.yaml?branch=main&label=hacs)](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/hacs.yaml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/Adrien40/ha-ffbb-tracker-card/codeql.yaml?branch=main&label=codeql)](https://github.com/Adrien40/ha-ffbb-tracker-card/actions/workflows/codeql.yaml)
 
 Une **carte Lovelace moderne et interactive** pour Home Assistant, conçue spécialement pour afficher les rencontres, scores en direct, classements et statistiques de vos équipes suivies avec l'intégration [FFBB Tracker](https://github.com/Adrien40/ha-ffbb-tracker).
 

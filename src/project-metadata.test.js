@@ -19,7 +19,7 @@ const text = (path) => readFileSync(join(ROOT, path), "utf-8");
 const workflowFiles = () => readdirSync(WORKFLOWS).filter((name) => /\.ya?ml$/.test(name));
 const matches = (source, pattern) => [...source.matchAll(pattern)].map((m) => m.slice(1));
 
-const BADGE_IMAGE = /github\.com\/([^/]+\/[^/]+)\/actions\/workflows\/([\w.-]+\.ya?ml)\/badge\.svg/g;
+const BADGE_IMAGE = /img\.shields\.io\/github\/actions\/workflow\/status\/([^/]+\/[^/]+)\/([\w.-]+\.ya?ml)/g;
 const BADGE_LINK = /\]\(https:\/\/github\.com\/([^/]+\/[^/]+)\/actions\/workflows\/([\w.-]+\.ya?ml)\)/g;
 
 describe.each(READMES)("%s badges", (readme) => {
