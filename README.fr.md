@@ -1,5 +1,9 @@
 [![English](https://img.shields.io/badge/Language-English-red)](README.md) [![Français](https://img.shields.io/badge/Langue-Fran%C3%A7ais-blue)](#)
 
+> [!IMPORTANT]
+> **Cette carte est désormais embarquée directement dans [FFBB Tracker](https://github.com/Adrien40/ha-ffbb-tracker).**
+> Vous n'avez plus besoin d'installer ce dépôt séparément : installer ou mettre à jour **FFBB Tracker** sert et enregistre automatiquement la carte dans Home Assistant. Si vous aviez déjà installé `ha-ffbb-tracker-card` via HACS / Marketplace, vous pouvez le désinstaller sans rien perdre sur vos tableaux de bord.
+
 # FFBB Tracker Card pour Home Assistant 🏀
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-FF6B00.svg)](https://github.com/hacs/integration)
 [![GitHub Release](https://img.shields.io/github/v/release/Adrien40/ha-ffbb-tracker-card)](https://github.com/Adrien40/ha-ffbb-tracker-card/releases)
